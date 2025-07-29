@@ -1,0 +1,33 @@
+# .dockerignore
+# Documentation files (not needed in container)
+README.md
+*.md
+.git
+.gitignore
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*~
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+target/
+build/
+dist/
+*.tar
+*.zip
+
+# Docker files (except Dockerfile itself)
+docker-compose*.yml
+.dockerignore
