@@ -107,8 +107,8 @@ chmod +x ~/.vnc/xstartup\n\
 echo "Starting VNC server on display $DISPLAY with resolution $VNC_RESOLUTION"\n\
 vncserver :1 -geometry $VNC_RESOLUTION -depth $VNC_DEPTH -localhost no\n\
 \n\
-# Wait for VNC server to start\n\
-sleep 5\n\
+# Wait for VNC server to fully start\n\
+sleep 10\n\
 \n\
 echo "VNC server started successfully"\n\
 echo "Connect to VNC on port $VNC_PORT"\n\
@@ -117,10 +117,14 @@ echo "Password: vncpassword"\n\
 \n\
 # Keep container running and monitor VNC server\n\
 while true; do\n\
-    if ! pgrep -f "Xvnc.*:1" > /dev/null; then\n\
+    if ! pgrep -f "Xtigervnc.*:1" > /dev/null; then\n\
         echo "VNC server stopped, restarting..."\n\
+        # Kill any remaining VNC processes for display :1\n\
+        vncserver -kill :1 >/dev/null 2>&1 || true\n\
+        sleep 2\n\
+        # Start VNC server again\n\
         vncserver :1 -geometry $VNC_RESOLUTION -depth $VNC_DEPTH -localhost no\n\
-        sleep 5\n\
+        sleep 10\n\
     fi\n\
     sleep 30\n\
 done\n\
