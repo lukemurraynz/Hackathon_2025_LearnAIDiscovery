@@ -1,0 +1,46 @@
+# Existing Sentinel Instance Enhancement Example Configuration
+
+environment = "prod"
+
+# Existing resources
+existing_resource_group_name = "rg-existing-sentinel"
+existing_workspace_name      = "law-existing-sentinel"
+
+# Enhancement features
+enable_additional_connectors = true
+enable_ueba                 = true
+enable_entra_id_rules       = true
+enable_dynamics365_rules    = true
+enable_owasp_rules          = true
+
+# Additional automation resources
+create_automation_storage   = true
+create_automation_keyvault  = true
+
+# RBAC configuration - Add actual user/group object IDs
+sentinel_admins = [
+  # "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Replace with actual admin user/group IDs
+]
+
+sentinel_contributors = [
+  # "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Replace with actual contributor user/group IDs
+]
+
+sentinel_readers = [
+  # "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Replace with actual reader user/group IDs
+]
+
+security_operators = [
+  # "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Replace with actual operator user/group IDs
+]
+
+# Tags
+tags = {
+  Environment   = "Production"
+  Purpose      = "Security"
+  Owner        = "HSO"
+  CostCenter   = "IT-Security"
+  Compliance   = "ISO27001,SOCI,Essential8"
+  DataClass    = "Confidential"
+  Enhancement  = "HSO-Offering"
+}
