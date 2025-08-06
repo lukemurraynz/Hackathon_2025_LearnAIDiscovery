@@ -1,54 +1,58 @@
-# Microsoft Sentinel HSO Offering
+# Microsoft Sentinel Security Solution for HSO
 
-A comprehensive Microsoft Sentinel security offering designed for Hosted Service Organizations (HSO) with dual deployment scenarios and specialized focus on Entra ID and Dynamics 365 Business Applications attack vectors.
+A focused Microsoft Sentinel security solution designed specifically for [HSO](https://www.hso.com/), the Microsoft partner specializing in Dynamics 365, Power Platform, and Azure solutions. This offering provides essential security monitoring for HSO's client environments and internal operations.
 
 ## 🎯 Overview
 
-This offering provides a complete Microsoft Sentinel security solution that supports:
+This solution provides targeted Microsoft Sentinel security capabilities that address:
 
-- **Scenario 1**: Integration with existing Microsoft Sentinel instances
-- **Scenario 2**: New Microsoft Sentinel instance deployment
-- Comprehensive coverage of Entra ID and Dynamics 365 attack vectors
-- APAC compliance requirements (SOCI, Essential 8, ASD's ISM, ISO27001)
-- Enterprise-grade RBAC and governance frameworks
+- **Core D365 Security**: Finance & Operations, Business Central, Sales, Marketing, Customer Service
+- **Power Platform Protection**: Power Apps, Power BI, Power Automate, Power Pages security monitoring  
+- **Partner-Specific Scenarios**: CSP operations, delegated admin access, multi-tenant environments
+- **Integration Security**: Azure-D365 integrations, API access patterns, third-party connectors
+- **Essential Compliance**: Core security frameworks without unnecessary complexity
 
 ## 🏗️ Architecture
 
-### Deployment Scenarios
+### Solution Design
 
 ```mermaid
 graph TD
-    A[HSO Client] --> B{Deployment Choice}
-    B -->|Existing Instance| C[Scenario 1: Extend Existing Sentinel]
-    B -->|New Instance| D[Scenario 2: Deploy New Sentinel]
+    A[HSO Client Environments] --> B[Microsoft Sentinel]
+    B --> C[D365 Security Monitoring]
+    B --> D[Power Platform Security]
+    B --> E[Partner Operations Security]
     
-    C --> E[Configure Analytics Rules]
-    D --> E
-    E --> F[Deploy Hunting Queries]
-    F --> G[Setup Workbooks]
-    G --> H[Configure Playbooks]
-    H --> I[Implement RBAC]
-    I --> J[Setup JML Processes]
-    J --> K[Enable Compliance Controls]
+    C --> F[Finance & Operations]
+    C --> G[Business Central]
+    C --> H[Sales/Marketing/Service]
+    
+    D --> I[Power Apps]
+    D --> J[Power BI]
+    D --> K[Power Automate]
+    D --> L[Power Pages]
+    
+    E --> M[CSP Operations]
+    E --> N[Delegated Admin Access]
+    E --> O[Multi-tenant Monitoring]
 ```
 
 ### Key Components
 
-- **Analytics Rules**: Pre-configured detection rules for Entra ID and D365 threats
-- **Hunting Queries**: Proactive threat hunting capabilities
-- **Security Workbooks**: Comprehensive dashboards and reporting
-- **Automated Playbooks**: Response automation for common attack scenarios
-- **RBAC Framework**: Role-based access control with JML support
-- **Compliance Controls**: SOCI, Essential 8, ISM, and ISO27001 alignment
+- **Essential Analytics Rules**: ~15 focused detection rules for critical D365 and Power Platform threats
+- **Targeted Hunting Queries**: Specific queries for partner environments and D365 scenarios
+- **Core Workbooks**: 2 essential dashboards for D365 and Power Platform security
+- **Automated Response**: Key playbooks for common D365 and Power Platform incidents
+- **Partner Security**: Specialized monitoring for CSP and delegated admin scenarios
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Azure subscription with appropriate permissions
+- Azure subscription with Microsoft Sentinel workspace
 - Terraform >= 1.5.0
 - Azure CLI authenticated
-- Microsoft Sentinel workspace (for Scenario 1) or permissions to create one
+- D365 and/or Power Platform environments to monitor
 
 ### Deployment
 
@@ -58,67 +62,40 @@ graph TD
    cd temp
    ```
 
-2. **Choose your deployment scenario**
+2. **Configure for your environment**
    ```bash
-   # For existing Sentinel instance
-   cd terraform/scenarios/existing-deployment
-   
-   # For new Sentinel instance
-   cd terraform/scenarios/new-deployment
-   ```
-
-3. **Configure variables**
-   ```bash
+   cd terraform
    cp terraform.tfvars.example terraform.tfvars
-   # Edit terraform.tfvars with your configuration
+   # Edit terraform.tfvars with your Sentinel workspace details
    ```
 
-4. **Deploy**
+3. **Deploy the security solution**
    ```bash
    terraform init
    terraform plan
    terraform apply
    ```
 
-## 📋 Value-Based Delivery (VBD)
+## 🔒 Security Coverage
 
-This offering is structured as a comprehensive VBD package that includes:
+### Dynamics 365 Threats
 
-- **Assessment Phase**: Current state analysis and gap identification
-- **Design Phase**: Customized security architecture design
-- **Implementation Phase**: Terraform-automated deployment
-- **Operationalization Phase**: Training, documentation, and handover
-- **Continuous Improvement**: Regular reviews and updates
+- **Finance & Operations**: Unauthorized data access, privilege escalation, financial data manipulation
+- **Business Central**: Role permission changes, suspicious database access, integration vulnerabilities  
+- **Sales/Marketing/Service**: Lead data exfiltration, customer data access anomalies, unauthorized modifications
 
-See [Value-Based Delivery Guide](docs/value-based-delivery.md) for detailed information.
+### Power Platform Threats
 
-## 🔒 Security Features
+- **Power Apps**: Data connector abuse, unauthorized app sharing, environment access violations
+- **Power BI**: Report sharing anomalies, data source access violations, workspace privilege escalation
+- **Power Automate**: Suspicious flow modifications, unauthorized connector usage, data routing anomalies
+- **Power Pages**: External access violations, authentication bypasses, data exposure risks
 
-### Threat Coverage
+### Partner-Specific Security
 
-- **Entra ID Attack Vectors**
-  - Privileged account compromise
-  - Suspicious sign-in activities
-  - MFA bypass attempts
-  - Token manipulation
-  - Identity federation attacks
-
-- **Dynamics 365 Attack Vectors**
-  - Data exfiltration attempts
-  - Privilege escalation
-  - Unauthorized access patterns
-  - Business logic manipulation
-  - Integration point vulnerabilities
-
-### STRIDE Framework Implementation
-
-Our security design follows the STRIDE framework:
-- **S**poofing: Identity verification and authentication controls
-- **T**ampering: Data integrity and audit controls
-- **R**epudiation: Comprehensive logging and audit trails
-- **I**nformation Disclosure: Data classification and access controls
-- **D**enial of Service: Availability monitoring and controls
-- **E**levation of Privilege: Privilege management and monitoring
+- **CSP Operations**: Tenant access pattern monitoring, administrative action logging, cross-tenant activity tracking
+- **Delegated Admin**: Privilege usage monitoring, client environment access tracking, suspicious administrative actions
+- **Multi-tenant**: Environment isolation monitoring, cross-tenant data access detection, tenant boundary violations
 
 ## 📊 Compliance Framework
 
@@ -131,70 +108,58 @@ Our security design follows the STRIDE framework:
 
 See [Compliance Framework](docs/compliance-framework.md) for detailed mappings.
 
-## ✅ What's Included
+## 📊 What's Included
 
-### 🏗️ Infrastructure as Code
-- **Terraform Modules**: Azure Verified Modules for both new and existing Sentinel deployments
-- **Automated Deployment**: Complete infrastructure provisioning with minimal manual intervention
-- **State Management**: Secure Terraform state handling with Azure Storage backend support
+### 🏗️ Simple Deployment
+- **Terraform Modules**: Streamlined deployment for existing Sentinel workspaces
+- **Quick Setup**: Minimal configuration required to get started
+- **HSO-Focused**: Tailored specifically for HSO's business model and client needs
 
-### 🛡️ Security Components
-- **50+ Analytics Rules**: Advanced detection covering MITRE ATT&CK framework
-- **Multi-Stage Hunting Queries**: Behavioral analytics with cross-platform correlation
-- **4 Comprehensive Workbooks**: Real-time dashboards for security operations and compliance
-- **Automated Playbooks**: Incident response automation with escalation workflows
+### 🛡️ Essential Security Components
+- **~15 Analytics Rules**: Focused detection for critical D365 and Power Platform threats
+- **Targeted Hunting Queries**: Specific to partner environments and common D365 scenarios
+- **2 Core Workbooks**: D365 Security Dashboard and Power Platform Monitoring
+- **Key Playbooks**: Automated response for high-priority incidents
 
-### 📊 Compliance & Governance
-- **SOCI Compliance**: System and Organisation Controls Integration monitoring
-- **Essential 8**: Australian Cyber Security Centre framework implementation
-- **ASD's ISM**: Information Security Manual control mapping
-- **ISO27001**: International security management standards alignment
+### 🌍 Partner-Optimized
+- **CSP Monitoring**: Cloud Solution Provider operations and tenant management security
+- **Multi-tenant Awareness**: Monitoring across multiple client environments
+- **Delegated Admin Security**: Tracking and alerting on administrative access patterns
+- **Global Applicability**: Suitable for HSO's international client base
 
-### 🌏 APAC Optimization
-- **Geographic Filtering**: Australia-focused detection with regional allowlists
-- **Data Residency**: APAC data sovereignty compliance
-- **Business Hours Awareness**: Time-zone optimized alerting and escalation
-- **Regulatory Alignment**: Local compliance requirements integration
-
-### 🔍 Advanced Threat Detection
-- **Cross-Platform Correlation**: Entra ID and D365 attack chain detection
-- **Behavioral Baselines**: Machine learning enhanced anomaly detection
-- **Threat Intelligence**: Custom indicators with automated feed integration
-- **Real-Time Response**: Sub-15 minute detection with automated containment
+### 🔍 Focused Threat Detection
+- **D365-Specific**: Threats targeting Finance & Operations, Business Central, and customer engagement apps
+- **Power Platform Security**: Comprehensive monitoring of Power Apps, Power BI, Power Automate, and Power Pages
+- **Integration Points**: API security, connector monitoring, and third-party integration security
+- **Real-time Response**: Fast detection and automated containment for critical threats
 
 ## 📚 Documentation
 
 ### Core Documentation
-- [Value-Based Delivery Guide](docs/value-based-delivery.md) - Complete VBD framework with ROI calculations
-- [Threat Modeling Framework](docs/threat-modeling.md) - STRIDE-based security analysis 
-- [Security Requirements](docs/security-requirements.md) - Comprehensive security controls and requirements
-- [Onboarding Checklist](docs/onboarding-checklist.md) - Step-by-step deployment and validation guide
-- [Compliance Framework](docs/compliance-framework.md) - SOCI, Essential 8, ISM, and ISO27001 compliance
-
-### Deployment Scenarios  
-- [New Deployment](terraform/scenarios/new-deployment/README.md) - Complete new Sentinel instance setup
-- [Existing Deployment](terraform/scenarios/existing-deployment/README.md) - Extend existing Sentinel with HSO capabilities
+- [Deployment Guide](terraform/README.md) - Quick deployment steps and configuration
+- [Security Coverage](docs/security-requirements.md) - Detailed threat coverage and detection capabilities
+- [HSO Integration Guide](docs/hso-integration.md) - Partner-specific scenarios and best practices
 
 ### Technical Components
-- [Analytics Rules](terraform/shared/analytics-rules/) - Advanced detection rules for Entra ID and D365
-- [Hunting Queries](terraform/shared/hunting-queries/) - Multi-stage threat hunting capabilities
-- [Security Workbooks](terraform/shared/workbooks/) - Comprehensive dashboards and reporting
-- [Automated Playbooks](terraform/shared/playbooks/) - Incident response automation
+- [Analytics Rules](terraform/analytics-rules/) - Essential detection rules for D365 and Power Platform
+- [Hunting Queries](terraform/hunting-queries/) - Targeted threat hunting for partner environments
+- [Security Workbooks](terraform/workbooks/) - Core dashboards for D365 and Power Platform monitoring
+- [Response Playbooks](terraform/playbooks/) - Automated incident response for critical scenarios
 
-## 🤝 Support & Contribution
+## 🤝 Support
 
 ### Getting Help
 
-1. Review the [Onboarding Checklist](docs/onboarding-checklist.md)
-2. Check existing documentation
-3. Contact the HSO security team
+1. Review the [Deployment Guide](terraform/README.md) for quick setup
+2. Check [Security Coverage](docs/security-requirements.md) for threat detection details
+3. Contact HSO's security team for partner-specific guidance
 
 ### Contributing
 
-1. Follow security development practices
-2. Ensure compliance with established frameworks
-3. Update relevant documentation
-4. Submit pull requests for review
+1. Focus on D365 and Power Platform security scenarios relevant to HSO
+2. Ensure compatibility with multi-tenant partner environments
+3. Test with HSO's client environment patterns
+4. Submit pull requests with clear business justification
 
 ## 📄 License
 
@@ -202,4 +167,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🏷️ Tags
 
-`microsoft-sentinel` `security` `hso` `entra-id` `dynamics365` `terraform` `azure` `compliance` `soci` `essential8` `iso27001` `threat-hunting` `analytics-rules`
+`microsoft-sentinel` `hso` `dynamics365` `power-platform` `d365` `security` `terraform` `azure` `csp` `partner-security`

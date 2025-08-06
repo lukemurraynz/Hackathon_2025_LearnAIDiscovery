@@ -1,4 +1,5 @@
-# Workbooks Module for Microsoft Sentinel HSO Offering
+# Workbooks Module for HSO Microsoft Sentinel Security Solution
+# Simplified workbooks focused on D365 and Power Platform security
 
 terraform {
   required_providers {
@@ -9,45 +10,119 @@ terraform {
   }
 }
 
-# HSO Security Overview Workbook
-resource "azapi_resource" "hso_security_overview_workbook" {
+# D365 Security Dashboard
+resource "azapi_resource" "d365_security_workbook" {
   type      = "Microsoft.Insights/workbooks@2022-04-01"
-  name      = "${var.workbook_name_prefix}HSO-SecurityOverview"
-  parent_id = var.resource_group_name
+  name      = "${var.workbook_name_prefix}D365-SecurityDashboard"
+  parent_id = "/subscriptions/${split("/", var.sentinel_workspace_id)[2]}/resourceGroups/${var.resource_group_name}"
 
   body = jsonencode({
     location = var.location
     kind = "shared"
     properties = {
-      displayName = "${var.workbook_name_prefix}HSO Security Overview Dashboard"
-      description = "Comprehensive security overview dashboard for HSO Microsoft Sentinel offering"
-      category = "security"
+      displayName = "${var.workbook_name_prefix}D365 Security Dashboard"
+      description = "Security monitoring dashboard for Dynamics 365 environments"
+      category = "HSO Security"
       serializedData = jsonencode({
         version = "Notebook/1.0"
         items = [
           {
             type = 1
             content = {
-              json = "# HSO Security Overview Dashboard\n\nThis dashboard provides a comprehensive overview of security events across Entra ID, Dynamics 365, and Office 365 environments.\n\n---"
+              json = "# Dynamics 365 Security Dashboard\n\nMonitoring security across D365 Finance & Operations, Business Central, and Customer Engagement apps.\n\n---"
             }
-            name = "text - header"
+            name = "header"
           },
           {
-            type = 9
+            type = 3
             content = {
-              version = "KqlParameterItem/1.0"
-              parameters = [
-                {
-                  id = "timeRange"
-                  version = "KqlParameterItem/1.0"
-                  name = "TimeRange"
-                  type = 4
-                  value = {
-                    durationMs = 86400000
-                  }
-                  typeSettings = {
-                    selectableValues = [
-                      {
+              version = "KqlItem/1.0"
+              query = "AuditLogs | where TimeGenerated > ago(24h) | where OperationName has_any (\"D365\", \"Dynamics\", \"Finance\", \"Business Central\") | summarize Count = count() by bin(TimeGenerated, 1h) | render timechart"
+              size = 0
+              title = "D365 Activity Over Time"
+              timeContext = {
+                durationMs = 86400000
+              }
+            }
+            name = "d365_activity_chart"
+          },
+          {
+            type = 3
+            content = {
+              version = "KqlItem/1.0"
+              query = "AuditLogs | where TimeGenerated > ago(24h) | where OperationName has_any (\"D365\", \"Dynamics\") | extend UserInfo = parse_json(tostring(InitiatedBy.user)) | extend UserPrincipalName = tostring(UserInfo.userPrincipalName) | where isnotempty(UserPrincipalName) | summarize ActivityCount = count() by UserPrincipalName | top 10 by ActivityCount"
+              size = 0
+              title = "Top D365 Users by Activity"
+              timeContext = {
+                durationMs = 86400000
+              }
+            }
+            name = "top_d365_users"
+          }
+        ]
+      })
+      sourceId = var.sentinel_workspace_id
+    }
+    tags = var.tags
+  })
+}
+
+# Power Platform Security Dashboard  
+resource "azapi_resource" "power_platform_security_workbook" {
+  type      = "Microsoft.Insights/workbooks@2022-04-01"
+  name      = "${var.workbook_name_prefix}PowerPlatform-SecurityDashboard"
+  parent_id = "/subscriptions/${split("/", var.sentinel_workspace_id)[2]}/resourceGroups/${var.resource_group_name}"
+
+  body = jsonencode({
+    location = var.location
+    kind = "shared"
+    properties = {
+      displayName = "${var.workbook_name_prefix}Power Platform Security Dashboard"
+      description = "Security monitoring dashboard for Power Platform environments"
+      category = "HSO Security"
+      serializedData = jsonencode({
+        version = "Notebook/1.0"
+        items = [
+          {
+            type = 1
+            content = {
+              json = "# Power Platform Security Dashboard\n\nMonitoring security across Power Apps, Power BI, Power Automate, and Power Pages.\n\n---"
+            }
+            name = "header"
+          },
+          {
+            type = 3
+            content = {
+              version = "KqlItem/1.0"
+              query = "AuditLogs | where TimeGenerated > ago(24h) | where OperationName has_any (\"Power\", \"Flow\", \"Apps\", \"BI\", \"Automate\") | summarize Count = count() by bin(TimeGenerated, 1h) | render timechart"
+              size = 0
+              title = "Power Platform Activity Over Time"
+              timeContext = {
+                durationMs = 86400000
+              }
+            }
+            name = "power_platform_activity_chart"
+          },
+          {
+            type = 3
+            content = {
+              version = "KqlItem/1.0"
+              query = "AuditLogs | where TimeGenerated > ago(24h) | where OperationName has_any (\"Power\", \"Flow\") | where ActivityDisplayName has_any (\"Export\", \"Download\", \"Share\") | extend UserInfo = parse_json(tostring(InitiatedBy.user)) | extend UserPrincipalName = tostring(UserInfo.userPrincipalName) | summarize DataOperations = count() by UserPrincipalName | top 10 by DataOperations"
+              size = 0
+              title = "Top Data Operations by User"
+              timeContext = {
+                durationMs = 86400000
+              }
+            }
+            name = "top_data_operations"
+          }
+        ]
+      })
+      sourceId = var.sentinel_workspace_id
+    }
+    tags = var.tags
+  })
+}
                         durationMs = 3600000
                         display = "Last hour"
                       },

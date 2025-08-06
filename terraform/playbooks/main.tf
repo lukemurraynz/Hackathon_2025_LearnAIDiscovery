@@ -1,4 +1,5 @@
-# Automated Playbooks Module for Microsoft Sentinel HSO Offering
+# Automated Playbooks Module for HSO Microsoft Sentinel Security Solution
+# Simplified playbooks for essential incident response scenarios
 
 terraform {
   required_providers {
@@ -12,42 +13,56 @@ terraform {
 # Data source for current client configuration
 data "azurerm_client_config" "current" {}
 
-# Resource group reference
-data "azurerm_resource_group" "main" {
-  name = var.resource_group_name
-}
-
-# Entra ID Suspicious Sign-in Response Playbook
-resource "azurerm_logic_app_workflow" "entra_id_incident_response" {
-  name                = "${var.playbook_name_prefix}EntraID-SuspiciousSignin-Response"
+# Managed Identity for Playbooks
+resource "azurerm_user_assigned_identity" "playbook_identity" {
+  name                = "${var.playbook_name_prefix}PlaybookIdentity"
   location            = var.location
   resource_group_name = var.resource_group_name
 
-  workflow_schema     = "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#"
-  workflow_version    = "1.0.0.0"
-  
+  tags = var.tags
+}
+
+# D365 High-Priority Incident Response Playbook
+resource "azurerm_logic_app_workflow" "d365_incident_response" {
+  name                = "${var.playbook_name_prefix}D365-IncidentResponse"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
   identity {
     type = "UserAssigned"
-    identity_ids = [var.managed_identity_id]
+    identity_ids = [azurerm_user_assigned_identity.playbook_identity.id]
   }
 
-  definition = jsonencode({
-    "$schema" = "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#"
-    contentVersion = "1.0.0.0"
-    parameters = {
-      "$connections" = {
-        defaultValue = {}
-        type = "Object"
-      }
-    }
-    triggers = {
-      "Microsoft_Sentinel_incident" = {
-        type = "ApiConnectionWebhook"
-        inputs = {
-          body = {
-            callback_url = "@{listCallbackUrl()}"
-          }
-          host = {
+  tags = var.tags
+}
+
+# Power Platform Data Protection Playbook
+resource "azurerm_logic_app_workflow" "power_platform_data_protection" {
+  name                = "${var.playbook_name_prefix}PowerPlatform-DataProtection"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  identity {
+    type = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.playbook_identity.id]
+  }
+
+  tags = var.tags
+}
+
+# Partner Access Alert Playbook
+resource "azurerm_logic_app_workflow" "partner_access_alert" {
+  name                = "${var.playbook_name_prefix}Partner-AccessAlert"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  identity {
+    type = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.playbook_identity.id]
+  }
+
+  tags = var.tags
+}
             connection = {
               name = "@parameters('$connections')['azuresentinel']['connectionId']"
             }

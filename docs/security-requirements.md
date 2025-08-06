@@ -1,98 +1,154 @@
 # Security Requirements Documentation
 
-## Microsoft Sentinel HSO Security Offering
+## HSO Microsoft Sentinel Security Solution
 
 ### Overview
 
-This document outlines the comprehensive security requirements for the Microsoft Sentinel HSO (Hosted Service Organization) offering, designed to provide enterprise-grade security monitoring and response capabilities with specific focus on Entra ID and Dynamics 365 Business Applications.
+This document outlines the security requirements for the HSO Microsoft Sentinel security solution, designed specifically for HSO as a Microsoft partner specializing in Dynamics 365 and Power Platform implementations. The solution provides focused security monitoring tailored to HSO's business model and client environment scenarios.
 
-## 🔒 Security Architecture Requirements
+## 🔒 Core Security Requirements
 
-### 1. Data Protection
+### 1. Dynamics 365 Security
 
-#### 1.1 Data Classification
-- **Critical Data**: Customer financial records, PII, authentication credentials
-- **Confidential Data**: Business processes, configuration data, system logs
-- **Internal Data**: Operational metrics, performance data
-- **Public Data**: Documentation, general system information
+#### 1.1 Finance & Operations Protection
+- **Data Access Monitoring**: Detection of unusual data access patterns and bulk export activities
+- **Privilege Escalation Detection**: Monitoring of role assignments and permission changes
+- **Financial Data Protection**: Specialized monitoring for financial transactions and reporting data
+- **Integration Security**: Monitoring of external system integrations and API access
 
-#### 1.2 Data Encryption
-- **Encryption at Rest**: AES-256 encryption for all stored data
-- **Encryption in Transit**: TLS 1.2+ for all data transmission
-- **Key Management**: Azure Key Vault with HSM-backed keys
-- **Certificate Management**: Automated certificate lifecycle management
+#### 1.2 Business Central Security  
+- **Role Management**: Detection of unauthorized role and permission modifications
+- **Database Access**: Monitoring of direct database access and query patterns
+- **Workflow Security**: Protection against business process manipulation
+- **Multi-company Access**: Monitoring cross-company data access patterns
 
-#### 1.3 Data Loss Prevention (DLP)
-- Real-time monitoring of data exfiltration attempts
-- Content inspection for sensitive data patterns
-- Automated blocking of unauthorized data transfers
-- Integration with Microsoft Purview for advanced DLP
+#### 1.3 Customer Engagement Apps
+- **Data Exfiltration Prevention**: Detection of suspicious customer data export activities
+- **Lead/Opportunity Protection**: Monitoring access to sales and marketing data
+- **Plugin Security**: Detection of unauthorized custom code execution
+- **Integration Monitoring**: Security oversight of third-party integrations
 
-### 2. Identity and Access Management
+### 2. Power Platform Security
 
-#### 2.1 Authentication Requirements
-- **Multi-Factor Authentication (MFA)**: Required for all privileged accounts
-- **Conditional Access**: Location-based, device-based, and risk-based policies
-- **Passwordless Authentication**: Support for FIDO2, Windows Hello, authenticator apps
-- **Service Principal Management**: Automated rotation and monitoring
+#### 2.1 Power Apps Security
+- **Data Connector Monitoring**: Detection of unusual or unauthorized data source connections
+- **App Sharing Violations**: Monitoring of inappropriate app sharing outside organization boundaries
+- **Environment Access**: Detection of unauthorized environment access or privilege escalation
+- **Canvas App Security**: Monitoring of custom connector usage and data flow patterns
 
-#### 2.2 Authorization Framework
-- **Role-Based Access Control (RBAC)**: Principle of least privilege
-- **Privileged Identity Management (PIM)**: Just-in-time access for administrative roles
-- **Access Reviews**: Regular quarterly reviews of all access permissions
-- **Emergency Access**: Break-glass procedures with full audit trails
+#### 2.2 Power BI Security
+- **Report Sharing Anomalies**: Detection of unusual report sharing patterns indicating possible data exfiltration
+- **Data Source Access**: Monitoring of unauthorized data source connections and queries
+- **Workspace Privilege Escalation**: Detection of unauthorized workspace permission changes
+- **External Sharing**: Monitoring of reports shared with external users or organizations
 
-#### 2.3 Identity Monitoring
-- Real-time detection of suspicious sign-in activities
-- Behavioral analytics for user activity patterns
-- Automated response to credential compromise
-- Integration with Entra ID Protection
+#### 2.3 Power Automate Security
+- **Flow Modification Monitoring**: Detection of unauthorized flow changes that could compromise data
+- **Connector Abuse**: Monitoring of flows using sensitive connectors inappropriately
+- **Data Routing Anomalies**: Detection of flows routing data to unexpected destinations
+- **Approval Workflow Security**: Monitoring of approval process bypasses or manipulation
 
-### 3. Network Security
+#### 2.4 Power Pages Security
+- **External Access Monitoring**: Detection of unauthorized external user access patterns
+- **Data Exposure**: Monitoring for inadvertent data exposure through portal configurations
+- **Authentication Bypasses**: Detection of attempts to bypass portal authentication mechanisms
 
-#### 3.1 Network Segmentation
-- Logical separation of security monitoring infrastructure
-- Private endpoints for all sensitive communications
-- Network security groups with default-deny policies
-- Application-level network filtering
+### 3. Partner-Specific Security Requirements
 
-#### 3.2 Traffic Analysis
-- Deep packet inspection for anomaly detection
-- Network flow analysis and monitoring
-- DNS monitoring for malicious domain detection
-- SSL/TLS inspection capabilities
+#### 3.1 CSP (Cloud Solution Provider) Security
+- **Delegated Admin Monitoring**: Detection of unusual delegated admin access patterns across multiple customer tenants
+- **Multi-Tenant Access Tracking**: Monitoring of admin activities across different customer environments
+- **Partner Privilege Monitoring**: Detection of excessive or inappropriate use of partner administrative privileges
+- **Customer Data Isolation**: Ensuring proper data isolation between different customer environments
 
-#### 3.3 Perimeter Security
-- Web Application Firewall (WAF) protection
-- DDoS protection and mitigation
-- API gateway security controls
-- Rate limiting and throttling
+#### 3.2 Multi-Client Environment Security
+- **Tenant Boundary Monitoring**: Detection of unauthorized cross-tenant data access or configuration changes
+- **Client Environment Segregation**: Monitoring to ensure proper segregation between different client environments
+- **Partner User Activity**: Tracking HSO staff activities across multiple client environments
+- **Compliance Boundary Enforcement**: Ensuring compliance requirements are met for each client environment
 
-### 4. Application Security
+#### 3.3 Implementation Project Security
+- **Development Environment Monitoring**: Security monitoring of development and testing environments used for client implementations
+- **Data Migration Security**: Monitoring of data migration activities during D365 implementations
+- **Configuration Change Tracking**: Monitoring significant configuration changes during implementation projects
+- **Go-Live Security**: Enhanced monitoring during client go-live periods
 
-#### 4.1 Secure Development Lifecycle (SDL)
-- Security requirements integration from design phase
-- Threat modeling using STRIDE methodology
-- Static Application Security Testing (SAST)
-- Dynamic Application Security Testing (DAST)
+### 4. Integration Security Requirements
 
-#### 4.2 Runtime Application Protection
-- Application behavior monitoring
-- Runtime application self-protection (RASP)
-- Container security scanning
-- Supply chain security validation
+#### 4.1 Third-Party Integration Monitoring
+- **API Access Patterns**: Monitoring of third-party application API access to D365 and Power Platform
+- **Data Synchronization Security**: Monitoring of data sync processes between D365 and external systems
+- **Connector Security**: Detection of unauthorized or insecure connector configurations
+- **Integration Point Vulnerabilities**: Monitoring for exploitation attempts at integration points
 
-#### 4.3 API Security
-- OAuth 2.0 and OpenID Connect implementation
-- API rate limiting and throttling
-- Request/response validation
-- API security testing and monitoring
+#### 4.2 Azure Integration Security
+- **Azure-D365 Integration**: Monitoring of Azure services integration with D365 environments
+- **Logic Apps Security**: Monitoring of Logic Apps used for business process automation
+- **Azure Function Security**: Detection of unauthorized Azure Function executions affecting business processes
+- **API Management Security**: Monitoring of API Management services used in D365 integrations
 
-## 🛡️ Security Controls Framework
+## 🛡️ Detection and Response Requirements
 
-### 1. Preventive Controls
+### 1. Analytics Rules (5 Essential Rules)
 
-#### 1.1 Access Controls
+#### 1.1 D365 Finance & Operations - Suspicious Data Access
+- **Purpose**: Detect unusual data access patterns in F&O that may indicate data exfiltration
+- **Triggers**: High volume data access, unusual time patterns, access to financial tables
+- **Response**: Immediate investigation workflow, user access review
+
+#### 1.2 D365 Business Central - Role Permission Changes  
+- **Purpose**: Monitor unauthorized changes to user roles and permissions in Business Central
+- **Triggers**: Role assignments, permission modifications, security role changes
+- **Response**: Approval workflow validation, rollback capabilities
+
+#### 1.3 Power Apps - Data Connector Abuse
+- **Purpose**: Detect suspicious usage of Power Apps data connectors
+- **Triggers**: Unusual connector usage patterns, high-volume data access through connectors
+- **Response**: Connector access review, potential blocking of suspicious connectors
+
+#### 1.4 Power BI - Report Sharing Anomalies
+- **Purpose**: Identify unusual Power BI report sharing that may indicate data exfiltration
+- **Triggers**: High-volume sharing, external sharing, sharing sensitive reports
+- **Response**: Access review, potential sharing restrictions
+
+#### 1.5 CSP - Delegated Admin Access Monitoring
+- **Purpose**: Monitor delegated admin access patterns for unusual or unauthorized activities
+- **Triggers**: Multi-tenant access, high-volume admin activities, unusual time patterns
+- **Response**: Partner access review, client notification if required
+
+### 2. Hunting Queries (3 Essential Queries)
+
+#### 2.1 D365 Cross-Platform Activity Hunt
+- **Purpose**: Hunt for suspicious activities across multiple D365 applications by the same user
+- **Focus**: Cross-platform data correlation, behavioral analysis
+- **Frequency**: Daily execution recommended
+
+#### 2.2 Power Platform Data Flow Hunt
+- **Purpose**: Hunt for unusual data flow patterns across Power Platform applications
+- **Focus**: Data movement tracking, connector usage analysis
+- **Frequency**: Weekly execution recommended
+
+#### 2.3 Partner Tenant Access Hunt
+- **Purpose**: Hunt for unusual partner access patterns across multiple customer tenants
+- **Focus**: Multi-tenant activity analysis, partner behavior monitoring
+- **Frequency**: Daily execution for high-priority partners
+
+### 3. Response Playbooks (3 Essential Playbooks)
+
+#### 3.1 D365 Incident Response
+- **Triggers**: High-priority D365 security incidents
+- **Actions**: User containment, investigation workflow, stakeholder notification
+- **Escalation**: Automatic escalation for data exfiltration attempts
+
+#### 3.2 Power Platform Data Protection
+- **Triggers**: Power Platform data exfiltration detection
+- **Actions**: Access blocking, investigation initiation, compliance notification
+- **Escalation**: Immediate escalation for external data sharing violations
+
+#### 3.3 Partner Access Alert
+- **Triggers**: Unusual partner access patterns
+- **Actions**: Access review initiation, client notification (if required), audit trail preservation
+- **Escalation**: Escalation for cross-tenant boundary violations
 ```yaml
 Control-AC-01:
   Description: "Implement role-based access control for all system components"

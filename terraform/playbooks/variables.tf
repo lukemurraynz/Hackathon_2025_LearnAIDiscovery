@@ -8,18 +8,8 @@ variable "location" {
   type        = string
 }
 
-variable "log_analytics_workspace_id" {
-  description = "ID of the Log Analytics workspace"
-  type        = string
-}
-
-variable "managed_identity_id" {
-  description = "ID of the managed identity for playbook authentication"
-  type        = string
-}
-
-variable "key_vault_id" {
-  description = "ID of the Key Vault for storing secrets"
+variable "sentinel_workspace_id" {
+  description = "The resource ID of the Sentinel workspace"
   type        = string
 }
 
@@ -27,6 +17,20 @@ variable "playbook_name_prefix" {
   description = "Prefix for playbook names"
   type        = string
   default     = "HSO-"
+}
+
+variable "notification_email" {
+  description = "Email address for security notifications"
+  type        = string
+}
+
+variable "tags" {
+  description = "Tags to be applied to playbook resources"
+  type        = map(string)
+  default = {
+    Purpose = "HSO-Security-Automation"
+    Type    = "Playbook"
+  }
 }
 
 variable "enable_entra_id_response" {

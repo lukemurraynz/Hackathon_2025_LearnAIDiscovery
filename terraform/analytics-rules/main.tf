@@ -1,4 +1,5 @@
-# Analytics Rules Module for Microsoft Sentinel HSO Offering
+# Analytics Rules Module for HSO Microsoft Sentinel Security Solution
+# Focused on core D365, Power Platform, and partner-specific security scenarios
 
 terraform {
   required_providers {
@@ -9,33 +10,34 @@ terraform {
   }
 }
 
-# Entra ID Analytics Rules
-resource "azapi_resource" "entra_id_suspicious_signin" {
-  count     = var.enable_entra_id_rules ? 1 : 0
+# Dynamics 365 Analytics Rules
+
+# D365 Finance & Operations - Suspicious Data Access
+resource "azapi_resource" "d365_fo_suspicious_data_access" {
+  count     = var.enable_d365_rules ? 1 : 0
   type      = "Microsoft.SecurityInsights/alertRules@2023-02-01"
-  name      = "${var.rule_name_prefix}EntraID-SuspiciousSignIn"
+  name      = "${var.rule_name_prefix}D365-FO-SuspiciousDataAccess"
   parent_id = var.sentinel_workspace_id
 
   body = jsonencode({
     kind = "Scheduled"
     properties = {
-      displayName = "${var.rule_name_prefix}Entra ID - Suspicious Sign-in Activity"
-      description = "Detects suspicious sign-in activities including impossible travel, unfamiliar locations, and high-risk sign-ins"
+      displayName = "${var.rule_name_prefix}D365 Finance & Operations - Suspicious Data Access"
+      description = "Detects unusual data access patterns in D365 Finance & Operations that may indicate data exfiltration or unauthorized access"
       severity = "Medium"
       enabled = true
       query = <<-EOT
-        SigninLogs
+        AuditLogs
         | where TimeGenerated > ago(1h)
-        | where ResultType == 0  // Successful sign-ins
-        | where RiskLevelDuringSignIn in ("medium", "high") or RiskLevelAggregated in ("medium", "high")
-           or LocationDetails.countryOrRegion != "Australia"  // APAC focus - flag non-Australian logins
-           or IPAddress in (
-               _GetWatchlist('HSO-SuspiciousIPs')
-               | project SearchKey
-           )
-        | extend GeoInfo = strcat(LocationDetails.countryOrRegion, " - ", LocationDetails.city)
-        | project TimeGenerated, UserPrincipalName, IPAddress, GeoInfo, RiskLevelDuringSignIn, RiskLevelAggregated, AppDisplayName, ClientAppUsed
-        | order by TimeGenerated desc
+        | where OperationName has_any ("D365", "FinanceAndOperations", "Dynamics")
+        | where ActivityDisplayName has_any ("Data Export", "Report Generation", "Table Access")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName)
+        | summarize AccessCount = count(), DistinctOperations = dcount(OperationName), 
+                   FirstAccess = min(TimeGenerated), LastAccess = max(TimeGenerated) by UserPrincipalName
+        | where AccessCount > 50 or DistinctOperations > 10  // Unusual volume or breadth
+        | project UserPrincipalName, AccessCount, DistinctOperations, FirstAccess, LastAccess
       EOT
       queryFrequency = "PT1H"
       queryPeriod = "PT1H"
@@ -43,11 +45,219 @@ resource "azapi_resource" "entra_id_suspicious_signin" {
       triggerThreshold = 0
       suppressionDuration = "PT1H"
       suppressionEnabled = false
-      tactics = ["InitialAccess", "CredentialAccess"]
-      techniques = ["T1078", "T1110"]
-      alertRuleTemplateName = null
+      tactics = ["Collection", "Exfiltration"]
+      techniques = ["T1005", "T1041"]
       incidentConfiguration = {
         createIncident = true
+        groupingConfiguration = {
+          enabled = true
+          lookbackDuration = "PT6H"
+          matchingMethod = "Selected"
+          groupByEntities = ["Account"]
+          reopenClosedIncident = false
+        }
+      }
+    }
+  })
+}
+
+# D365 Business Central - Role Permission Changes
+resource "azapi_resource" "d365_bc_role_changes" {
+  count     = var.enable_d365_rules ? 1 : 0
+  type      = "Microsoft.SecurityInsights/alertRules@2023-02-01"
+  name      = "${var.rule_name_prefix}D365-BC-RoleChanges"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    kind = "Scheduled"
+    properties = {
+      displayName = "${var.rule_name_prefix}D365 Business Central - Role Permission Changes"
+      description = "Detects unauthorized changes to user roles and permissions in D365 Business Central"
+      severity = "High"
+      enabled = true
+      query = <<-EOT
+        AuditLogs
+        | where TimeGenerated > ago(1h)
+        | where OperationName has_any ("Business Central", "BC")
+        | where ActivityDisplayName has_any ("User Role", "Permission", "Security")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | extend TargetInfo = parse_json(tostring(TargetResources[0]))
+        | extend TargetUser = tostring(TargetInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName) and isnotempty(TargetUser)
+        | project TimeGenerated, UserPrincipalName, TargetUser, OperationName, ActivityDisplayName, ResultType
+      EOT
+      queryFrequency = "PT1H"
+      queryPeriod = "PT1H"
+      triggerOperator = "GreaterThan"
+      triggerThreshold = 0
+      suppressionDuration = "PT1H"
+      suppressionEnabled = false
+      tactics = ["PrivilegeEscalation", "Persistence"]
+      techniques = ["T1078", "T1136"]
+      incidentConfiguration = {
+        createIncident = true
+        groupingConfiguration = {
+          enabled = true
+          lookbackDuration = "PT12H"
+          matchingMethod = "Selected"
+          groupByEntities = ["Account"]
+          reopenClosedIncident = false
+        }
+      }
+    }
+  })
+}
+
+# Power Platform Analytics Rules
+
+# Power Apps - Unusual Data Connector Usage
+resource "azapi_resource" "power_apps_connector_abuse" {
+  count     = var.enable_power_platform_rules ? 1 : 0
+  type      = "Microsoft.SecurityInsights/alertRules@2023-02-01"
+  name      = "${var.rule_name_prefix}PowerApps-ConnectorAbuse"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    kind = "Scheduled"
+    properties = {
+      displayName = "${var.rule_name_prefix}Power Apps - Suspicious Data Connector Usage"
+      description = "Detects unusual or potentially malicious usage of Power Apps data connectors"
+      severity = "Medium"
+      enabled = true
+      query = <<-EOT
+        AuditLogs
+        | where TimeGenerated > ago(1h)
+        | where OperationName has_any ("PowerApps", "Power Apps")
+        | where ActivityDisplayName has_any ("Connector", "Data Source", "Connection")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName)
+        | summarize ConnectorCount = dcount(OperationName), ActivityCount = count() by UserPrincipalName, bin(TimeGenerated, 1h)
+        | where ConnectorCount > 5 or ActivityCount > 20  // Unusual volume
+        | project TimeGenerated, UserPrincipalName, ConnectorCount, ActivityCount
+      EOT
+      queryFrequency = "PT1H"
+      queryPeriod = "PT1H"
+      triggerOperator = "GreaterThan"
+      triggerThreshold = 0
+      suppressionDuration = "PT2H"
+      suppressionEnabled = false
+      tactics = ["Collection", "Exfiltration"]
+      techniques = ["T1005", "T1213"]
+      incidentConfiguration = {
+        createIncident = true
+        groupingConfiguration = {
+          enabled = true
+          lookbackDuration = "PT6H"
+          matchingMethod = "Selected"
+          groupByEntities = ["Account"]
+          reopenClosedIncident = false
+        }
+      }
+    }
+  })
+}
+
+# Power BI - Unusual Report Sharing
+resource "azapi_resource" "power_bi_sharing_anomaly" {
+  count     = var.enable_power_platform_rules ? 1 : 0
+  type      = "Microsoft.SecurityInsights/alertRules@2023-02-01"
+  name      = "${var.rule_name_prefix}PowerBI-SharingAnomaly"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    kind = "Scheduled"
+    properties = {
+      displayName = "${var.rule_name_prefix}Power BI - Unusual Report Sharing Activity"
+      description = "Detects unusual Power BI report sharing patterns that may indicate data exfiltration"
+      severity = "Medium"
+      enabled = true
+      query = <<-EOT
+        AuditLogs
+        | where TimeGenerated > ago(1h)
+        | where OperationName has_any ("PowerBI", "Power BI")
+        | where ActivityDisplayName has_any ("Share", "Export", "Download")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName)
+        | summarize ShareCount = count(), DistinctTargets = dcount(tostring(TargetResources[0].id)) by UserPrincipalName, bin(TimeGenerated, 1h)
+        | where ShareCount > 10 or DistinctTargets > 5  // Unusual sharing volume
+        | project TimeGenerated, UserPrincipalName, ShareCount, DistinctTargets
+      EOT
+      queryFrequency = "PT1H"
+      queryPeriod = "PT1H"
+      triggerOperator = "GreaterThan"
+      triggerThreshold = 0
+      suppressionDuration = "PT2H"
+      suppressionEnabled = false
+      tactics = ["Exfiltration"]
+      techniques = ["T1041", "T1537"]
+      incidentConfiguration = {
+        createIncident = true
+        groupingConfiguration = {
+          enabled = true
+          lookbackDuration = "PT6H"
+          matchingMethod = "Selected"
+          groupByEntities = ["Account"]
+          reopenClosedIncident = false
+        }
+      }
+    }
+  })
+}
+
+# Partner-Specific Analytics Rules
+
+# CSP - Delegated Admin Access Monitoring
+resource "azapi_resource" "csp_delegated_admin_access" {
+  count     = var.enable_partner_rules ? 1 : 0
+  type      = "Microsoft.SecurityInsights/alertRules@2023-02-01"
+  name      = "${var.rule_name_prefix}CSP-DelegatedAdminAccess"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    kind = "Scheduled"
+    properties = {
+      displayName = "${var.rule_name_prefix}CSP - Delegated Admin Access Monitoring"
+      description = "Monitors CSP delegated admin access patterns for unusual or unauthorized activities"
+      severity = "High"
+      enabled = true
+      query = <<-EOT
+        AuditLogs
+        | where TimeGenerated > ago(1h)
+        | where OperationName has_any ("Delegated", "CSP", "Partner")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where UserPrincipalName has "@hso.com" or UserPrincipalName has "partner"
+        | extend CustomerTenant = tostring(TargetResources[0].id)
+        | where isnotempty(CustomerTenant)
+        | summarize ActivityCount = count(), DistinctTenants = dcount(CustomerTenant), 
+                   DistinctOperations = dcount(OperationName) by UserPrincipalName, bin(TimeGenerated, 1h)
+        | where ActivityCount > 20 or DistinctTenants > 5  // Unusual access patterns
+        | project TimeGenerated, UserPrincipalName, ActivityCount, DistinctTenants, DistinctOperations
+      EOT
+      queryFrequency = "PT1H"
+      queryPeriod = "PT1H"
+      triggerOperator = "GreaterThan"
+      triggerThreshold = 0
+      suppressionDuration = "PT1H"
+      suppressionEnabled = false
+      tactics = ["InitialAccess", "PrivilegeEscalation"]
+      techniques = ["T1078", "T1098"]
+      incidentConfiguration = {
+        createIncident = true
+        groupingConfiguration = {
+          enabled = true
+          lookbackDuration = "PT12H"
+          matchingMethod = "Selected"
+          groupByEntities = ["Account"]
+          reopenClosedIncident = false
+        }
+      }
+    }
+  })
+}
         groupingConfiguration = {
           enabled = true
           reopenClosedIncident = false

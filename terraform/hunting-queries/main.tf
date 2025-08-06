@@ -1,4 +1,5 @@
-# Hunting Queries Module for Microsoft Sentinel HSO Offering
+# Hunting Queries Module for HSO Microsoft Sentinel Security Solution
+# Focused hunting queries for D365, Power Platform, and partner scenarios
 
 terraform {
   required_providers {
@@ -9,45 +10,148 @@ terraform {
   }
 }
 
-# Entra ID Hunting Queries
-resource "azapi_resource" "entra_id_privilege_escalation_hunt" {
+# D365 Cross-Platform Activity Hunt
+resource "azapi_resource" "d365_cross_platform_hunt" {
   type      = "Microsoft.SecurityInsights/savedSearches@2023-02-01"
-  name      = "${var.query_name_prefix}EntraID-PrivilegeEscalationHunt"
+  name      = "${var.query_name_prefix}D365-CrossPlatformActivityHunt"
   parent_id = var.sentinel_workspace_id
 
   body = jsonencode({
     properties = {
-      displayName = "${var.query_name_prefix}Entra ID - Advanced Privilege Escalation Hunt"
-      description = "Hunt for sophisticated privilege escalation patterns in Entra ID including time-based attacks and multi-stage escalations"
+      displayName = "${var.query_name_prefix}D365 Cross-Platform Activity Hunt"
+      description = "Hunt for suspicious activities across multiple D365 applications by the same user"
       category = "Hunting Queries"
       query = <<-EOT
-        // Advanced Privilege Escalation Hunt - Multi-stage Analysis
+        // Hunt for users with unusual cross-platform D365 activity
+        let timeRange = 24h;
+        let d365Activities = AuditLogs
+        | where TimeGenerated > ago(timeRange)
+        | where OperationName has_any ("D365", "Dynamics", "Finance", "Business Central", "Sales", "Marketing")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName)
+        | extend D365App = case(
+            OperationName has "Finance" or OperationName has "F&O", "Finance & Operations",
+            OperationName has "Business Central" or OperationName has "BC", "Business Central", 
+            OperationName has "Sales", "Sales",
+            OperationName has "Marketing", "Marketing",
+            OperationName has "Service", "Customer Service",
+            "Other D365"
+        )
+        | summarize 
+            AppCount = dcount(D365App),
+            ActivityCount = count(),
+            Apps = make_set(D365App),
+            FirstActivity = min(TimeGenerated),
+            LastActivity = max(TimeGenerated)
+        by UserPrincipalName
+        | where AppCount >= 3 and ActivityCount > 20  // Multiple apps with high activity
+        | order by ActivityCount desc;
+        
+        d365Activities
+      EOT
+      tags = ["D365", "Cross-Platform", "User Behavior"]
+    }
+  })
+}
+
+# Power Platform Data Flow Hunt
+resource "azapi_resource" "power_platform_data_flow_hunt" {
+  type      = "Microsoft.SecurityInsights/savedSearches@2023-02-01"
+  name      = "${var.query_name_prefix}PowerPlatform-DataFlowHunt"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    properties = {
+      displayName = "${var.query_name_prefix}Power Platform Data Flow Hunt"
+      description = "Hunt for unusual data flow patterns across Power Platform applications"
+      category = "Hunting Queries"
+      query = <<-EOT
+        // Hunt for suspicious Power Platform data flows
+        let timeRange = 24h;
+        let powerPlatformActivities = AuditLogs
+        | where TimeGenerated > ago(timeRange)
+        | where OperationName has_any ("Power", "Flow", "Apps", "BI", "Automate")
+        | where ActivityDisplayName has_any ("Export", "Download", "Share", "Connect", "Copy")
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where isnotempty(UserPrincipalName)
+        | extend PowerApp = case(
+            OperationName has "Power Apps", "Power Apps",
+            OperationName has "Power BI", "Power BI",
+            OperationName has "Power Automate" or OperationName has "Flow", "Power Automate",
+            OperationName has "Power Pages", "Power Pages",
+            "Other Power Platform"
+        )
+        | summarize 
+            DataOperations = count(),
+            Apps = make_set(PowerApp),
+            Operations = make_set(ActivityDisplayName),
+            TimeSpan = max(TimeGenerated) - min(TimeGenerated)
+        by UserPrincipalName
+        | where DataOperations > 10 and array_length(Apps) > 1  // High volume across multiple apps
+        | extend TimeSpanHours = TimeSpan / 1h
+        | where TimeSpanHours < 2  // Compressed time frame suggests automation or malicious activity
+        | order by DataOperations desc;
+        
+        powerPlatformActivities
+      EOT
+      tags = ["Power Platform", "Data Flow", "Exfiltration"]
+    }
+  })
+}
+
+# Partner Tenant Access Hunt
+resource "azapi_resource" "partner_tenant_access_hunt" {
+  type      = "Microsoft.SecurityInsights/savedSearches@2023-02-01"
+  name      = "${var.query_name_prefix}Partner-TenantAccessHunt"
+  parent_id = var.sentinel_workspace_id
+
+  body = jsonencode({
+    properties = {
+      displayName = "${var.query_name_prefix}Partner Tenant Access Hunt"
+      description = "Hunt for unusual partner access patterns across multiple customer tenants"
+      category = "Hunting Queries"
+      query = <<-EOT
+        // Hunt for suspicious partner tenant access patterns
         let timeRange = 7d;
-        let privilegedRoles = dynamic([
-            "Global Administrator", "Privileged Role Administrator", "Security Administrator",
-            "Conditional Access Administrator", "Exchange Administrator", "SharePoint Administrator",
-            "User Administrator", "Application Administrator", "Cloud Application Administrator"
-        ]);
-        
-        // Stage 1: Identify recent role assignments
-        let roleAssignments = AuditLogs
+        let partnerActivities = AuditLogs
         | where TimeGenerated > ago(timeRange)
-        | where OperationName in ("Add member to role", "Add eligible member to role")
-        | where Result == "success"
-        | extend RoleName = tostring(parse_json(tostring(TargetResources[0].modifiedProperties))[0].newValue)
-        | where RoleName has_any (privilegedRoles)
-        | extend InitiatedBy = iff(isnotempty(InitiatedBy.user.userPrincipalName), 
-                                  InitiatedBy.user.userPrincipalName, 
-                                  InitiatedBy.app.displayName)
-        | extend TargetUser = TargetResources[0].userPrincipalName
-        | project TimeGenerated, InitiatedBy, TargetUser, RoleName, OperationName, CorrelationId;
+        | extend UserInfo = parse_json(tostring(InitiatedBy.user))
+        | extend UserPrincipalName = tostring(UserInfo.userPrincipalName)
+        | where UserPrincipalName has "@hso.com" or UserPrincipalName has "partner"
+        | extend CustomerTenant = tostring(TargetResources[0].id)
+        | where isnotempty(CustomerTenant)
+        | extend AccessType = case(
+            OperationName has "Delegated", "Delegated Admin",
+            OperationName has "CSP", "CSP Access",
+            OperationName has "Partner", "Partner Access",
+            "Other"
+        )
+        | summarize 
+            TenantCount = dcount(CustomerTenant),
+            ActivityCount = count(),
+            AccessTypes = make_set(AccessType),
+            Tenants = make_set(CustomerTenant),
+            FirstAccess = min(TimeGenerated),
+            LastAccess = max(TimeGenerated)
+        by UserPrincipalName
+        | where TenantCount > 3 or (TenantCount > 1 and ActivityCount > 50)  // Multiple tenants or high activity
+        | extend AccessPattern = case(
+            TenantCount > 10, "High Volume Multi-Tenant",
+            TenantCount > 5, "Medium Volume Multi-Tenant", 
+            ActivityCount > 100, "High Activity Single/Few Tenants",
+            "Normal"
+        )
+        | where AccessPattern != "Normal"
+        | order by TenantCount desc, ActivityCount desc;
         
-        // Stage 2: Correlate with recent sign-in patterns
-        let suspiciousSignins = SigninLogs
-        | where TimeGenerated > ago(timeRange)
-        | where RiskLevelDuringSignIn in ("medium", "high") or RiskLevelAggregated in ("medium", "high")
-        | project SigninTime = TimeGenerated, UserPrincipalName, IPAddress, 
-                  LocationDetails, RiskLevelDuringSignIn, AppDisplayName;
+        partnerActivities
+      EOT
+      tags = ["Partner Access", "Multi-Tenant", "CSP"]
+    }
+  })
+}
         
         // Stage 3: Combine and analyze patterns
         roleAssignments
