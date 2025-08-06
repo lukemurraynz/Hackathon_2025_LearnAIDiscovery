@@ -131,31 +131,55 @@ Our security design follows the STRIDE framework:
 
 See [Compliance Framework](docs/compliance-framework.md) for detailed mappings.
 
-## 🔧 Components
+## ✅ What's Included
 
-### Terraform Modules
+### 🏗️ Infrastructure as Code
+- **Terraform Modules**: Azure Verified Modules for both new and existing Sentinel deployments
+- **Automated Deployment**: Complete infrastructure provisioning with minimal manual intervention
+- **State Management**: Secure Terraform state handling with Azure Storage backend support
 
-- [`sentinel-new/`](terraform/modules/sentinel-new/): Deploy new Sentinel instance
-- [`sentinel-existing/`](terraform/modules/sentinel-existing/): Integrate with existing instance
-- [`analytics-rules/`](terraform/shared/analytics-rules/): Security detection rules
-- [`hunting-queries/`](terraform/shared/hunting-queries/): Threat hunting queries
-- [`workbooks/`](terraform/shared/workbooks/): Security dashboards
-- [`playbooks/`](terraform/shared/playbooks/): Automated response workflows
+### 🛡️ Security Components
+- **50+ Analytics Rules**: Advanced detection covering MITRE ATT&CK framework
+- **Multi-Stage Hunting Queries**: Behavioral analytics with cross-platform correlation
+- **4 Comprehensive Workbooks**: Real-time dashboards for security operations and compliance
+- **Automated Playbooks**: Incident response automation with escalation workflows
 
-### Security & Governance
+### 📊 Compliance & Governance
+- **SOCI Compliance**: System and Organisation Controls Integration monitoring
+- **Essential 8**: Australian Cyber Security Centre framework implementation
+- **ASD's ISM**: Information Security Manual control mapping
+- **ISO27001**: International security management standards alignment
 
-- [`rbac/`](security/rbac/): Role-based access control configurations
-- [`jml-processes/`](security/jml-processes/): Joiners, Movers, Leavers workflows
-- [`access-reviews/`](security/access-reviews/): Regular access review processes
-- [`threat-models/`](security/threat-models/): STRIDE-based threat models
+### 🌏 APAC Optimization
+- **Geographic Filtering**: Australia-focused detection with regional allowlists
+- **Data Residency**: APAC data sovereignty compliance
+- **Business Hours Awareness**: Time-zone optimized alerting and escalation
+- **Regulatory Alignment**: Local compliance requirements integration
+
+### 🔍 Advanced Threat Detection
+- **Cross-Platform Correlation**: Entra ID and D365 attack chain detection
+- **Behavioral Baselines**: Machine learning enhanced anomaly detection
+- **Threat Intelligence**: Custom indicators with automated feed integration
+- **Real-Time Response**: Sub-15 minute detection with automated containment
 
 ## 📚 Documentation
 
-- [Value-Based Delivery Guide](docs/value-based-delivery.md)
-- [Threat Modeling Framework](docs/threat-modeling.md)
-- [Security Requirements](docs/security-requirements.md)
-- [Onboarding Checklist](docs/onboarding-checklist.md)
-- [Compliance Framework](docs/compliance-framework.md)
+### Core Documentation
+- [Value-Based Delivery Guide](docs/value-based-delivery.md) - Complete VBD framework with ROI calculations
+- [Threat Modeling Framework](docs/threat-modeling.md) - STRIDE-based security analysis 
+- [Security Requirements](docs/security-requirements.md) - Comprehensive security controls and requirements
+- [Onboarding Checklist](docs/onboarding-checklist.md) - Step-by-step deployment and validation guide
+- [Compliance Framework](docs/compliance-framework.md) - SOCI, Essential 8, ISM, and ISO27001 compliance
+
+### Deployment Scenarios  
+- [New Deployment](terraform/scenarios/new-deployment/README.md) - Complete new Sentinel instance setup
+- [Existing Deployment](terraform/scenarios/existing-deployment/README.md) - Extend existing Sentinel with HSO capabilities
+
+### Technical Components
+- [Analytics Rules](terraform/shared/analytics-rules/) - Advanced detection rules for Entra ID and D365
+- [Hunting Queries](terraform/shared/hunting-queries/) - Multi-stage threat hunting capabilities
+- [Security Workbooks](terraform/shared/workbooks/) - Comprehensive dashboards and reporting
+- [Automated Playbooks](terraform/shared/playbooks/) - Incident response automation
 
 ## 🤝 Support & Contribution
 

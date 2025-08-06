@@ -1,0 +1,82 @@
+# Example terraform.tfvars for new deployment
+
+# Basic Configuration
+resource_group_name = "rg-sentinel-hso-prod-aue"
+location           = "Australia East"
+tenant_id         = "12345678-1234-1234-1234-123456789012"  # Replace with your tenant ID
+subscription_id   = "87654321-4321-4321-4321-210987654321"  # Replace with your subscription ID
+
+# Log Analytics Configuration
+log_analytics_workspace_name = "law-sentinel-hso-prod-aue"
+log_analytics_sku           = "PerGB2018"
+log_retention_days          = 90
+daily_quota_gb             = 50
+
+# Storage and Key Vault (must be globally unique)
+storage_account_name      = "sthsosentinelprodaue001"  # Must be globally unique
+key_vault_name           = "kv-hso-sentinel-prod-aue"  # Must be globally unique
+key_vault_admin_object_id = "11111111-1111-1111-1111-111111111111"  # Replace with admin user/group object ID
+
+# Automation
+automation_account_name  = "aa-hso-sentinel-prod-aue"
+managed_identity_name    = "mi-hso-sentinel-prod-aue"
+application_insights_name = "ai-hso-sentinel-prod-aue"
+
+# Data Connector Configuration
+enable_office365_exchange    = true
+enable_office365_sharepoint  = true
+enable_office365_teams       = true
+enable_dynamics365_connector = false  # Set to true if you have D365
+
+# Analytics Rules Configuration
+enable_entra_id_rules    = true
+enable_dynamics365_rules = false  # Set to true if you have D365
+enable_office365_rules  = true
+
+# UEBA Configuration
+ueba_data_sources = [
+  "AuditLogs",
+  "AzureActivity", 
+  "SecurityEvent",
+  "SigninLogs",
+  "OfficeActivity"
+]
+
+# Cost Management
+monthly_budget_amount = 1500
+budget_notification_emails = [
+  "security-admin@yourcompany.com",
+  "it-admin@yourcompany.com"
+]
+
+# Tagging Strategy
+tags = {
+  Environment    = "Production"
+  Project       = "HSO-Sentinel"
+  Owner         = "Security-Team"
+  CostCenter    = "IT-Security"
+  Compliance    = "SOCI-Essential8-ISM-ISO27001"
+  Classification = "Confidential"
+  DataResidency = "Australia"
+  BusinessUnit  = "Information Technology"
+  Application   = "Security Monitoring"
+}
+
+# Advanced Configuration
+enable_advanced_threat_protection = true
+enable_compliance_monitoring      = true
+enable_automated_response         = true
+apac_compliance_mode             = true
+data_residency_region            = "au"
+
+# Environment Configuration
+environment             = "prod"
+business_hours_timezone = "AUS Eastern Standard Time"
+
+# Custom Incident Severity Mapping
+incident_severity_mapping = {
+  "Critical" = "P1"
+  "High"     = "P2" 
+  "Medium"   = "P3"
+  "Low"      = "P4"
+}
