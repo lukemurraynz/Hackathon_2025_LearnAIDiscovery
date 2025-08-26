@@ -1,0 +1,172 @@
+<mxfile host="app.diagrams.net" modified="2024-01-15T10:00:00.000Z" agent="5.0" version="21.1.2" etag="abc123" type="device">
+  <diagram id="serverless-platform" name="Serverless &amp; Integration Platform">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Serverless &amp; Integration Platform - Event-Driven Enterprise Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="150" y="20" width="869" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Serverless Computing -->
+        <mxCell id="serverless-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F4FD;strokeColor=#0078D4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="530" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="serverless-title" value="⚡ Serverless Computing Services" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-functions" value="Azure Functions&#10;• Event-driven Computing&#10;• Multiple Triggers&#10;• Auto-scaling&#10;• Pay-per-execution&#10;• Durable Functions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="logic-apps" value="Azure Logic Apps&#10;• Workflow Automation&#10;• Enterprise Connectors&#10;• Visual Designer&#10;• B2B Integration&#10;• Hybrid Connectivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="220" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="container-apps" value="Azure Container Apps&#10;• Serverless Containers&#10;• Microservices&#10;• Event-driven Scaling&#10;• Dapr Integration&#10;• Traffic Splitting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="370" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="static-web-apps" value="Static Web Apps&#10;• JAMstack Architecture&#10;• Global CDN&#10;• API Integration&#10;• Authentication&#10;• GitHub Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="520" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Event-Driven Architecture -->
+        <mxCell id="events-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#FF8C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="80" width="530" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="events-title" value="🔄 Event-Driven Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#FF8C00;" vertex="1" parent="1">
+          <mxGeometry x="590" y="90" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="event-hubs" value="Azure Event Hubs&#10;• Big Data Streaming&#10;• Kafka Protocol&#10;• Capture to Storage&#10;• Geo-disaster Recovery&#10;• Auto-inflate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="service-bus" value="Azure Service Bus&#10;• Enterprise Messaging&#10;• Pub/Sub Patterns&#10;• Message Sessions&#10;• Dead Lettering&#10;• Duplicate Detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="760" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="event-grid" value="Azure Event Grid&#10;• Event Routing&#10;• Custom Topics&#10;• Event Schema&#10;• Retry Policies&#10;• Webhook Delivery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="910" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="storage-queues" value="Storage Queues &amp; Topics&#10;• Simple Message Queues • Cosmos DB Change Feed • IoT Hub Routing • Custom Event Sources" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="220" width="430" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- API Management -->
+        <mxCell id="api-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="270" width="530" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="api-title" value="🌐 API Management &amp; Integration" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#107C10;" vertex="1" parent="1">
+          <mxGeometry x="50" y="280" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="apim" value="Azure API Management&#10;• API Gateway&#10;• Developer Portal&#10;• Rate Limiting&#10;• Authentication&#10;• Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="data-factory" value="Azure Data Factory&#10;• ETL/ELT Pipelines&#10;• Data Integration&#10;• Hybrid Connectivity&#10;• Mapping Data Flows&#10;• Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="220" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-service" value="Azure App Service&#10;• Web Apps&#10;• API Apps&#10;• Mobile Backends&#10;• Auto-scaling&#10;• Deployment Slots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="370" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="application-gateway" value="Application Gateway&#10;• Layer 7 Load Balancer&#10;• SSL Termination&#10;• Web Application Firewall&#10;• URL-based Routing&#10;• Health Probes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="520" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Integration Patterns -->
+        <mxCell id="patterns-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="270" width="530" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="patterns-title" value="🔧 Integration Patterns &amp; Orchestration" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="280" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="saga-pattern" value="Saga Pattern&#10;• Distributed Transactions&#10;• Compensation Logic&#10;• Event Choreography&#10;• State Management&#10;• Error Handling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cqrs" value="CQRS &amp; Event Sourcing&#10;• Command Query Separation&#10;• Event Store&#10;• Read Models&#10;• Eventual Consistency&#10;• Replay Capability" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="760" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="circuit-breaker" value="Circuit Breaker Pattern&#10;• Fault Tolerance&#10;• Service Resilience&#10;• Fail-fast Mechanism&#10;• Health Monitoring&#10;• Recovery Logic" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="910" y="320" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="retry-timeout" value="Retry &amp; Timeout Patterns&#10;• Exponential Backoff • Bulkhead Isolation • Timeout Handling • Idempotency • Dead Letter Queues" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="410" width="430" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring & Observability -->
+        <mxCell id="monitoring-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="460" width="1070" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="monitoring-title" value="📊 Monitoring, Observability &amp; DevOps" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#D6B656;" vertex="1" parent="1">
+          <mxGeometry x="50" y="470" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="application-insights" value="Application Insights&#10;• Performance Monitoring&#10;• Dependency Tracking&#10;• Custom Telemetry&#10;• Smart Detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="log-analytics" value="Log Analytics&#10;• Centralized Logging&#10;• KQL Queries&#10;• Custom Dashboards&#10;• Alert Rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="240" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="distributed-tracing" value="Distributed Tracing&#10;• End-to-end Visibility&#10;• Request Correlation&#10;• Performance Analysis&#10;• Dependency Maps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="410" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="devops-integration" value="DevOps Integration&#10;• CI/CD Pipelines&#10;• Infrastructure as Code&#10;• Blue-Green Deployment&#10;• Feature Flags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="580" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-compliance" value="Security &amp; Compliance&#10;• Azure Key Vault&#10;• Managed Identity&#10;• Network Isolation&#10;• Audit Logging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="750" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cost-optimization" value="Cost Optimization&#10;• Consumption-based Pricing&#10;• Auto-scaling&#10;• Resource Tagging&#10;• Usage Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="920" y="510" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="610" width="1070" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="value-title" value="💰 Business Value &amp; Transformation Benefits" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="620" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="benefits" value="⚡ 90% Faster Development &amp; Deployment | 💰 60% Lower Infrastructure Costs | 🔄 99.9% Availability &amp; Auto-scaling | 🛡️ Built-in Security &amp; Compliance | 📊 Real-time Business Insights | 🚀 Infinite Scale &amp; Global Reach" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="650" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="roi" value="🎯 Pay-per-use Model | 🔧 Zero Server Management | 📈 Rapid Innovation &amp; Experimentation | 🌐 Event-driven Architecture | 🔄 Microservices Enablement | 📊 Data-driven Decision Making" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="675" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Timeline -->
+        <mxCell id="timeline-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="740" width="1070" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="timeline-title" value="📅 Implementation Timeline: 8-12 Weeks for Complete Serverless Platform" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="750" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="phases" value="Week 1-2: Architecture Design &amp; Planning → Week 3-4: Core Services Setup → Week 5-6: Event-driven Integration → Week 7-8: API Management &amp; Security → Week 9-10: Monitoring &amp; DevOps → Week 11-12: Testing &amp; Go-live" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="70" y="775" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

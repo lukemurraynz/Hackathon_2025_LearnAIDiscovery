@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="5.0" version="24.7.17">
   <diagram name="Mixed Reality Enterprise Platform" id="mixed-reality-platform">
     <mxGraphModel dx="1422" dy="754" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
@@ -46,7 +45,7 @@
           <mxGeometry x="680" y="280" width="280" height="40" as="geometry" />
         </mxCell>
         
-        <!-- Platform & Development Layer -->
+        <!-- Platform &amp; Development Layer -->
         <mxCell id="platform-layer" value="Mixed Reality Platform &amp; Development Tools" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="360" width="1574" height="220" as="geometry" />
         </mxCell>
@@ -61,7 +60,7 @@
           <mxGeometry x="340" y="400" width="240" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Unity & Development -->
+        <!-- Unity &amp; Development -->
         <mxCell id="unity-dev" value="Unity Development Platform&#xa;• 3D application development&#xa;• Asset management&#xa;• Scene composition&#xa;• Animation systems&#xa;• Physics simulation" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#4472C4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="600" y="400" width="240" height="120" as="geometry" />
         </mxCell>
@@ -76,7 +75,7 @@
           <mxGeometry x="1120" y="400" width="240" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Data & AI Integration Layer -->
+        <!-- Data &amp; AI Integration Layer -->
         <mxCell id="data-ai-layer" value="Data Integration &amp; AI Services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6E6;strokeColor=#D73502;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="600" width="1574" height="200" as="geometry" />
         </mxCell>

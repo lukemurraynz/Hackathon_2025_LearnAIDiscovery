@@ -1,0 +1,170 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T03:17:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Modern Workplace Security" id="modern-workplace-security">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Modern Workplace Security &amp; Collaboration - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="260" y="20" width="650" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Microsoft 365 Security Layer -->
+        <mxCell id="m365-security-layer" value="Microsoft 365 Security &amp; Compliance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="defender-office365" value="Defender for Office 365&#xa;Email &amp; Collaboration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="purview-compliance" value="Microsoft Purview&#xa;Compliance Center" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cloud-app-security" value="Defender for Cloud Apps&#xa;CASB Solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="endpoint-dlp" value="Endpoint DLP&#xa;&amp; Information Protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="insider-risk" value="Insider Risk&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="advanced-audit" value="Advanced Audit&#xa;&amp; eDiscovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="secure-score" value="Microsoft Secure Score&#xa;&amp; Recommendations" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="m365-security-layer">
+          <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Identity &amp; Device Management Layer -->
+        <mxCell id="identity-device-layer" value="Identity &amp; Device Management" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-ad-premium" value="Azure AD Premium&#xa;P1/P2 Features" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="intune-endpoint" value="Microsoft Intune&#xa;Endpoint Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="windows-autopilot" value="Windows Autopilot&#xa;Zero-Touch Deployment" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="windows-hello" value="Windows Hello&#xa;for Business" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-protection" value="Application Protection&#xa;Policies (MAM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="conditional-access" value="Conditional Access&#xa;Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="privileged-access" value="Privileged Access&#xa;Workstations (PAW)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="identity-device-layer">
+          <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Collaboration Security Layer -->
+        <mxCell id="collaboration-layer" value="Secure Collaboration &amp; Communication" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="teams-security" value="Microsoft Teams&#xa;Security &amp; Governance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sharepoint-security" value="SharePoint Online&#xa;Security Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="onedrive-security" value="OneDrive for Business&#xa;Data Protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="exchange-security" value="Exchange Online&#xa;Advanced Protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="external-sharing" value="External Sharing&#xa;Controls &amp; B2B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="meeting-security" value="Teams Meeting&#xa;Security &amp; Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="guest-access" value="Guest Access&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="collaboration-layer">
+          <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring &amp; Analytics Layer -->
+        <mxCell id="monitoring-layer" value="Monitoring, Analytics &amp; Incident Response" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="workplace-analytics" value="Workplace Analytics&#xa;&amp; Productivity Score" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="activity-monitoring" value="User Activity&#xa;Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="threat-analytics" value="Threat Analytics&#xa;&amp; Investigation" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-reports" value="Security Reports&#xa;&amp; Dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="alert-policies" value="Alert Policies&#xa;&amp; Notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="automated-response" value="Automated Response&#xa;&amp; Remediation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="user-training" value="Security Awareness&#xa;&amp; Training" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Modern Workplace Security &amp; Collaboration Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ Comprehensive Microsoft 365 security implementation   ✓ Advanced threat protection across all workloads   ✓ Seamless collaboration with enterprise security   ✓ Automated compliance and governance   ✓ Zero-trust identity and device management   ✓ 85% reduction in security incidents   ✓ Enhanced productivity with built-in security" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="m365-security-layer" target="identity-device-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="identity-device-layer" target="collaboration-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="collaboration-layer" target="monitoring-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

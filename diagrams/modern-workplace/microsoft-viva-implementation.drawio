@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="5.0" version="24.7.17">
   <diagram name="Microsoft Viva Implementation" id="viva-implementation">
     <mxGraphModel dx="1422" dy="754" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
@@ -51,7 +50,7 @@
           <mxGeometry x="600" y="280" width="240" height="40" as="geometry" />
         </mxCell>
         
-        <!-- AI & Analytics Layer -->
+        <!-- AI &amp; Analytics Layer -->
         <mxCell id="ai-layer" value="AI-Powered Analytics &amp; Intelligence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="360" width="1574" height="200" as="geometry" />
         </mxCell>

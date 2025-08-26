@@ -1,0 +1,179 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T02:52:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Enterprise CI/CD Pipeline" id="enterprise-cicd">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Enterprise CI/CD Pipeline - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="350" y="20" width="470" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Source Control Layer -->
+        <mxCell id="source-layer" value="Source Control &amp; Planning" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="120" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-repos" value="Azure Repos&#xa;Git Repositories" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="source-layer">
+          <mxGeometry x="20" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-boards" value="Azure Boards&#xa;Work Item Tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="source-layer">
+          <mxGeometry x="160" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="branch-policies" value="Branch Policies&#xa;&amp; Code Reviews" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="source-layer">
+          <mxGeometry x="300" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-scanning" value="Security Scanning&#xa;(SonarQube/CodeQL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="source-layer">
+          <mxGeometry x="440" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="compliance" value="Compliance&#xa;&amp; Governance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="source-layer">
+          <mxGeometry x="580" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="artifacts" value="Artifact Management&#xa;(Azure Artifacts)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="source-layer">
+          <mxGeometry x="720" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="automation" value="Pipeline Automation&#xa;&amp; Orchestration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="source-layer">
+          <mxGeometry x="860" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Build &amp; Test Layer -->
+        <mxCell id="build-layer" value="Build, Test &amp; Quality Assurance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="parallel-builds" value="Parallel Build&#xa;Execution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="build-layer">
+          <mxGeometry x="20" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="unit-tests" value="Unit &amp; Integration&#xa;Testing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="build-layer">
+          <mxGeometry x="160" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="code-coverage" value="Code Coverage&#xa;Analysis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="build-layer">
+          <mxGeometry x="300" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="vulnerability-scan" value="Vulnerability&#xa;Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="build-layer">
+          <mxGeometry x="440" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="performance-tests" value="Performance&#xa;Testing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="build-layer">
+          <mxGeometry x="580" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="container-build" value="Container Image&#xa;Building" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="build-layer">
+          <mxGeometry x="720" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="quality-gates" value="Quality Gates&#xa;&amp; Approvals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="build-layer">
+          <mxGeometry x="860" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Deployment Layer -->
+        <mxCell id="deploy-layer" value="Deployment &amp; Release Management" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="dev-deploy" value="Development&#xa;Environment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="20" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="test-deploy" value="Test&#xa;Environment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="160" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="staging-deploy" value="Staging&#xa;Environment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="300" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="prod-deploy" value="Production&#xa;Environment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="440" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="blue-green" value="Blue-Green&#xa;Deployment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="580" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="canary" value="Canary&#xa;Releases" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="720" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rollback" value="Automated&#xa;Rollback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="deploy-layer">
+          <mxGeometry x="860" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring Layer -->
+        <mxCell id="monitor-layer" value="Monitoring, Observability &amp; Feedback" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-insights" value="Application&#xa;Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="20" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-monitor" value="Azure Monitor&#xa;&amp; Alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="160" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="log-analytics" value="Log Analytics&#xa;&amp; KQL Queries" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="300" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="dashboards" value="Power BI&#xa;Dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="440" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="feedback-loop" value="Feedback Loop&#xa;to Development" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="580" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="analytics" value="DevOps&#xa;Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="720" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="optimization" value="Continuous&#xa;Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="monitor-layer">
+          <mxGeometry x="860" y="40" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Enterprise CI/CD Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ 70% faster time-to-market   ✓ 99.9% deployment success rate   ✓ Automated security &amp; compliance   ✓ Enterprise-grade scalability   ✓ 24/7 monitoring &amp; support   ✓ Cost optimization through automation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="source-layer" target="build-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="build-layer" target="deploy-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="deploy-layer" target="monitor-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="feedback-flow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#FF6B35;strokeWidth=2;dashed=1;" edge="1" parent="1" source="feedback-loop" target="azure-boards">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1200" y="610" />
+              <mxPoint x="1200" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

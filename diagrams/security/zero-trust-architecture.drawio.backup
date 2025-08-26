@@ -1,0 +1,170 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T03:13:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Zero Trust Architecture" id="zero-trust-architecture">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Zero Trust Architecture Implementation - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="20" width="590" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Identity Layer -->
+        <mxCell id="identity-layer" value="Identity &amp; Access Management" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-ad" value="Azure Active Directory&#xa;(Identity Provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="identity-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="conditional-access" value="Conditional Access&#xa;Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="identity-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mfa" value="Multi-Factor&#xa;Authentication" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="identity-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="pim" value="Privileged Identity&#xa;Management (PIM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="identity-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="identity-protection" value="Identity Protection&#xa;&amp; Risk Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="identity-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="external-identity" value="External Identity&#xa;B2B/B2C" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="identity-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="certificate-auth" value="Certificate-Based&#xa;Authentication" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="identity-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Device Security Layer -->
+        <mxCell id="device-layer" value="Device Security &amp; Endpoint Protection" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="intune" value="Microsoft Intune&#xa;Device Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="device-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="compliance-policies" value="Device Compliance&#xa;Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="device-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="endpoint-protection" value="Endpoint Protection&#xa;(Defender for Endpoint)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="device-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-protection" value="Application Protection&#xa;Policies (APP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="device-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="device-encryption" value="Device Encryption&#xa;&amp; BitLocker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="device-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mobile-security" value="Mobile Device&#xa;Security" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="device-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="byod" value="BYOD &amp; Personal&#xa;Device Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="device-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Network Security Layer -->
+        <mxCell id="network-layer" value="Network Security &amp; Micro-segmentation" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-firewall" value="Azure Firewall&#xa;Premium" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="network-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="network-segmentation" value="Network&#xa;Segmentation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="network-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="private-endpoints" value="Private Endpoints&#xa;&amp; Private Link" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="network-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="nsg" value="Network Security&#xa;Groups (NSG)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="network-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="waf" value="Web Application&#xa;Firewall (WAF)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="network-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ddos" value="DDoS Protection&#xa;&amp; Mitigation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="network-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="vpn-security" value="VPN &amp; Remote&#xa;Access Security" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="network-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Protection Layer -->
+        <mxCell id="data-layer" value="Data Protection &amp; Information Governance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="purview" value="Microsoft Purview&#xa;Information Protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="data-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="dlp" value="Data Loss Prevention&#xa;(DLP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="data-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="encryption" value="Data Encryption&#xa;(Rest &amp; Transit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="data-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="key-management" value="Key Management&#xa;(Azure Key Vault)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="data-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="classification" value="Data Classification&#xa;&amp; Labeling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="data-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rights-management" value="Rights Management&#xa;(Azure RMS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="data-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="backup-security" value="Secure Backup&#xa;&amp; Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="data-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Zero Trust Architecture Implementation Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ 95% reduction in security incidents   ✓ Comprehensive identity-driven security   ✓ Advanced threat protection and detection   ✓ Automated policy enforcement   ✓ Seamless user experience with security   ✓ Regulatory compliance and governance   ✓ Proactive threat hunting and response" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="identity-layer" target="device-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="device-layer" target="network-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="network-layer" target="data-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

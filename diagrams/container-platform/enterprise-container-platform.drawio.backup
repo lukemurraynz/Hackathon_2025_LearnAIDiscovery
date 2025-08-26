@@ -1,0 +1,176 @@
+<mxfile host="app.diagrams.net" modified="2024-01-15T10:00:00.000Z" agent="5.0" version="21.1.2" etag="abc123" type="device">
+  <diagram id="container-platform" name="Enterprise Container Platform">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Enterprise Container Platform - Azure Kubernetes Service (AKS) Implementation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="150" y="20" width="869" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Container Platform Components -->
+        <mxCell id="platform-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F4FD;strokeColor=#0078D4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="1070" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="platform-title" value="🚢 Enterprise Container Platform Components" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="aks-cluster" value="🎯 AKS Cluster&#10;• Multi-node Pools&#10;• Auto-scaling&#10;• RBAC Integration&#10;• Network Policies&#10;• Upgrade Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="80" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="container-registry" value="📦 Azure Container Registry&#10;• Image Storage&#10;• Vulnerability Scanning&#10;• Geo-replication&#10;• Content Trust&#10;• Webhook Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="260" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="service-mesh" value="🕸️ Service Mesh (Istio)&#10;• Traffic Management&#10;• Security Policies&#10;• Observability&#10;• Load Balancing&#10;• Circuit Breaking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="440" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ingress" value="🌐 Ingress Controllers&#10;• Application Gateway&#10;• NGINX Ingress&#10;• SSL Termination&#10;• WAF Protection&#10;• Traffic Routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="620" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="storage" value="💾 Persistent Storage&#10;• Azure Disks&#10;• Azure Files&#10;• Storage Classes&#10;• Dynamic Provisioning&#10;• Backup Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="secrets" value="🔐 Secrets Management&#10;• Azure Key Vault&#10;• CSI Drivers&#10;• Encryption at Rest&#10;• Rotation Policies&#10;• Audit Logging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="980" y="130" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- DevOps Integration -->
+        <mxCell id="devops-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#FF8C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="250" width="530" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="devops-title" value="🔄 DevOps &amp; CI/CD Integration" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#FF8C00;" vertex="1" parent="1">
+          <mxGeometry x="50" y="260" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-devops" value="Azure DevOps&#10;• Pipeline Orchestration&#10;• Build Automation&#10;• Release Management&#10;• Testing Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="github-actions" value="GitHub Actions&#10;• Workflow Automation&#10;• Container Builds&#10;• Security Scanning&#10;• Deployment Pipelines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="220" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="gitops" value="GitOps (ArgoCD/Flux)&#10;• Declarative Deployments&#10;• Git-based Operations&#10;• Automated Sync&#10;• Policy Enforcement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="370" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="helm" value="Helm Package Management&#10;• Chart Repository&#10;• Release Management&#10;• Rollback Capabilities&#10;• Environment Promotion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="520" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security-scanning" value="Security &amp; Compliance&#10;• Image Vulnerability Scanning • Policy Enforcement (OPA/Gatekeeper) • Security Benchmarks • Compliance Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="380" width="510" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Security & Governance -->
+        <mxCell id="security-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="250" width="530" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="security-title" value="🛡️ Security &amp; Governance" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#107C10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="260" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="identity" value="Identity Integration&#10;• Azure AD Integration&#10;• RBAC Policies&#10;• Service Accounts&#10;• Pod Identity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="network-security" value="Network Security&#10;• Calico/Azure CNI&#10;• Network Policies&#10;• Private Clusters&#10;• VNet Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="760" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="policy-enforcement" value="Policy Enforcement&#10;• Azure Policy&#10;• OPA Gatekeeper&#10;• Pod Security Standards&#10;• Admission Controllers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="910" y="300" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="defender" value="Microsoft Defender for Containers&#10;• Runtime Security • Threat Detection • Vulnerability Management • Compliance Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="380" width="430" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring & Observability -->
+        <mxCell id="monitoring-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="460" width="530" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="monitoring-title" value="📊 Monitoring &amp; Observability" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="470" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="prometheus" value="Prometheus Stack&#10;• Metrics Collection&#10;• AlertManager&#10;• Service Discovery&#10;• Custom Metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="510" width="120" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="grafana" value="Grafana Dashboards&#10;• Visualization&#10;• Custom Dashboards&#10;• Alerting Rules&#10;• Multi-tenant" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="210" y="510" width="120" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="jaeger" value="Distributed Tracing&#10;• Jaeger Integration&#10;• Request Tracing&#10;• Performance Analysis&#10;• Dependency Mapping" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="350" y="510" width="120" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-monitor-k8s" value="Azure Monitor&#10;• Container Insights&#10;• Log Analytics&#10;• Application Insights&#10;• Workbooks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="490" y="510" width="120" height="70" as="geometry" />
+        </mxCell>
+        
+        <!-- Platform Operations -->
+        <mxCell id="operations-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="460" width="530" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="operations-title" value="⚙️ Platform Operations &amp; Management" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#D6B656;" vertex="1" parent="1">
+          <mxGeometry x="590" y="470" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cluster-management" value="Cluster Management&#10;• Node Pool Management&#10;• Upgrade Automation&#10;• Patch Management&#10;• Capacity Planning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="510" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="backup-dr" value="Backup &amp; DR&#10;• Velero Integration&#10;• Persistent Volume Backup&#10;• Disaster Recovery&#10;• Point-in-time Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="760" y="510" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="multi-cluster" value="Multi-cluster Management&#10;• Azure Arc for Kubernetes&#10;• Fleet Manager&#10;• Policy Distribution&#10;• Unified Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="910" y="510" width="130" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cost-optimization-k8s" value="Cost Optimization&#10;• Resource Quotas • Vertical Pod Autoscaler • Cluster Autoscaler • Spot Node Pools • Cost Analysis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="590" width="430" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="650" width="1070" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="value-title" value="💰 Business Value &amp; Platform Benefits" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="660" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="benefits" value="🚀 80% Faster Application Deployment | 📊 90% Resource Utilization Improvement | 💰 60% Infrastructure Cost Reduction | 🛡️ Enterprise-grade Security | ⚡ Auto-scaling &amp; Self-healing | 🔄 99.9% Application Availability" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="690" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="roi" value="🎯 Developer Productivity Increase | 📈 Faster Time-to-Market | 🔧 Simplified Operations | 🌐 Multi-cloud Portability | 🔄 DevOps Culture Transformation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="710" width="1030" height="15" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Timeline -->
+        <mxCell id="timeline-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="760" width="1070" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="timeline-title" value="📅 Implementation Timeline: 12-16 Weeks for Complete Container Platform" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="770" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="phases" value="Week 1-3: Platform Setup &amp; Core Services → Week 4-6: Security &amp; Governance → Week 7-9: CI/CD Integration → Week 10-12: Monitoring &amp; Operations → Week 13-14: Training &amp; Documentation → Week 15-16: Production Validation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="70" y="795" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

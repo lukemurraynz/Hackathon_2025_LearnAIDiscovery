@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2024-08-26T02:50:00.000Z" agent="5.0" version="24.6.4" etag="managed-devops-pools">
+<mxfile host="app.diagrams.net" modified="2024-08-26T02:50:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
   <diagram name="Managed DevOps Pools" id="managed-devops-pools">
     <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
@@ -66,8 +65,8 @@
           <mxGeometry x="280" y="120" width="200" height="60" as="geometry" />
         </mxCell>
         
-        <!-- Monitoring & Analytics -->
-        <mxCell id="monitoring" value="24/7 Monitoring & Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="managed-service">
+        <!-- Monitoring &amp; Analytics -->
+        <mxCell id="monitoring" value="24/7 Monitoring &amp; Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="managed-service">
           <mxGeometry x="20" y="200" width="200" height="60" as="geometry" />
         </mxCell>
         

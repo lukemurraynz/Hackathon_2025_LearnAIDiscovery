@@ -1,0 +1,188 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T03:00:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Azure OpenAI Enterprise" id="azure-openai-enterprise">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Azure OpenAI Enterprise Implementation - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="280" y="20" width="610" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Foundation Layer -->
+        <mxCell id="foundation-layer" value="Azure OpenAI Foundation Services" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- OpenAI Service -->
+        <mxCell id="openai-service" value="Azure OpenAI Service&#xa;(Managed Platform)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="foundation-layer">
+          <mxGeometry x="20" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Model Deployments -->
+        <mxCell id="models" value="Model Deployments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="foundation-layer">
+          <mxGeometry x="220" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Private Endpoints -->
+        <mxCell id="private-endpoints" value="Private Endpoints&#xa;&amp; VNet Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="foundation-layer">
+          <mxGeometry x="420" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Key Vault -->
+        <mxCell id="key-vault" value="Azure Key Vault&#xa;(API Key Management)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="foundation-layer">
+          <mxGeometry x="620" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring -->
+        <mxCell id="foundation-monitoring" value="Azure Monitor&#xa;&amp; Application Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="foundation-layer">
+          <mxGeometry x="820" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Model Details -->
+        <mxCell id="model-details" value="GPT-4, GPT-3.5 Turbo&#xa;DALL-E, Whisper&#xa;Embedding Models" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="models">
+          <mxGeometry x="10" y="50" width="160" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Application Layer -->
+        <mxCell id="application-layer" value="AI Application Development Platform" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- Prompt Engineering -->
+        <mxCell id="prompt-engineering" value="Prompt Engineering&#xa;&amp; Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="application-layer">
+          <mxGeometry x="20" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- RAG Implementation -->
+        <mxCell id="rag" value="RAG Implementation&#xa;(Retrieval Augmented)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="application-layer">
+          <mxGeometry x="200" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Vector Search -->
+        <mxCell id="vector-search" value="Azure Cognitive Search&#xa;(Vector Embeddings)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="application-layer">
+          <mxGeometry x="380" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Content Safety -->
+        <mxCell id="content-safety" value="Content Safety&#xa;&amp; Moderation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="application-layer">
+          <mxGeometry x="560" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- API Management -->
+        <mxCell id="api-management" value="API Management&#xa;&amp; Gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="application-layer">
+          <mxGeometry x="740" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Custom Apps -->
+        <mxCell id="custom-apps" value="Custom AI Applications&#xa;&amp; Chatbots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="application-layer">
+          <mxGeometry x="920" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Integration Layer -->
+        <mxCell id="integration-layer" value="Enterprise Integration &amp; Orchestration" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- Power Platform -->
+        <mxCell id="power-platform" value="Power Platform&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="integration-layer">
+          <mxGeometry x="20" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Logic Apps -->
+        <mxCell id="logic-apps" value="Azure Logic Apps&#xa;Workflow Automation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="integration-layer">
+          <mxGeometry x="180" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Teams Integration -->
+        <mxCell id="teams" value="Microsoft Teams&#xa;Copilot Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="integration-layer">
+          <mxGeometry x="340" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- SharePoint -->
+        <mxCell id="sharepoint" value="SharePoint&#xa;&amp; Office 365" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="integration-layer">
+          <mxGeometry x="500" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Functions -->
+        <mxCell id="functions" value="Azure Functions&#xa;Serverless Compute" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="integration-layer">
+          <mxGeometry x="660" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Service Bus -->
+        <mxCell id="service-bus" value="Service Bus&#xa;Message Queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="integration-layer">
+          <mxGeometry x="820" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Event Grid -->
+        <mxCell id="event-grid" value="Event Grid&#xa;Event-Driven Architecture" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="integration-layer">
+          <mxGeometry x="980" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Governance Layer -->
+        <mxCell id="governance-layer" value="AI Governance, Security &amp; Compliance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- AI Governance -->
+        <mxCell id="ai-governance" value="AI Governance&#xa;Framework" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-layer">
+          <mxGeometry x="20" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Protection -->
+        <mxCell id="data-protection" value="Data Protection&#xa;&amp; Privacy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="governance-layer">
+          <mxGeometry x="180" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Audit Logging -->
+        <mxCell id="audit" value="Audit Logging&#xa;&amp; Tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="governance-layer">
+          <mxGeometry x="340" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Cost Management -->
+        <mxCell id="cost-mgmt" value="Cost Management&#xa;&amp; Budgets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="governance-layer">
+          <mxGeometry x="500" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Access Control -->
+        <mxCell id="access-control" value="Role-Based Access&#xa;Control (RBAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-layer">
+          <mxGeometry x="660" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Compliance -->
+        <mxCell id="compliance" value="Compliance&#xa;(GDPR, SOC2, etc.)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-layer">
+          <mxGeometry x="820" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Model Monitoring -->
+        <mxCell id="model-monitoring" value="Model Performance&#xa;Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="governance-layer">
+          <mxGeometry x="980" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Azure OpenAI Enterprise Implementation Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="800" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ Enterprise-ready AI with Microsoft security   ✓ Private, secure deployment within Azure   ✓ Seamless Office 365 and Teams integration   ✓ Advanced prompt engineering and RAG   ✓ Comprehensive governance and compliance   ✓ 95% faster AI application development   ✓ Content safety and responsible AI practices" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="foundation-layer" target="application-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="application-layer" target="integration-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="integration-layer" target="governance-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

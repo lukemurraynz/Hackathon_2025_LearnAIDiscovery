@@ -2,14 +2,6 @@
 
 This index provides quick navigation to all available service diagrams organized by category.
 
-## 🎯 Value-Add Integration Overview
-
-### [How Value-Add Services Integrate with Core Deployments](value-add-integration.drawio)
-- Comprehensive integration model for data platform deployments
-- Shows how specialized services enhance core customer projects
-- Demonstrates phased implementation approach with ROI metrics
-- Perfect for presenting complete solution portfolio to customers
-
 ## 🔧 DevOps & CI/CD Services
 
 ### [Managed DevOps Pools](devops/managed-devops-pools.drawio)
