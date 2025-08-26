@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" modified="2024-01-15T10:00:00.000Z" agent="5.0" version="21.1.2" etag="abc123" type="device">
+  <diagram id="legacy-modernization" name="Legacy Application Modernization">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Legacy Application Modernization - .NET Framework to Cloud-Native" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="769" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Current State -->
+        <mxCell id="current-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6E6;strokeColor=#D32F2F;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="300" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="current-title" value="🏢 Current State - Legacy Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="300" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legacy-app" value=".NET Framework 4.x&#10;• Monolithic Architecture&#10;• IIS Hosting&#10;• Windows Server&#10;• SQL Server On-Premises" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D32F2F;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legacy-challenges" value="Challenges:&#10;• High Infrastructure Costs&#10;• Limited Scalability&#10;• Manual Deployments&#10;• Security Vulnerabilities&#10;• Maintenance Overhead" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D32F2F;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="210" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legacy-costs" value="Current Costs:&#10;• $50K+ Annual Infrastructure&#10;• 40hrs/month Maintenance&#10;• 2-week Deployment Cycles&#10;• 15% Annual Security Issues" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D32F2F;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="220" width="270" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Future State -->
+        <mxCell id="future-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="420" y="80" width="300" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="future-title" value="☁️ Future State - Cloud-Native Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#107C10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="90" width="300" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="modern-app" value=".NET 8 / .NET Core&#10;• Microservices Architecture&#10;• Azure App Service&#10;• Container Support&#10;• Azure SQL Database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="440" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="modern-benefits" value="Benefits:&#10;• Auto-scaling&#10;• CI/CD Pipelines&#10;• Enhanced Security&#10;• Global Availability&#10;• Managed Services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="580" y="130" width="130" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="modern-savings" value="Expected Savings:&#10;• 60% Lower Infrastructure Costs&#10;• 80% Reduced Maintenance&#10;• 90% Faster Deployments&#10;• 95% Fewer Security Issues" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="440" y="220" width="270" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Modernization Approaches -->
+        <mxCell id="approaches-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="80" width="300" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="approaches-title" value="🔄 Modernization Approaches" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="90" width="300" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rehost" value="1. Rehost (Lift &amp; Shift)&#10;• VM Migration&#10;• Minimal Code Changes&#10;• Quick Migration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="replatform" value="2. Replatform&#10;• PaaS Migration&#10;• Managed Services&#10;• Some Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="930" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="refactor" value="3. Refactor/Rearchitect&#10;• .NET Core Migration&#10;• Microservices&#10;• Cloud-Native Patterns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rebuild" value="4. Rebuild/Replace&#10;• Complete Rewrite&#10;• Modern Framework&#10;• SaaS Alternative" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="930" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Modernization Services -->
+        <mxCell id="services-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="320" width="1030" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="services-title" value="🛠️ Modernization Services Portfolio" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#D6B656;" vertex="1" parent="1">
+          <mxGeometry x="50" y="330" width="1030" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="assessment" value="Assessment &amp; Planning&#10;• Application Portfolio Analysis&#10;• Dependency Mapping&#10;• Modernization Roadmap&#10;• TCO/ROI Analysis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="370" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="code-analysis" value="Code Analysis &amp; Migration&#10;• .NET Portability Analyzer&#10;• Automated Code Migration&#10;• Performance Optimization&#10;• Security Remediation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="250" y="370" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="architecture" value="Architecture Redesign&#10;• Microservices Design&#10;• API-First Approach&#10;• Event-Driven Patterns&#10;• CQRS Implementation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="430" y="370" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="data-migration" value="Data Modernization&#10;• Database Migration&#10;• Data Lake Integration&#10;• ETL/ELT Pipelines&#10;• Real-time Sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="370" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="devops" value="DevOps Integration&#10;• CI/CD Pipeline Setup&#10;• Infrastructure as Code&#10;• Automated Testing&#10;• Deployment Automation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="790" y="370" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="training" value="Training &amp; Support&#10;• Developer Training&#10;• Best Practices Guide&#10;• 24/7 Support&#10;• Knowledge Transfer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="460" width="160" height="50" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="monitoring" value="Monitoring &amp; Optimization&#10;• Application Performance&#10;• Cost Optimization&#10;• Security Monitoring&#10;• Continuous Improvement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="250" y="460" width="160" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Timeline -->
+        <mxCell id="timeline-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="460" width="520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="timeline-title" value="📅 Typical Timeline: 16-24 Weeks for Complete Modernization" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="450" y="475" width="480" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- ROI Metrics -->
+        <mxCell id="roi-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="550" width="1030" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="roi-title" value="📈 Expected ROI &amp; Business Impact" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="560" width="1030" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="roi-metrics" value="💰 60% Reduction in Infrastructure Costs | ⚡ 90% Faster Time-to-Market | 🛡️ 95% Improved Security Posture | 📊 85% Better Performance | 🔄 80% Reduction in Maintenance Effort | 📈 300% ROI within 18 Months" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="70" y="590" width="980" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Transformation Arrow -->
+        <mxCell id="transformation-arrow" value="MODERNIZATION TRANSFORMATION" style="endArrow=classic;html=1;strokeColor=#FF6B35;strokeWidth=4;fontSize=12;fontStyle=1;fontColor=#FF6B35;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="360" y="180" as="sourcePoint" />
+            <mxPoint x="410" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" modified="2024-01-15T10:00:00.000Z" agent="5.0" version="21.1.2" etag="abc123" type="device">
+  <diagram id="azure-migration-factory" name="Azure Migration Factory">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Azure Migration Factory - Enterprise Cloud Migration Platform" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="569" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Assessment Phase -->
+        <mxCell id="assessment-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F4FD;strokeColor=#0078D4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment-title" value="📊 Assessment &amp; Discovery" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="280" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-migrate" value="Azure Migrate Hub&#10;• Discovery &amp; Assessment&#10;• Dependency Analysis&#10;• Cost Estimation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="movere" value="Movere Analytics&#10;• 360° View&#10;• Performance Monitoring&#10;• Optimization Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="200" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Migration Planning -->
+        <mxCell id="planning-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#FF8C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="380" y="80" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="planning-title" value="📋 Migration Planning" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#FF8C00;" vertex="1" parent="1">
+          <mxGeometry x="380" y="90" width="280" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="migration-planner" value="Migration Planner&#10;• Wave Planning&#10;• Resource Sizing&#10;• Timeline Creation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="400" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="business-case" value="Business Case Builder&#10;• ROI Calculator&#10;• TCO Analysis&#10;• Risk Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="530" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Migration Execution -->
+        <mxCell id="execution-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="710" y="80" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="execution-title" value="🚀 Migration Execution" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#107C10;" vertex="1" parent="1">
+          <mxGeometry x="710" y="90" width="280" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-site-recovery" value="Azure Site Recovery&#10;• Replication&#10;• Failover Testing&#10;• Cutover Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="730" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="database-migration" value="Database Migration&#10;• DMS Integration&#10;• Schema Conversion&#10;• Data Sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="860" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="280" width="940" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="value-title" value="💰 Value Proposition" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="290" width="940" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="benefits" value="✅ 70% Faster Migration Timeline  ✅ 85% Reduction in Migration Risks  ✅ 60% Lower TCO Post-Migration&#10;✅ 95% Application Compatibility  ✅ Zero-Downtime Migrations  ✅ Automated Testing &amp; Validation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="900" height="30" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -124,6 +124,51 @@ This index provides quick navigation to all available service diagrams organized
 - Azure Spatial Anchors and Remote Rendering
 - 70% reduction in training time
 
+## 🔄 Migration & Modernization Services
+
+### [Azure Migration Factory](migration-modernization/azure-migration-factory.drawio)
+- Comprehensive cloud migration platform
+- Automated assessment and planning tools
+- 70% faster migration timeline with 85% risk reduction
+
+### [Legacy Application Modernization](migration-modernization/legacy-application-modernization.drawio)
+- .NET Framework to .NET Core migration
+- Containerization and microservices transformation
+- 60% lower TCO and 90% faster deployments
+
+## 💰 FinOps & Cost Optimization Services
+
+### [FinOps & Cost Optimization Platform](finops-optimization/finops-cost-optimization-platform.drawio)
+- Enterprise cloud financial management
+- Automated cost optimization and governance
+- 30-50% cloud cost reduction with real-time visibility
+
+### [Azure Well-Architected Review](finops-optimization/azure-well-architected-review.drawio)
+- Comprehensive architecture assessment across six pillars
+- Implementation roadmap and governance framework
+- 400-600% ROI with enterprise-grade optimization
+
+## 📊 Observability & Monitoring Services
+
+### [Enterprise Observability Platform](observability/enterprise-observability-platform.drawio)
+- Comprehensive monitoring across metrics, logs, and traces
+- AI-powered analytics and intelligent alerting
+- 85% faster issue resolution with 70% downtime reduction
+
+## 🚢 Container & Kubernetes Platform Services
+
+### [Enterprise Container Platform](container-platform/enterprise-container-platform.drawio)
+- Azure Kubernetes Service (AKS) implementation
+- DevSecOps integration with service mesh
+- 80% faster deployments with enterprise-grade security
+
+## ⚡ Serverless & Integration Services
+
+### [Serverless & Integration Platform](serverless-integration/serverless-integration-platform.drawio)
+- Event-driven architecture with Azure Functions
+- API management and enterprise integration patterns
+- 90% faster development with 60% lower infrastructure costs
+
 ---
 
 ## Using These Diagrams

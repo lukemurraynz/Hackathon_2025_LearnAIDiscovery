@@ -1,0 +1,156 @@
+<mxfile host="app.diagrams.net" modified="2024-01-15T10:00:00.000Z" agent="5.0" version="21.1.2" etag="abc123" type="device">
+  <diagram id="azure-well-architected" name="Azure Well-Architected Review">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Azure Well-Architected Review &amp; Optimization Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="569" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Five Pillars -->
+        <mxCell id="pillars-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F4FD;strokeColor=#0078D4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="1070" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="pillars-title" value="🏛️ Azure Well-Architected Framework - Five Pillars Assessment" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="reliability" value="🔧 RELIABILITY&#10;• Disaster Recovery&#10;• High Availability&#10;• Backup Strategy&#10;• Fault Tolerance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="security" value="🛡️ SECURITY&#10;• Identity Management&#10;• Network Security&#10;• Data Protection&#10;• Threat Detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="250" y="130" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cost-optimization" value="💰 COST OPTIMIZATION&#10;• Resource Right-sizing&#10;• Reserved Instances&#10;• Auto-scaling&#10;• Usage Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="430" y="130" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="operational-excellence" value="⚡ OPERATIONAL EXCELLENCE&#10;• DevOps Practices&#10;• Monitoring &amp; Alerting&#10;• Automation&#10;• Process Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="130" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="performance" value="🚀 PERFORMANCE EFFICIENCY&#10;• Resource Allocation&#10;• Scalability Design&#10;• Load Testing&#10;• Performance Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="790" y="130" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sustainability" value="🌱 SUSTAINABILITY&#10;• Carbon Efficiency&#10;• Green Computing&#10;• Resource Optimization&#10;• ESG Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="970" y="130" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Assessment Process -->
+        <mxCell id="assessment-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E6;strokeColor=#FF8C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="230" width="530" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment-title" value="📋 Comprehensive Assessment Process" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#FF8C00;" vertex="1" parent="1">
+          <mxGeometry x="50" y="240" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="discovery" value="🔍 Discovery Phase&#10;• Architecture Documentation&#10;• Stakeholder Interviews&#10;• Current State Analysis&#10;• Pain Point Identification" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="evaluation" value="📊 Evaluation &amp; Scoring&#10;• Pillar-based Assessment&#10;• Risk Analysis&#10;• Gap Identification&#10;• Maturity Scoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="240" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="recommendations" value="💡 Recommendations&#10;• Prioritized Action Plan&#10;• Implementation Roadmap&#10;• Best Practice Guidelines&#10;• Quick Wins Identification" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="410" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="tools-used" value="🛠️ Assessment Tools &amp; Methodologies&#10;• Azure Well-Architected Review Tool • Microsoft Assessment Framework • Custom Questionnaires • Architecture Reviews • Security Scans • Performance Testing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FF8C00;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="370" width="490" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Services -->
+        <mxCell id="implementation-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="590" y="230" width="530" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="implementation-title" value="🚀 Implementation &amp; Optimization Services" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#107C10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="240" width="530" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="quick-wins" value="⚡ Quick Wins (Week 1-2)&#10;• Cost Optimization&#10;• Security Hardening&#10;• Performance Tuning&#10;• Monitoring Setup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="medium-term" value="🎯 Medium-term (Month 1-3)&#10;• Architecture Improvements&#10;• Automation Implementation&#10;• DR/BC Setup&#10;• Process Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="780" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="long-term" value="🏗️ Long-term (Month 3-12)&#10;• Platform Modernization&#10;• Advanced Analytics&#10;• Compliance Framework&#10;• Innovation Adoption" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="950" y="280" width="150" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ongoing-support" value="🔄 Ongoing Support &amp; Optimization&#10;• Monthly Reviews • Performance Monitoring • Cost Analysis • Security Updates • Technology Refresh • Continuous Improvement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="370" width="490" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Deliverables -->
+        <mxCell id="deliverables-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="460" width="1070" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="deliverables-title" value="📋 Key Deliverables &amp; Outcomes" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="470" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="assessment-report" value="📊 Assessment Report&#10;• Executive Summary&#10;• Detailed Findings&#10;• Risk Assessment&#10;• Scoring Matrix" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="70" y="510" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="roadmap" value="🗺️ Implementation Roadmap&#10;• Prioritized Actions&#10;• Timeline &amp; Milestones&#10;• Resource Requirements&#10;• Success Metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="250" y="510" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="governance" value="🏛️ Governance Framework&#10;• Policies &amp; Standards&#10;• RACI Matrix&#10;• Review Processes&#10;• KPI Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="430" y="510" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="automation" value="🤖 Automation Scripts&#10;• Infrastructure as Code&#10;• Monitoring Setup&#10;• Backup Automation&#10;• Security Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="610" y="510" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="training" value="🎓 Training Materials&#10;• Best Practice Guides&#10;• Team Training&#10;• Knowledge Transfer&#10;• Documentation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="790" y="510" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="continuous-monitoring" value="📈 Monitoring Platform&#10;• Custom Dashboards&#10;• Alerting Rules&#10;• Performance Metrics&#10;• Cost Tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="970" y="510" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="610" width="1070" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="value-title" value="💰 Business Value &amp; Expected Outcomes" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="620" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="benefits" value="🔧 99.9% Improved Reliability &amp; Uptime | 🛡️ 95% Reduction in Security Incidents | 💰 30-50% Cost Optimization | ⚡ 80% Faster Operations &amp; Deployment | 🚀 75% Performance Improvement | 🌱 40% Carbon Footprint Reduction" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="650" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="roi" value="📈 Typical ROI: 400-600% within 12-18 months | 🎯 Strategic Alignment with Business Objectives | 🏆 Microsoft Azure Partner Best Practices Certification" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="675" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Timeline -->
+        <mxCell id="timeline-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="740" width="1070" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="timeline-title" value="📅 Service Timeline: 4-6 Weeks Assessment + 12-24 Weeks Implementation" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="750" width="1070" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="phases" value="Week 1-2: Discovery &amp; Assessment → Week 3-4: Analysis &amp; Recommendations → Week 5-6: Roadmap &amp; Planning → Week 7-18: Implementation Phase 1 → Week 19-30: Implementation Phase 2 → Ongoing: Continuous Optimization" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="70" y="775" width="1030" height="20" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

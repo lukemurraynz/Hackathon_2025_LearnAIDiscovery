@@ -4,7 +4,7 @@ This repository contains professional draw.io diagrams showcasing value-based de
 
 ## Portfolio Overview
 
-Our practice specializes in delivering complementary services that enhance and secure customer deployments across various Microsoft technologies and platforms.
+Our practice specializes in delivering complementary services that enhance and secure customer deployments across various Microsoft technologies and platforms. This comprehensive portfolio now includes **30 professional diagrams** across **16 service categories**, representing advanced value-add services that Azure MVPs can offer to enterprise customers.
 
 ## Service Categories
 
@@ -64,6 +64,31 @@ Our practice specializes in delivering complementary services that enhance and s
 - **Quantum Computing Development** - Quantum development environment and applications
 - **Edge Computing & IoT** - Distributed computing platform with intelligent edge capabilities
 
+### 🔄 Migration & Modernization Services
+- **Azure Migration Factory** - Comprehensive cloud migration platform with automated assessment
+- **Legacy Application Modernization** - .NET Framework to cloud-native transformation
+- **Application Containerization** - Docker and Kubernetes migration services
+
+### 💰 FinOps & Cost Optimization Services
+- **FinOps Platform Implementation** - Enterprise cloud financial management and optimization
+- **Azure Well-Architected Review** - Comprehensive architecture assessment and optimization
+- **Cost Management & Governance** - Automated cost controls and budget management
+
+### 📊 Observability & Monitoring Services
+- **Enterprise Observability Platform** - Comprehensive monitoring across metrics, logs, and traces
+- **Application Performance Monitoring** - End-to-end visibility and intelligent alerting
+- **Site Reliability Engineering (SRE)** - Proactive monitoring and automated remediation
+
+### 🚢 Container & Kubernetes Platform Services
+- **Enterprise Container Platform** - Azure Kubernetes Service (AKS) implementation
+- **Container Security & Governance** - DevSecOps integration with policy enforcement
+- **Multi-cluster Management** - Azure Arc for Kubernetes and fleet management
+
+### ⚡ Serverless & Integration Services
+- **Serverless Computing Platform** - Event-driven architecture with Azure Functions
+- **API Management & Integration** - Enterprise API gateway and microservices orchestration
+- **Event-Driven Architecture** - Real-time processing with Azure Event Hubs and Service Bus
+
 ## Quick Navigation
 
 📖 **[Browse All Diagrams](diagrams/INDEX.md)** - Complete index with descriptions and benefits
@@ -83,6 +108,11 @@ Our practice specializes in delivering complementary services that enhance and s
 | **Sustainability** | Green Cloud, ESG Platform | 40% carbon reduction, automated compliance |
 | **Industry Solutions** | Healthcare, Financial Services | 50% improved outcomes, regulatory compliance |
 | **Emerging Tech** | Mixed Reality, Edge Computing | 70% training efficiency, immersive experiences |
+| **Migration & Modernization** | Azure Migration Factory, App Modernization | 70% faster migrations, 60% lower TCO |
+| **FinOps & Optimization** | Cost Management, Well-Architected Review | 30-50% cost reduction, 400% ROI |
+| **Observability** | Enterprise Monitoring, Performance Analytics | 85% faster resolution, 70% downtime reduction |
+| **Container Platform** | AKS Implementation, DevSecOps | 80% faster deployments, enterprise security |
+| **Serverless & Integration** | Event-driven Architecture, API Management | 90% faster development, 60% lower costs |
 
 ## How to Use These Diagrams
 
