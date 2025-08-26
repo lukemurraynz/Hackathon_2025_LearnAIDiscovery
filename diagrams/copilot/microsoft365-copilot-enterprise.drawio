@@ -70,7 +70,7 @@
           <mxGeometry x="1020" y="410" width="280" height="100" as="geometry" />
         </mxCell>
         
-        <!-- AI & Data Layer -->
+        <!-- AI &amp; Data Layer -->
         <mxCell id="ai-data-layer" value="AI &amp; Data Platform Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6FFE6;strokeColor=#70AD47;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="80" y="580" width="1494" height="180" as="geometry" />
         </mxCell>

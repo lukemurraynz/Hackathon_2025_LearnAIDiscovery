@@ -66,7 +66,7 @@
           <mxGeometry x="70" y="350" width="500" height="50" as="geometry" />
         </mxCell>
         
-        <!-- Analytics & Intelligence -->
+        <!-- Analytics &amp; Intelligence -->
         <mxCell id="analytics-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
           <mxGeometry x="590" y="230" width="530" height="180" as="geometry" />
         </mxCell>
@@ -90,7 +90,7 @@
           <mxGeometry x="610" y="350" width="400" height="50" as="geometry" />
         </mxCell>
         
-        <!-- Alerting & Response -->
+        <!-- Alerting &amp; Response -->
         <mxCell id="alerting-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
           <mxGeometry x="50" y="440" width="540" height="150" as="geometry" />
         </mxCell>
@@ -114,7 +114,7 @@
           <mxGeometry x="520" y="490" width="130" height="70" as="geometry" />
         </mxCell>
         
-        <!-- Visualization & Reporting -->
+        <!-- Visualization &amp; Reporting -->
         <mxCell id="visualization-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;" vertex="1" parent="1">
           <mxGeometry x="610" y="440" width="510" height="150" as="geometry" />
         </mxCell>

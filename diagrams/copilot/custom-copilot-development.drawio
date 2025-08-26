@@ -35,7 +35,7 @@
           <mxGeometry x="1040" y="140" width="300" height="120" as="geometry" />
         </mxCell>
         
-        <!-- AI & Knowledge Layer -->
+        <!-- AI &amp; Knowledge Layer -->
         <mxCell id="ai-layer" value="AI &amp; Knowledge Management Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="370" width="1574" height="250" as="geometry" />
         </mxCell>
@@ -65,7 +65,7 @@
           <mxGeometry x="1160" y="410" width="250" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Deployment & Management Layer -->
+        <!-- Deployment &amp; Management Layer -->
         <mxCell id="deploy-layer" value="Deployment &amp; Management Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6E6;strokeColor=#D73502;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="640" width="1574" height="250" as="geometry" />
         </mxCell>
@@ -95,7 +95,7 @@
           <mxGeometry x="1160" y="680" width="250" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Security & Governance -->
+        <!-- Security &amp; Governance -->
         <mxCell id="security-layer" value="Security &amp; Governance Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0F0;strokeColor=#666666;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="910" width="1574" height="180" as="geometry" />
         </mxCell>

@@ -20,17 +20,17 @@
           <mxGeometry x="80" y="140" width="280" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Training & Simulation -->
+        <!-- Training &amp; Simulation -->
         <mxCell id="training-simulation" value="Training &amp; Simulation&#xa;• Immersive learning experiences&#xa;• Safety training scenarios&#xa;• Skill development programs&#xa;• Performance tracking&#xa;• Certification pathways" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0078D4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="380" y="140" width="280" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Manufacturing & Maintenance -->
+        <!-- Manufacturing &amp; Maintenance -->
         <mxCell id="manufacturing" value="Manufacturing &amp; Maintenance&#xa;• Assembly line guidance&#xa;• Quality control inspections&#xa;• Predictive maintenance&#xa;• Work instruction overlay&#xa;• Equipment diagnostics" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#70AD47;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="680" y="140" width="280" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Design & Visualization -->
+        <!-- Design &amp; Visualization -->
         <mxCell id="design-viz" value="Design &amp; Visualization&#xa;• 3D model visualization&#xa;• Architectural walkthroughs&#xa;• Product prototyping&#xa;• Design collaboration&#xa;• CAD integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#4472C4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="980" y="140" width="280" height="120" as="geometry" />
         </mxCell>
@@ -40,7 +40,7 @@
           <mxGeometry x="380" y="280" width="280" height="40" as="geometry" />
         </mxCell>
         
-        <!-- Retail & Marketing -->
+        <!-- Retail &amp; Marketing -->
         <mxCell id="retail-marketing" value="Retail &amp; Marketing&#xa;• Virtual product demos&#xa;• Customer experience enhancement&#xa;• Sales presentation tools&#xa;• Brand activation experiences&#xa;• Interactive showrooms" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFA500;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="680" y="280" width="280" height="40" as="geometry" />
         </mxCell>
@@ -105,7 +105,7 @@
           <mxGeometry x="1120" y="640" width="240" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Infrastructure & Security Layer -->
+        <!-- Infrastructure &amp; Security Layer -->
         <mxCell id="infra-security-layer" value="Infrastructure, Security &amp; Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0F0;strokeColor=#666666;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="820" width="1574" height="180" as="geometry" />
         </mxCell>
@@ -120,7 +120,7 @@
           <mxGeometry x="300" y="860" width="200" height="100" as="geometry" />
         </mxCell>
         
-        <!-- Identity & Access -->
+        <!-- Identity &amp; Access -->
         <mxCell id="identity-access-mr" value="Identity &amp; Access&#xa;• Azure AD integration&#xa;• Multi-factor auth&#xa;• Role-based access&#xa;• Device certificates" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#D73502;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="520" y="860" width="200" height="100" as="geometry" />
         </mxCell>
@@ -135,7 +135,7 @@
           <mxGeometry x="960" y="860" width="200" height="100" as="geometry" />
         </mxCell>
         
-        <!-- Support & Training -->
+        <!-- Support &amp; Training -->
         <mxCell id="support-training" value="Support &amp; Training&#xa;• User training programs&#xa;• Technical support&#xa;• Best practices&#xa;• Change management" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#7030A0;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="1180" y="860" width="200" height="100" as="geometry" />
         </mxCell>

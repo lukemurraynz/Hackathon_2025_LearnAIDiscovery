@@ -70,7 +70,7 @@
           <mxGeometry x="680" y="400" width="280" height="100" as="geometry" />
         </mxCell>
         
-        <!-- Privacy & Ethics -->
+        <!-- Privacy &amp; Ethics -->
         <mxCell id="privacy-ethics" value="Privacy &amp; Ethical AI&#xa;• GDPR compliance&#xa;• Data minimization&#xa;• User consent management&#xa;• Transparent algorithms&#xa;• Employee privacy protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D73502;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="980" y="400" width="280" height="100" as="geometry" />
         </mxCell>

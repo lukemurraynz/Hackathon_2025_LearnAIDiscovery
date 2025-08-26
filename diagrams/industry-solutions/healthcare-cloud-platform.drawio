@@ -95,7 +95,7 @@
           <mxGeometry x="1160" y="620" width="250" height="120" as="geometry" />
         </mxCell>
         
-        <!-- Security & Compliance Layer -->
+        <!-- Security &amp; Compliance Layer -->
         <mxCell id="security-layer" value="HIPAA/HITECH Security &amp; Compliance Framework" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0F0;strokeColor=#666666;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="820" width="1574" height="180" as="geometry" />
         </mxCell>

@@ -70,7 +70,7 @@
           <mxGeometry x="70" y="380" width="510" height="40" as="geometry" />
         </mxCell>
         
-        <!-- Security & Governance -->
+        <!-- Security &amp; Governance -->
         <mxCell id="security-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#107C10;strokeWidth=2;" vertex="1" parent="1">
           <mxGeometry x="590" y="250" width="530" height="180" as="geometry" />
         </mxCell>
@@ -94,7 +94,7 @@
           <mxGeometry x="610" y="380" width="430" height="40" as="geometry" />
         </mxCell>
         
-        <!-- Monitoring & Observability -->
+        <!-- Monitoring &amp; Observability -->
         <mxCell id="monitoring-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
           <mxGeometry x="50" y="460" width="530" height="150" as="geometry" />
         </mxCell>
