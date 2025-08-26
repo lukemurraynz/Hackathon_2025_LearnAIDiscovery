@@ -1,0 +1,166 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T03:07:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Power Platform Governance" id="power-platform-governance">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Power Platform Governance &amp; Security - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="20" width="590" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Power Platform Layer -->
+        <mxCell id="platform-layer" value="Power Platform Applications" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="power-apps" value="Power Apps&#xa;(Canvas &amp; Model)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="platform-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="power-automate" value="Power Automate&#xa;(Workflows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="platform-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="power-bi" value="Power BI&#xa;(Analytics)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="platform-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="power-pages" value="Power Pages&#xa;(Portals)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="platform-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="power-virtual-agents" value="Power Virtual Agents&#xa;(Chatbots)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="platform-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ai-builder" value="AI Builder&#xa;(AI Models)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="platform-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="copilot-studio" value="Copilot Studio&#xa;(AI Assistants)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="platform-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Governance Framework Layer -->
+        <mxCell id="governance-layer" value="Governance Framework &amp; Policies" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="center-excellence" value="Center of Excellence&#xa;(CoE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-layer">
+          <mxGeometry x="20" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="environments" value="Environment&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="governance-layer">
+          <mxGeometry x="200" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="dlp-policies" value="Data Loss Prevention&#xa;(DLP) Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="governance-layer">
+          <mxGeometry x="380" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-lifecycle" value="Application Lifecycle&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="governance-layer">
+          <mxGeometry x="560" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="tenant-isolation" value="Tenant Isolation&#xa;&amp; Boundaries" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-layer">
+          <mxGeometry x="740" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="capacity-management" value="Capacity &amp; License&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-layer">
+          <mxGeometry x="920" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Security &amp; Compliance Layer -->
+        <mxCell id="security-layer" value="Security, Identity &amp; Compliance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="azure-ad-integration" value="Azure AD&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="security-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="conditional-access" value="Conditional Access&#xa;Policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="security-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="app-governance" value="App Governance&#xa;&amp; Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="security-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="data-classification" value="Data Classification&#xa;&amp; Sensitivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="security-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="endpoint-protection" value="Endpoint Protection&#xa;&amp; Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="security-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="threat-protection" value="Advanced Threat&#xa;Protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="security-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="privacy-compliance" value="Privacy &amp; Regulatory&#xa;Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="security-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring &amp; Analytics Layer -->
+        <mxCell id="monitoring-layer" value="Monitoring, Analytics &amp; Optimization" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="usage-analytics" value="Usage Analytics&#xa;&amp; Reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="performance-monitoring" value="Performance&#xa;Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="audit-logging" value="Audit Logging&#xa;&amp; Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cost-optimization" value="Cost Optimization&#xa;&amp; Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="adoption-metrics" value="Adoption Metrics&#xa;&amp; Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="risk-assessment" value="Risk Assessment&#xa;&amp; Mitigation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="automated-alerts" value="Automated Alerts&#xa;&amp; Notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="monitoring-layer">
+          <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Power Platform Governance &amp; Security Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ Enterprise-grade governance and compliance   ✓ Automated DLP and security policies   ✓ Center of Excellence implementation   ✓ Advanced threat protection and monitoring   ✓ Cost optimization and license management   ✓ 95% reduction in security incidents   ✓ Comprehensive audit and compliance reporting" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="platform-layer" target="governance-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="governance-layer" target="security-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="security-layer" target="monitoring-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
