@@ -86,6 +86,44 @@ This index provides quick navigation to all available service diagrams organized
 - Advanced threat protection across all workloads
 - Zero-trust identity and device management
 
+### [Microsoft Viva Suite Implementation](modern-workplace/microsoft-viva-implementation.drawio)
+- Complete employee experience platform
+- Learning, insights, connections, and engagement
+- 25% increase in employee engagement
+
+## 🤖 Copilot & AI Services
+
+### [Microsoft 365 Copilot Enterprise Implementation](copilot/microsoft365-copilot-enterprise.drawio)
+- Enterprise-grade Copilot deployment across M365 apps
+- Advanced governance and security controls
+- 40% productivity increase across knowledge workers
+
+### [Custom Copilot Development & Deployment](copilot/custom-copilot-development.drawio)
+- AI-powered custom chatbot development platform
+- Azure OpenAI integration with enterprise security
+- 80% faster custom copilot development
+
+## 🌱 Sustainability & ESG Services
+
+### [Green Cloud Architecture & ESG Compliance Platform](sustainability/green-cloud-esg-platform.drawio)
+- Carbon footprint monitoring and optimization
+- Automated ESG reporting and compliance
+- 40% reduction in carbon footprint
+
+## 🏭 Industry Solutions
+
+### [Healthcare Cloud Platform - HIPAA/HITECH Compliant](industry-solutions/healthcare-cloud-platform.drawio)
+- Complete healthcare platform with AI-powered analytics
+- FHIR integration and clinical decision support
+- 50% improvement in patient outcomes
+
+## 🚀 Emerging Technologies
+
+### [Mixed Reality & HoloLens Enterprise Platform](emerging-tech/mixed-reality-enterprise-platform.drawio)
+- Immersive training and remote assistance platform
+- Azure Spatial Anchors and Remote Rendering
+- 70% reduction in training time
+
 ---
 
 ## Using These Diagrams

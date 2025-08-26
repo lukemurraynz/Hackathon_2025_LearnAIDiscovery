@@ -1,0 +1,173 @@
+<mxfile host="app.diagrams.net" agent="5.0" version="24.7.17">
+  <diagram name="Microsoft Viva Implementation" id="viva-implementation">
+    <mxGraphModel dx="1422" dy="754" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Microsoft Viva Suite - Employee Experience Platform" style="text;fontSize=24;fontStyle=1;fillColor=#742774;fontColor=white;align=center;verticalAlign=middle;rounded=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1614" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Applications Layer -->
+        <mxCell id="viva-apps-layer" value="Viva Applications &amp; Employee Experience" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4E6FF;strokeColor=#742774;strokeWidth=2;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1574" height="240" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Connections -->
+        <mxCell id="viva-connections" value="Viva Connections&#xa;• Company news &amp; updates&#xa;• Personalized dashboard&#xa;• Quick access to resources&#xa;• Mobile app experience&#xa;• SharePoint integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#742774;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Insights -->
+        <mxCell id="viva-insights" value="Viva Insights&#xa;• Productivity analytics&#xa;• Well-being metrics&#xa;• Meeting optimization&#xa;• Focus time protection&#xa;• Manager insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0078D4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Learning -->
+        <mxCell id="viva-learning" value="Viva Learning&#xa;• Centralized learning hub&#xa;• AI-recommended content&#xa;• Skills development tracking&#xa;• Third-party integrations&#xa;• Social learning features" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#70AD47;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Topics -->
+        <mxCell id="viva-topics" value="Viva Topics&#xa;• Knowledge discovery&#xa;• AI-powered topic cards&#xa;• Expert identification&#xa;• Content suggestions&#xa;• Knowledge networks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4472C4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="860" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Engage -->
+        <mxCell id="viva-engage" value="Viva Engage (Yammer)&#xa;• Community building&#xa;• Cross-org collaboration&#xa;• Leadership communications&#xa;• Interest-based groups&#xa;• Social networking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFA500;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Goals -->
+        <mxCell id="viva-goals" value="Viva Goals&#xa;• OKR management&#xa;• Goal alignment&#xa;• Progress tracking&#xa;• Performance insights&#xa;• Team coordination" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D73502;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="280" width="240" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Viva Pulse -->
+        <mxCell id="viva-pulse" value="Viva Pulse&#xa;• Employee feedback&#xa;• Pulse surveys&#xa;• Sentiment analysis&#xa;• Action planning&#xa;• Confidential feedback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7030A0;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="280" width="240" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- AI & Analytics Layer -->
+        <mxCell id="ai-layer" value="AI-Powered Analytics &amp; Intelligence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1574" height="200" as="geometry" />
+        </mxCell>
+        
+        <!-- Microsoft Graph -->
+        <mxCell id="graph-analytics" value="Microsoft Graph Analytics&#xa;• Cross-app data insights&#xa;• User behavior patterns&#xa;• Collaboration metrics&#xa;• Productivity indicators&#xa;• Real-time signals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0078D4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="400" width="280" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- AI Recommendations -->
+        <mxCell id="ai-recommendations" value="AI Recommendation Engine&#xa;• Personalized content&#xa;• Learning suggestions&#xa;• Expert recommendations&#xa;• Meeting optimization&#xa;• Smart scheduling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4472C4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="400" width="280" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Workplace Analytics -->
+        <mxCell id="workplace-analytics" value="Workplace Analytics&#xa;• Meeting analysis&#xa;• Email patterns&#xa;• Collaboration health&#xa;• Manager coaching&#xa;• Team effectiveness" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#70AD47;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="680" y="400" width="280" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Privacy & Ethics -->
+        <mxCell id="privacy-ethics" value="Privacy &amp; Ethical AI&#xa;• GDPR compliance&#xa;• Data minimization&#xa;• User consent management&#xa;• Transparent algorithms&#xa;• Employee privacy protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D73502;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="980" y="400" width="280" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Integration Layer -->
+        <mxCell id="integration-layer" value="Platform Integration &amp; Extensibility" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6E6;strokeColor=#D73502;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="580" width="1574" height="200" as="geometry" />
+        </mxCell>
+        
+        <!-- Microsoft 365 -->
+        <mxCell id="m365-integration" value="Microsoft 365 Integration&#xa;• Teams integration&#xa;• SharePoint connectivity&#xa;• Outlook integration&#xa;• OneDrive synchronization&#xa;• Power Platform apps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0078D4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="620" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Third Party LMS -->
+        <mxCell id="third-party-lms" value="Learning Management Systems&#xa;• LinkedIn Learning&#xa;• Coursera integration&#xa;• Skillsoft connectivity&#xa;• Custom LMS APIs&#xa;• Content aggregation" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#70AD47;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="620" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- HR Systems -->
+        <mxCell id="hr-systems" value="HR System Integration&#xa;• Workday connectivity&#xa;• SuccessFactors sync&#xa;• BambooHR integration&#xa;• Performance management&#xa;• Employee data sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFA500;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="620" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Business Apps -->
+        <mxCell id="business-apps" value="Business Applications&#xa;• CRM integration&#xa;• ERP connectivity&#xa;• Project management tools&#xa;• Custom business apps&#xa;• API development" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#4472C4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="860" y="620" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Analytics Platforms -->
+        <mxCell id="analytics-platforms" value="Analytics Platforms&#xa;• Power BI integration&#xa;• Azure Analytics&#xa;• Third-party BI tools&#xa;• Custom dashboards&#xa;• Data visualization" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#7030A0;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="620" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Governance Layer -->
+        <mxCell id="governance-layer" value="Governance, Security &amp; Administration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0F0;strokeColor=#666666;fontSize=16;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="800" width="1574" height="180" as="geometry" />
+        </mxCell>
+        
+        <!-- Admin Center -->
+        <mxCell id="admin-center" value="Microsoft 365 Admin Center&#xa;• User provisioning&#xa;• License management&#xa;• Policy configuration&#xa;• Usage reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0078D4;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="840" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Purview -->
+        <mxCell id="purview-viva" value="Microsoft Purview&#xa;• Data governance&#xa;• Privacy controls&#xa;• Content protection&#xa;• Compliance monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#7030A0;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="840" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Conditional Access -->
+        <mxCell id="conditional-access" value="Conditional Access&#xa;• Location-based policies&#xa;• Device compliance&#xa;• Risk-based access&#xa;• MFA enforcement" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#D73502;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="840" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Change Management -->
+        <mxCell id="change-mgmt" value="Change Management&#xa;• Adoption planning&#xa;• Training programs&#xa;• Communication strategy&#xa;• Success metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#70AD47;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="840" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Support -->
+        <mxCell id="support-helpdesk" value="Support &amp; Helpdesk&#xa;• User support portal&#xa;• Automated ticketing&#xa;• Self-service resources&#xa;• Admin training" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFA500;fontColor=white;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="840" width="220" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="viva-value" value="EMPLOYEE EXPERIENCE VALUE&#xa;&#xa;✓ 25% increase in employee engagement&#xa;✓ 35% improvement in learning completion&#xa;✓ 40% reduction in meeting time&#xa;✓ 50% faster knowledge discovery&#xa;✓ 30% increase in cross-team collaboration&#xa;✓ Enhanced well-being and productivity&#xa;✓ Data-driven people insights&#xa;✓ Seamless digital workplace experience" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#742774;fontColor=white;fontSize=13;fontStyle=1;align=left;spacingLeft=15;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="140" width="200" height="200" as="geometry" />
+        </mxCell>
+        
+        <!-- Implementation Strategy -->
+        <mxCell id="implementation-strategy" value="IMPLEMENTATION STRATEGY&#xa;&#xa;Phase 1: Foundation Setup (2-3 weeks)&#xa;Phase 2: Connections &amp; Insights (3-4 weeks)&#xa;Phase 3: Learning &amp; Topics (4-6 weeks)&#xa;Phase 4: Advanced Features (3-4 weeks)&#xa;Phase 5: Analytics &amp; Optimization (Ongoing)&#xa;&#xa;✓ User-centric design approach&#xa;✓ Phased rollout strategy&#xa;✓ Extensive change management&#xa;✓ Continuous improvement cycle&#xa;✓ Success measurement &amp; optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#0078D4;fontColor=white;fontSize=11;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="360" width="200" height="240" as="geometry" />
+        </mxCell>
+        
+        <!-- Connection Lines -->
+        <mxCell id="viva-conn1" value="" style="endArrow=classic;html=1;strokeColor=#742774;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="460" y="340" as="sourcePoint" />
+            <mxPoint x="460" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="viva-conn2" value="" style="endArrow=classic;html=1;strokeColor=#742774;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="720" y="560" as="sourcePoint" />
+            <mxPoint x="720" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="viva-conn3" value="" style="endArrow=classic;html=1;strokeColor=#742774;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="630" y="780" as="sourcePoint" />
+            <mxPoint x="630" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
