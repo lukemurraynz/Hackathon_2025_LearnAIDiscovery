@@ -1,0 +1,189 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T02:56:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Microsoft Fabric Implementation" id="fabric-implementation">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Microsoft Fabric Data Platform - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="330" y="20" width="510" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Sources Layer -->
+        <mxCell id="sources-layer" value="Data Sources &amp; Ingestion" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sql-db" value="SQL Server&#xa;Databases" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="sources-layer">
+          <mxGeometry x="20" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="oracle" value="Oracle&#xa;Systems" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="sources-layer">
+          <mxGeometry x="140" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sap" value="SAP&#xa;Systems" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="sources-layer">
+          <mxGeometry x="260" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sharepoint" value="SharePoint&#xa;&amp; Office 365" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="sources-layer">
+          <mxGeometry x="380" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="salesforce" value="Salesforce&#xa;&amp; CRM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="sources-layer">
+          <mxGeometry x="500" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="apis" value="REST APIs&#xa;&amp; Web Services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="sources-layer">
+          <mxGeometry x="620" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="files" value="File Systems&#xa;&amp; Cloud Storage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="sources-layer">
+          <mxGeometry x="740" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="streaming" value="Streaming Data&#xa;(IoT, Events)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="sources-layer">
+          <mxGeometry x="860" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="social" value="Social Media&#xa;&amp; External APIs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEBE9;strokeColor=#5D4037;" vertex="1" parent="sources-layer">
+          <mxGeometry x="980" y="40" width="100" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Fabric Core Layer -->
+        <mxCell id="fabric-layer" value="Microsoft Fabric Core Platform" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="1080" height="180" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Factory -->
+        <mxCell id="data-factory" value="Data Factory&#xa;(Data Integration)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="20" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- OneLake -->
+        <mxCell id="onelake" value="OneLake&#xa;(Unified Data Lake)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="180" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Synapse -->
+        <mxCell id="synapse" value="Synapse Analytics&#xa;(Data Warehouse)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="340" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Real-time Analytics -->
+        <mxCell id="realtime" value="Real-time Analytics&#xa;(Event Streams)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="500" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Science -->
+        <mxCell id="data-science" value="Data Science&#xa;(Machine Learning)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="660" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Power BI -->
+        <mxCell id="powerbi" value="Power BI&#xa;(Business Intelligence)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="820" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Governance Features -->
+        <mxCell id="governance-features" value="Governance &amp; Security Features" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="20" y="110" width="200" height="50" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="purview" value="Microsoft Purview&#xa;Data Governance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="240" y="110" width="200" height="50" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="compliance" value="Compliance &amp; Privacy&#xa;Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEBE9;strokeColor=#5D4037;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="460" y="110" width="200" height="50" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="backup" value="Backup &amp; Disaster&#xa;Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;" vertex="1" parent="fabric-layer">
+          <mxGeometry x="680" y="110" width="200" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Analytics &amp; AI Layer -->
+        <mxCell id="analytics-layer" value="Advanced Analytics &amp; AI" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ml-models" value="Machine Learning&#xa;Models &amp; Experiments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="20" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="automl" value="Automated ML&#xa;&amp; AI Builder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="190" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="cognitive" value="Cognitive Services&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="360" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="openai" value="Azure OpenAI&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="530" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="custom-models" value="Custom AI Models&#xa;&amp; Pipelines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="700" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mlops" value="MLOps &amp; Model&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="analytics-layer">
+          <mxGeometry x="870" y="40" width="150" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Consumption Layer -->
+        <mxCell id="consumption-layer" value="Data Consumption &amp; Visualization" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="1080" height="120" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="powerbi-reports" value="Power BI Reports&#xa;&amp; Dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="20" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="excel" value="Excel Integration&#xa;&amp; Self-Service BI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="180" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="teams" value="Microsoft Teams&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="340" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rest-api" value="REST APIs&#xa;for Applications" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="500" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mobile" value="Mobile Apps&#xa;&amp; Portals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="660" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="embedded" value="Embedded Analytics&#xa;in Applications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="consumption-layer">
+          <mxGeometry x="820" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Microsoft Fabric Implementation Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ 90% reduction in data integration complexity   ✓ Unified analytics platform   ✓ AI-powered insights and automation   ✓ Enterprise-grade governance and security   ✓ 60% faster time-to-insight   ✓ Seamless Office 365 integration   ✓ Predictable SaaS pricing model" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="sources-layer" target="fabric-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="fabric-layer" target="analytics-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="analytics-layer" target="consumption-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

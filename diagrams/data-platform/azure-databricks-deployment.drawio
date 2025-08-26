@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" modified="2024-08-26T02:58:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
+  <diagram name="Azure Databricks Deployment" id="databricks-deployment">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Azure Databricks Enterprise Deployment - Value-Add Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="270" y="20" width="630" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Architecture Layer -->
+        <mxCell id="architecture-layer" value="Databricks Workspace Architecture" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- Control Plane -->
+        <mxCell id="control-plane" value="Databricks Control Plane&#xa;(Managed by Databricks)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="architecture-layer">
+          <mxGeometry x="20" y="40" width="200" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Plane -->
+        <mxCell id="data-plane" value="Data Plane&#xa;(Customer Azure Subscription)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="architecture-layer">
+          <mxGeometry x="240" y="40" width="200" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- VNet Integration -->
+        <mxCell id="vnet" value="VNet Injection&#xa;(Customer VNet)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="architecture-layer">
+          <mxGeometry x="460" y="40" width="200" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Premium Features -->
+        <mxCell id="premium" value="Databricks Premium&#xa;Features" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="architecture-layer">
+          <mxGeometry x="680" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Unity Catalog -->
+        <mxCell id="unity-catalog" value="Unity Catalog&#xa;Data Governance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="architecture-layer">
+          <mxGeometry x="880" y="40" width="180" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Compute &amp; Storage Layer -->
+        <mxCell id="compute-layer" value="Compute &amp; Storage Infrastructure" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1080" height="160" as="geometry" />
+        </mxCell>
+        
+        <!-- Cluster Types -->
+        <mxCell id="all-purpose" value="All-Purpose Clusters&#xa;(Interactive Workloads)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="compute-layer">
+          <mxGeometry x="20" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="job-clusters" value="Job Clusters&#xa;(Automated Workloads)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="compute-layer">
+          <mxGeometry x="200" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sql-endpoints" value="SQL Warehouses&#xa;(SQL Analytics)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="compute-layer">
+          <mxGeometry x="380" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Storage -->
+        <mxCell id="storage" value="Data Lake Storage&#xa;(ADLS Gen2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="compute-layer">
+          <mxGeometry x="560" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Delta Lake -->
+        <mxCell id="delta-lake" value="Delta Lake&#xa;(ACID Transactions)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="compute-layer">
+          <mxGeometry x="740" y="40" width="160" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- MLflow -->
+        <mxCell id="mlflow" value="MLflow&#xa;(ML Lifecycle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="compute-layer">
+          <mxGeometry x="920" y="40" width="140" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Engineering Layer -->
+        <mxCell id="engineering-layer" value="Data Engineering &amp; ETL" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="notebooks" value="Collaborative&#xa;Notebooks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="20" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="workflows" value="Databricks&#xa;Workflows" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="160" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="streaming" value="Structured Streaming&#xa;(Real-time Processing)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="300" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="autoloader" value="Auto Loader&#xa;(Incremental ETL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="440" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="data-factory" value="Azure Data Factory&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="580" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="monitoring" value="Job Monitoring&#xa;&amp; Alerting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="720" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="optimization" value="Auto Optimization&#xa;&amp; Z-Ordering" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="860" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="lineage" value="Data Lineage&#xa;&amp; Discovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEBE9;strokeColor=#5D4037;" vertex="1" parent="engineering-layer">
+          <mxGeometry x="1000" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Security &amp; Governance Layer -->
+        <mxCell id="security-layer" value="Security, Compliance &amp; Governance" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="1080" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="aad-integration" value="Azure AD&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="security-layer">
+          <mxGeometry x="20" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rbac" value="Role-Based&#xa;Access Control" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="security-layer">
+          <mxGeometry x="160" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="encryption" value="Data Encryption&#xa;(At Rest &amp; In Transit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="security-layer">
+          <mxGeometry x="300" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="network-security" value="Network Security&#xa;(Private Endpoints)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="security-layer">
+          <mxGeometry x="440" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="audit" value="Audit Logging&#xa;&amp; Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="security-layer">
+          <mxGeometry x="580" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="data-classification" value="Data Classification&#xa;&amp; Sensitivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="security-layer">
+          <mxGeometry x="720" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="purview" value="Microsoft Purview&#xa;Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="security-layer">
+          <mxGeometry x="860" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="backup" value="Automated Backup&#xa;&amp; Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="security-layer">
+          <mxGeometry x="1000" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Value Proposition -->
+        <mxCell id="value-section" value="Azure Databricks Implementation Value Proposition" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="760" width="1080" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="value-text" value="✓ 10x faster analytics performance   ✓ Unified analytics and ML platform   ✓ Enterprise-grade security and governance   ✓ Auto-scaling and cost optimization   ✓ Seamless Azure ecosystem integration   ✓ 80% reduction in data processing time   ✓ Advanced ML and AI capabilities" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;" vertex="1" parent="value-section">
+          <mxGeometry x="20" y="30" width="1040" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Flow arrows -->
+        <mxCell id="flow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="architecture-layer" target="compute-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="compute-layer" target="engineering-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="flow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0078D4;strokeWidth=3;" edge="1" parent="1" source="engineering-layer" target="security-layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
