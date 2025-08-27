@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" modified="2024-08-26T03:11:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
   <diagram name="Multi-Cloud Connectivity" id="multi-cloud-connectivity">
     <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
@@ -23,19 +24,19 @@
           <mxGeometry x="180" y="40" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-gateway" value="VPN Gateway&#xa;&amp; ExpressRoute" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="azure-layer">
+        <mxCell id="azure-gateway" value="VPN Gateway&amp;#xa;&amp; ExpressRoute" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="azure-layer">
           <mxGeometry x="20" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-arc" value="Azure Arc&#xa;Hybrid Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="azure-layer">
+        <mxCell id="azure-arc" value="Azure Arc&amp;#xa;Hybrid Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="azure-layer">
           <mxGeometry x="180" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-sentinel" value="Azure Sentinel&#xa;SIEM/SOAR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="azure-layer">
+        <mxCell id="azure-sentinel" value="Azure Sentinel&amp;#xa;SIEM/SOAR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="azure-layer">
           <mxGeometry x="20" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-monitor" value="Azure Monitor&#xa;&amp; Log Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="azure-layer">
+        <mxCell id="azure-monitor" value="Azure Monitor&amp;#xa;&amp; Log Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="azure-layer">
           <mxGeometry x="180" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
@@ -44,27 +45,27 @@
           <mxGeometry x="400" y="80" width="340" height="280" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-vpc" value="AWS VPC&#xa;Virtual Private Cloud" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-vpc" value="AWS VPC&amp;#xa;Virtual Private Cloud" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="aws-layer">
           <mxGeometry x="20" y="40" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-security" value="AWS Security Groups&#xa;&amp; NACLs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-security" value="AWS Security Groups&amp;#xa;&amp; NACLs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="aws-layer">
           <mxGeometry x="180" y="40" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-gateway" value="AWS VPN Gateway&#xa;&amp; Direct Connect" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-gateway" value="AWS VPN Gateway&amp;#xa;&amp; Direct Connect" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="aws-layer">
           <mxGeometry x="20" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-outposts" value="AWS Outposts&#xa;Hybrid Infrastructure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-outposts" value="AWS Outposts&amp;#xa;Hybrid Infrastructure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="aws-layer">
           <mxGeometry x="180" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-cloudtrail" value="AWS CloudTrail&#xa;&amp; CloudWatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-cloudtrail" value="AWS CloudTrail&amp;#xa;&amp; CloudWatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="aws-layer">
           <mxGeometry x="20" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="aws-security-hub" value="AWS Security Hub&#xa;&amp; GuardDuty" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="aws-layer">
+        <mxCell id="aws-security-hub" value="AWS Security Hub&amp;#xa;&amp; GuardDuty" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="aws-layer">
           <mxGeometry x="180" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
@@ -73,27 +74,27 @@
           <mxGeometry x="760" y="80" width="340" height="280" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-vpc" value="GCP VPC&#xa;Virtual Private Cloud" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-vpc" value="GCP VPC&amp;#xa;Virtual Private Cloud" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="gcp-layer">
           <mxGeometry x="20" y="40" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-firewall" value="GCP Firewall Rules&#xa;&amp; Cloud Armor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-firewall" value="GCP Firewall Rules&amp;#xa;&amp; Cloud Armor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="gcp-layer">
           <mxGeometry x="180" y="40" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-interconnect" value="Cloud Interconnect&#xa;&amp; VPN" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-interconnect" value="Cloud Interconnect&amp;#xa;&amp; VPN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="gcp-layer">
           <mxGeometry x="20" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-anthos" value="Anthos&#xa;Hybrid Platform" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-anthos" value="Anthos&amp;#xa;Hybrid Platform" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="gcp-layer">
           <mxGeometry x="180" y="120" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-logging" value="Cloud Logging&#xa;&amp; Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-logging" value="Cloud Logging&amp;#xa;&amp; Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="gcp-layer">
           <mxGeometry x="20" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="gcp-security" value="Security Command Center&#xa;&amp; Chronicle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="gcp-layer">
+        <mxCell id="gcp-security" value="Security Command Center&amp;#xa;&amp; Chronicle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="gcp-layer">
           <mxGeometry x="180" y="200" width="140" height="60" as="geometry" />
         </mxCell>
         
@@ -102,19 +103,19 @@
           <mxGeometry x="40" y="380" width="520" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="datacenter" value="Corporate&#xa;Data Center" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="onprem-layer">
+        <mxCell id="datacenter" value="Corporate&amp;#xa;Data Center" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="onprem-layer">
           <mxGeometry x="20" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="branch-offices" value="Branch Offices&#xa;&amp; Remote Sites" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="onprem-layer">
+        <mxCell id="branch-offices" value="Branch Offices&amp;#xa;&amp; Remote Sites" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="onprem-layer">
           <mxGeometry x="160" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="edge-computing" value="Edge Computing&#xa;Locations" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="onprem-layer">
+        <mxCell id="edge-computing" value="Edge Computing&amp;#xa;Locations" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="onprem-layer">
           <mxGeometry x="300" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="iot-devices" value="IoT Devices&#xa;&amp; Sensors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="onprem-layer">
+        <mxCell id="iot-devices" value="IoT Devices&amp;#xa;&amp; Sensors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="onprem-layer">
           <mxGeometry x="440" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
@@ -123,19 +124,19 @@
           <mxGeometry x="580" y="380" width="520" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="sd-wan" value="SD-WAN&#xa;Network Fabric" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="connectivity-layer">
+        <mxCell id="sd-wan" value="SD-WAN&amp;#xa;Network Fabric" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="connectivity-layer">
           <mxGeometry x="20" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="mpls" value="MPLS&#xa;Private Network" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="connectivity-layer">
+        <mxCell id="mpls" value="MPLS&amp;#xa;Private Network" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="connectivity-layer">
           <mxGeometry x="160" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="internet" value="Internet&#xa;Public Connectivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="connectivity-layer">
+        <mxCell id="internet" value="Internet&amp;#xa;Public Connectivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="connectivity-layer">
           <mxGeometry x="300" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="global-network" value="Global Network&#xa;Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="connectivity-layer">
+        <mxCell id="global-network" value="Global Network&amp;#xa;Optimization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="connectivity-layer">
           <mxGeometry x="440" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
@@ -144,31 +145,31 @@
           <mxGeometry x="40" y="540" width="1060" height="120" as="geometry" />
         </mxCell>
         
-        <mxCell id="unified-identity" value="Unified Identity&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-security-layer">
+        <mxCell id="unified-identity" value="Unified Identity&amp;#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="20" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="policy-enforcement" value="Cross-Cloud Policy&#xa;Enforcement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="governance-security-layer">
+        <mxCell id="policy-enforcement" value="Cross-Cloud Policy&amp;#xa;Enforcement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="170" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="security-monitoring" value="Unified Security&#xa;Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="governance-security-layer">
+        <mxCell id="security-monitoring" value="Unified Security&amp;#xa;Monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="320" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="compliance-mgmt" value="Compliance&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-security-layer">
+        <mxCell id="compliance-mgmt" value="Compliance&amp;#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="470" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="cost-optimization" value="Cost Optimization&#xa;&amp; FinOps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-security-layer">
+        <mxCell id="cost-optimization" value="Cost Optimization&amp;#xa;&amp; FinOps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="620" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="automation" value="Infrastructure&#xa;Automation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="governance-security-layer">
+        <mxCell id="automation" value="Infrastructure&amp;#xa;Automation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="770" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="disaster-recovery" value="Cross-Cloud&#xa;Disaster Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="governance-security-layer">
+        <mxCell id="disaster-recovery" value="Cross-Cloud&amp;#xa;Disaster Recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="governance-security-layer">
           <mxGeometry x="920" y="40" width="130" height="60" as="geometry" />
         </mxCell>
         

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" modified="2024-08-26T03:15:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
   <diagram name="Security Baseline" id="security-baseline">
     <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
@@ -15,31 +16,31 @@
           <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="cis-benchmarks" value="CIS Benchmarks&#xa;Implementation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="controls-layer">
+        <mxCell id="cis-benchmarks" value="CIS Benchmarks&amp;#xa;Implementation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="controls-layer">
           <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="nist-framework" value="NIST Cybersecurity&#xa;Framework" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="controls-layer">
+        <mxCell id="nist-framework" value="NIST Cybersecurity&amp;#xa;Framework" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="controls-layer">
           <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="iso27001" value="ISO 27001&#xa;Security Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="controls-layer">
+        <mxCell id="iso27001" value="ISO 27001&amp;#xa;Security Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="controls-layer">
           <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-benchmarks" value="Azure Security&#xa;Benchmarks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="controls-layer">
+        <mxCell id="azure-benchmarks" value="Azure Security&amp;#xa;Benchmarks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="controls-layer">
           <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="pci-dss" value="PCI DSS&#xa;Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="controls-layer">
+        <mxCell id="pci-dss" value="PCI DSS&amp;#xa;Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="controls-layer">
           <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="hipaa" value="HIPAA&#xa;Security Rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="controls-layer">
+        <mxCell id="hipaa" value="HIPAA&amp;#xa;Security Rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="controls-layer">
           <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="sox" value="SOX Compliance&#xa;Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="controls-layer">
+        <mxCell id="sox" value="SOX Compliance&amp;#xa;Controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="controls-layer">
           <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
@@ -48,31 +49,31 @@
           <mxGeometry x="40" y="240" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="sentinel" value="Azure Sentinel&#xa;SIEM/SOAR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="threat-layer">
+        <mxCell id="sentinel" value="Azure Sentinel&amp;#xa;SIEM/SOAR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="threat-layer">
           <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="defender-cloud" value="Defender for Cloud&#xa;CSPM/CWPP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="threat-layer">
+        <mxCell id="defender-cloud" value="Defender for Cloud&amp;#xa;CSPM/CWPP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="threat-layer">
           <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="defender-endpoint" value="Defender for Endpoint&#xa;EDR/XDR" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="threat-layer">
+        <mxCell id="defender-endpoint" value="Defender for Endpoint&amp;#xa;EDR/XDR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="threat-layer">
           <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="defender-office365" value="Defender for Office 365&#xa;Email Security" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="threat-layer">
+        <mxCell id="defender-office365" value="Defender for Office 365&amp;#xa;Email Security" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="threat-layer">
           <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="threat-intelligence" value="Threat Intelligence&#xa;&amp; Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="threat-layer">
+        <mxCell id="threat-intelligence" value="Threat Intelligence&amp;#xa;&amp; Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="threat-layer">
           <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="incident-response" value="Automated Incident&#xa;Response" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="threat-layer">
+        <mxCell id="incident-response" value="Automated Incident&amp;#xa;Response" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="threat-layer">
           <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="threat-hunting" value="Proactive Threat&#xa;Hunting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="threat-layer">
+        <mxCell id="threat-hunting" value="Proactive Threat&amp;#xa;Hunting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="threat-layer">
           <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
@@ -81,31 +82,31 @@
           <mxGeometry x="40" y="400" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="vulnerability-assessment" value="Vulnerability&#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="vulnerability-assessment" value="Vulnerability&amp;#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="penetration-testing" value="Penetration&#xa;Testing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="penetration-testing" value="Penetration&amp;#xa;Testing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="code-scanning" value="Static &amp; Dynamic&#xa;Code Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="code-scanning" value="Static &amp; Dynamic&amp;#xa;Code Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="container-scanning" value="Container &amp; Image&#xa;Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="container-scanning" value="Container &amp; Image&amp;#xa;Scanning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="patch-management" value="Automated Patch&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="patch-management" value="Automated Patch&amp;#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="config-assessment" value="Configuration&#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="config-assessment" value="Configuration&amp;#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="remediation" value="Automated&#xa;Remediation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="vulnerability-layer">
+        <mxCell id="remediation" value="Automated&amp;#xa;Remediation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="vulnerability-layer">
           <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
@@ -114,31 +115,31 @@
           <mxGeometry x="40" y="560" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="policy-compliance" value="Azure Policy&#xa;Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="compliance-layer">
+        <mxCell id="policy-compliance" value="Azure Policy&amp;#xa;Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="compliance-layer">
           <mxGeometry x="20" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="regulatory-reporting" value="Regulatory&#xa;Reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="compliance-layer">
+        <mxCell id="regulatory-reporting" value="Regulatory&amp;#xa;Reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="compliance-layer">
           <mxGeometry x="170" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="audit-logging" value="Comprehensive&#xa;Audit Logging" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="compliance-layer">
+        <mxCell id="audit-logging" value="Comprehensive&amp;#xa;Audit Logging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="compliance-layer">
           <mxGeometry x="320" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="evidence-collection" value="Evidence Collection&#xa;&amp; Retention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="compliance-layer">
+        <mxCell id="evidence-collection" value="Evidence Collection&amp;#xa;&amp; Retention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="compliance-layer">
           <mxGeometry x="470" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="risk-assessment" value="Continuous Risk&#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="compliance-layer">
+        <mxCell id="risk-assessment" value="Continuous Risk&amp;#xa;Assessment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="compliance-layer">
           <mxGeometry x="620" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="compliance-dashboard" value="Compliance&#xa;Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="compliance-layer">
+        <mxCell id="compliance-dashboard" value="Compliance&amp;#xa;Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="compliance-layer">
           <mxGeometry x="770" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="remediation-tracking" value="Remediation&#xa;Tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="compliance-layer">
+        <mxCell id="remediation-tracking" value="Remediation&amp;#xa;Tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="compliance-layer">
           <mxGeometry x="920" y="40" width="130" height="80" as="geometry" />
         </mxCell>
         

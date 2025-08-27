@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" modified="2024-08-26T03:09:00.000Z" agent="5.0" version="24.6.4" etag="draw.io">
   <diagram name="Azure Landing Zone" id="azure-landing-zone">
     <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
@@ -15,31 +16,31 @@
           <mxGeometry x="40" y="80" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="root-mg" value="Root Management&#xa;Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="management-layer">
+        <mxCell id="root-mg" value="Root Management&amp;#xa;Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="management-layer">
           <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="platform-mg" value="Platform&#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="management-layer">
+        <mxCell id="platform-mg" value="Platform&amp;#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="management-layer">
           <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="identity-mg" value="Identity&#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="management-layer">
+        <mxCell id="identity-mg" value="Identity&amp;#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="management-layer">
           <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="management-mg" value="Management&#xa;Services Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="management-layer">
+        <mxCell id="management-mg" value="Management&amp;#xa;Services Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="management-layer">
           <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="connectivity-mg" value="Connectivity&#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="management-layer">
+        <mxCell id="connectivity-mg" value="Connectivity&amp;#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="management-layer">
           <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="landing-zones-mg" value="Landing Zones&#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="management-layer">
+        <mxCell id="landing-zones-mg" value="Landing Zones&amp;#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="management-layer">
           <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="sandbox-mg" value="Sandbox&#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="management-layer">
+        <mxCell id="sandbox-mg" value="Sandbox&amp;#xa;Management Group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="management-layer">
           <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
@@ -48,31 +49,31 @@
           <mxGeometry x="40" y="240" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="hub-vnet" value="Hub Virtual Network&#xa;(Connectivity Hub)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="platform-layer">
+        <mxCell id="hub-vnet" value="Hub Virtual Network&amp;#xa;(Connectivity Hub)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="platform-layer">
           <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-firewall" value="Azure Firewall&#xa;(Network Security)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="platform-layer">
+        <mxCell id="azure-firewall" value="Azure Firewall&amp;#xa;(Network Security)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;" vertex="1" parent="platform-layer">
           <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="vpn-gateway" value="VPN Gateway&#xa;(Hybrid Connectivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="platform-layer">
+        <mxCell id="vpn-gateway" value="VPN Gateway&amp;#xa;(Hybrid Connectivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="platform-layer">
           <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="express-route" value="ExpressRoute&#xa;(Private Connectivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="platform-layer">
+        <mxCell id="express-route" value="ExpressRoute&amp;#xa;(Private Connectivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="platform-layer">
           <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="dns" value="Azure DNS&#xa;(Name Resolution)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="platform-layer">
+        <mxCell id="dns" value="Azure DNS&amp;#xa;(Name Resolution)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="platform-layer">
           <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="bastion" value="Azure Bastion&#xa;(Secure Access)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="platform-layer">
+        <mxCell id="bastion" value="Azure Bastion&amp;#xa;(Secure Access)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="platform-layer">
           <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="ddos" value="DDoS Protection&#xa;(Network Defense)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="platform-layer">
+        <mxCell id="ddos" value="DDoS Protection&amp;#xa;(Network Defense)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="platform-layer">
           <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
@@ -81,35 +82,35 @@
           <mxGeometry x="40" y="400" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-policy" value="Azure Policy&#xa;(Governance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-layer">
+        <mxCell id="azure-policy" value="Azure Policy&amp;#xa;(Governance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="governance-layer">
           <mxGeometry x="20" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="rbac" value="Role-Based Access&#xa;Control (RBAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="governance-layer">
+        <mxCell id="rbac" value="Role-Based Access&amp;#xa;Control (RBAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="governance-layer">
           <mxGeometry x="160" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="blueprints" value="Azure Blueprints&#xa;(Standards)" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="governance-layer">
+        <mxCell id="blueprints" value="Azure Blueprints&amp;#xa;(Standards)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="governance-layer">
           <mxGeometry x="300" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="security-center" value="Security Center&#xa;&amp; Defender" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-layer">
+        <mxCell id="security-center" value="Security Center&amp;#xa;&amp; Defender" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="governance-layer">
           <mxGeometry x="440" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="key-vault" value="Azure Key Vault&#xa;(Secrets Management)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-layer">
+        <mxCell id="key-vault" value="Azure Key Vault&amp;#xa;(Secrets Management)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="governance-layer">
           <mxGeometry x="580" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="sentinel" value="Azure Sentinel&#xa;(SIEM/SOAR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="governance-layer">
+        <mxCell id="sentinel" value="Azure Sentinel&amp;#xa;(SIEM/SOAR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="governance-layer">
           <mxGeometry x="720" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="compliance" value="Compliance Manager&#xa;(Regulatory)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="governance-layer">
+        <mxCell id="compliance" value="Compliance Manager&amp;#xa;(Regulatory)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#AD1457;" vertex="1" parent="governance-layer">
           <mxGeometry x="860" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="privileged-access" value="Privileged Access&#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEBE9;strokeColor=#5D4037;" vertex="1" parent="governance-layer">
+        <mxCell id="privileged-access" value="Privileged Access&amp;#xa;Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEBE9;strokeColor=#5D4037;" vertex="1" parent="governance-layer">
           <mxGeometry x="1000" y="40" width="120" height="80" as="geometry" />
         </mxCell>
         
@@ -118,31 +119,31 @@
           <mxGeometry x="40" y="560" width="1080" height="140" as="geometry" />
         </mxCell>
         
-        <mxCell id="corp-landing-zone" value="Corporate&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="corp-landing-zone" value="Corporate&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="20" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="online-landing-zone" value="Online&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="online-landing-zone" value="Online&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="180" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="dev-landing-zone" value="Development&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor="#FFEBEE;strokeColor=#C62828;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="dev-landing-zone" value="Development&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE; strokeColor=#C62828;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="340" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="test-landing-zone" value="Test&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="test-landing-zone" value="Test&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E8;strokeColor=#2E7D32;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="500" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="prod-landing-zone" value="Production&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="prod-landing-zone" value="Production&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="660" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="sap-landing-zone" value="SAP&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="sap-landing-zone" value="SAP&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="820" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
-        <mxCell id="ai-landing-zone" value="AI/ML&#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="landing-zones-layer">
+        <mxCell id="ai-landing-zone" value="AI/ML&amp;#xa;Landing Zone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBE7;strokeColor=#689F38;" vertex="1" parent="landing-zones-layer">
           <mxGeometry x="980" y="40" width="140" height="80" as="geometry" />
         </mxCell>
         
