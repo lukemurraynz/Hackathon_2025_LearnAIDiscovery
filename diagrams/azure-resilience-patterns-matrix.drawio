@@ -58,7 +58,7 @@
           <mxGeometry x="120" y="160" width="100" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="arch-pattern-4" value="4 Load&#xa;leveling" style="text;html=1;strokeColor=#000000;fillColor=#F0F0F0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;spacingLeft=5;" vertex="1" parent="1">
+        <mxCell id="arch-pattern-4" value="4 Queue-based&#xa;load leveling" style="text;html=1;strokeColor=#000000;fillColor=#F0F0F0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;spacingLeft=5;" vertex="1" parent="1">
           <mxGeometry x="120" y="180" width="100" height="20" as="geometry" />
         </mxCell>
         
@@ -75,7 +75,7 @@
           <mxGeometry x="220" y="160" width="360" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="arch-tier12-4" value="Competing consumer&#xa;or queue based" style="text;html=1;strokeColor=#000000;fillColor=#4DB8E8;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;fontColor=#FFFFFF;" vertex="1" parent="1">
+        <mxCell id="arch-tier12-4" value="Competing consumer&#xa;or queue-based" style="text;html=1;strokeColor=#000000;fillColor=#4DB8E8;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;fontColor=#FFFFFF;" vertex="1" parent="1">
           <mxGeometry x="220" y="180" width="120" height="20" as="geometry" />
         </mxCell>
         
@@ -91,7 +91,7 @@
           <mxGeometry x="460" y="140" width="120" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="arch-tier3-4" value="Queue based" style="text;html=1;strokeColor=#000000;fillColor=#87CEEB;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="arch-tier3-4" value="Queue-based" style="text;html=1;strokeColor=#000000;fillColor=#87CEEB;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="460" y="180" width="120" height="20" as="geometry" />
         </mxCell>
         
@@ -99,7 +99,7 @@
           <mxGeometry x="580" y="140" width="120" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="arch-tier4-4" value="Request&#xa;throttling" style="text;html=1;strokeColor=#000000;fillColor=#87CEEB;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="arch-tier4-4" value="Rate limiting&#xa;&amp; throttling" style="text;html=1;strokeColor=#000000;fillColor=#87CEEB;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="580" y="180" width="120" height="20" as="geometry" />
         </mxCell>
         
@@ -221,7 +221,7 @@
         </mxCell>
         
         <!-- Description -->
-        <mxCell id="description" value="This matrix maps infrastructure and application resilience patterns across different criticality tiers.&#xa;Higher tier workloads require more sophisticated patterns with greater reliability and performance.&#xa;Use this as a reference for selecting appropriate resilience strategies based on business requirements." style="text;html=1;strokeColor=none;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="description" value="This matrix maps infrastructure and application resilience patterns across different criticality tiers based on the Azure Well-Architected Framework.&#xa;Higher tier workloads require more sophisticated patterns with greater reliability and performance guarantees.&#xa;Use this as a reference for selecting appropriate resilience strategies based on business requirements and RTO/RPO objectives." style="text;html=1;strokeColor=none;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="480" width="760" height="60" as="geometry" />
         </mxCell>
         
@@ -230,7 +230,7 @@
           <mxGeometry x="40" y="560" width="200" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="implementation-content" value="• Start with Tier 4 patterns for non-critical systems and progressively implement higher-tier patterns&#xa;• Mission-critical workloads (Tier 1) should implement multiple patterns for comprehensive protection&#xa;• Consider cost-benefit analysis when selecting patterns - higher tiers require more resources&#xa;• Application patterns complement infrastructure patterns - implement both for maximum resilience&#xa;• Regularly test resilience patterns through chaos engineering and disaster recovery exercises" style="text;html=1;strokeColor=#CCCCCC;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="implementation-content" value="• Start with Tier 4 patterns for non-critical systems and progressively implement higher-tier patterns&#xa;• Mission-critical workloads (Tier 1) should implement multiple patterns for comprehensive protection&#xa;• Use Azure Well-Architected Review tool to assess current architecture against reliability best practices&#xa;• Implement infrastructure as code (IaC) with Azure Resource Manager or Bicep for consistent deployments&#xa;• Practice chaos engineering with Azure Chaos Studio to validate resilience patterns under real conditions&#xa;• Application patterns complement infrastructure patterns - implement both for maximum resilience" style="text;html=1;strokeColor=#CCCCCC;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="585" width="760" height="90" as="geometry" />
         </mxCell>
         
@@ -239,7 +239,7 @@
           <mxGeometry x="40" y="695" width="300" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="azure-services-content" value="• Azure Availability Zones &amp; Regions (Patterns 1, 2)&#xa;• Azure Autoscale &amp; Azure Functions (Pattern 3)&#xa;• Azure Service Bus &amp; Event Grid (Pattern 4)&#xa;• Azure Traffic Manager &amp; Application Gateway (Patterns 5, 6)&#xa;• Azure Monitor &amp; Application Insights (Pattern 13)&#xa;• Azure DevOps &amp; Azure Resource Manager (Pattern 12)" style="text;html=1;strokeColor=#CCCCCC;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="azure-services-content" value="• Azure Availability Zones &amp; Regions (Patterns 1, 2)&#xa;• Azure Autoscale, Azure Functions &amp; Container Apps (Pattern 3)&#xa;• Azure Service Bus, Event Grid &amp; API Management (Pattern 4)&#xa;• Azure Front Door, Traffic Manager &amp; Application Gateway (Patterns 5, 6)&#xa;• Azure Monitor, Application Insights &amp; Chaos Studio (Pattern 13)&#xa;• Azure DevOps, Azure Resource Manager &amp; GitHub Actions (Pattern 12)" style="text;html=1;strokeColor=#CCCCCC;fillColor=#F9F9F9;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontFamily=Segoe UI;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="720" width="760" height="80" as="geometry" />
         </mxCell>
         
