@@ -57,6 +57,11 @@ This index provides quick navigation to all available service diagrams organized
 
 ## ☁️ Infrastructure Services
 
+### [Azure Resilience Patterns Matrix](azure-resilience-patterns-matrix.drawio)
+- Comprehensive cloud resilience patterns framework
+- Infrastructure and application resilience mapping across criticality tiers
+- Implementation guidance for mission-critical to administrative workloads
+
 ### [Azure Landing Zone Implementation](infrastructure/azure-landing-zone.drawio)
 - Enterprise-ready Azure foundation
 - Hub-and-spoke network topology with governance
