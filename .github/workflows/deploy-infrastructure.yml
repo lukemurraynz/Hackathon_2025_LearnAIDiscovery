@@ -1,0 +1,55 @@
+name: Deploy Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+        - dev
+        - prod
+      openAiServiceName:
+        description: 'Azure OpenAI Service Name'
+        required: true
+        type: string
+      resourceGroupName:
+        description: 'Resource Group Name'
+        required: true
+        type: string
+      subscriptionId:
+        description: 'Azure Subscription ID'
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-infrastructure:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Azure Login
+      uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ github.event.inputs.subscriptionId }}
+
+    - name: Deploy Bicep Template
+      uses: azure/arm-deploy@v2
+      with:
+        subscriptionId: ${{ github.event.inputs.subscriptionId }}
+        resourceGroupName: ${{ github.event.inputs.resourceGroupName }}
+        template: ./infrastructure/main.bicep
+        parameters: ./infrastructure/main.${{ github.event.inputs.environment }}.parameters.json openAiServiceName=${{ github.event.inputs.openAiServiceName }}
+        failOnStdErr: false
+        deploymentName: 'azure-updates-generator-${{ github.event.inputs.environment }}-${{ github.run_number }}'

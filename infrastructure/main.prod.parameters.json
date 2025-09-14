@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "appName": {
+      "value": "azure-updates-generator"
+    },
+    "runtime": {
+      "value": "dotnet-isolated"
+    },
+    "location": {
+      "value": "East US"
+    },
+    "sku": {
+      "value": "S1"
+    },
+    "openAiServiceName": {
+      "value": "your-openai-service-name"
+    },
+    "openAiDeploymentName": {
+      "value": "gpt-4o"
+    },
+    "environmentName": {
+      "value": "prod"
+    },
+    "graphTenantId": {
+      "value": ""
+    },
+    "graphClientId": {
+      "value": ""
+    },
+    "sharePointSiteId": {
+      "value": ""
+    },
+    "sharePointDriveId": {
+      "value": ""
+    }
+  }
+}

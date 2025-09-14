@@ -15,6 +15,15 @@ obj/
 # Azure Functions
 local.settings.json
 
+# Bicep artifacts
+*.json
+!infrastructure/*.parameters.json
+!src-dotnet/*.json
+
+# Deployment artifacts
+function-app.zip
+publish/
+
 # Python (legacy cleanup)
 __pycache__/
 *.pyc
