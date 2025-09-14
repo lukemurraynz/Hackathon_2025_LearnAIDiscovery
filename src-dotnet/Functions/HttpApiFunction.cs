@@ -2,6 +2,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
 using AzureUpdatesGenerator.Services;
+using AzureUpdatesGenerator.Models;
 using System.Net;
 using System.Text.Json;
 
@@ -33,11 +34,12 @@ public class HttpApiFunction
 
             var maxUpdates = requestData?.MaxUpdates ?? 10;
             var daysLookback = requestData?.DaysLookback ?? 7;
+            var audienceType = requestData?.AudienceType;
 
-            _logger.LogInformation("Processing request: MaxUpdates={MaxUpdates}, DaysLookback={DaysLookback}", 
-                maxUpdates, daysLookback);
+            _logger.LogInformation("Processing request: MaxUpdates={MaxUpdates}, DaysLookback={DaysLookback}, Audience={Audience}", 
+                maxUpdates, daysLookback, audienceType?.ToString() ?? "All");
 
-            var result = await _azureUpdatesService.ProcessUpdatesAsync(maxUpdates, daysLookback);
+            var result = await _azureUpdatesService.ProcessUpdatesAsync(maxUpdates, daysLookback, audienceType);
 
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json");
@@ -49,6 +51,7 @@ public class HttpApiFunction
                 presentationsGenerated = result.PresentationsGenerated,
                 executionTimeMs = result.ExecutionTime.TotalMilliseconds,
                 presentations = result.GeneratedPresentations,
+                warnings = result.Warnings,
                 errorMessage = result.ErrorMessage
             };
 
@@ -133,6 +136,42 @@ public class HttpApiFunction
         }
     }
 
+    [Function("EnrichContent")]
+    public async Task<HttpResponseData> EnrichContentAsync([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req)
+    {
+        _logger.LogInformation("Enrich content API called");
+
+        try
+        {
+            var requestBody = await new StreamReader(req.Body).ReadToEndAsync();
+            var update = JsonSerializer.Deserialize<AzureUpdate>(requestBody);
+
+            if (update == null)
+            {
+                return await CreateErrorResponse(req, HttpStatusCode.BadRequest, "Invalid update data");
+            }
+
+            var contentService = req.FunctionContext.InstanceServices.GetService(typeof(IContentAnalysisService)) as IContentAnalysisService;
+            if (contentService == null)
+            {
+                return await CreateErrorResponse(req, HttpStatusCode.InternalServerError, "Content analysis service not available");
+            }
+
+            var enrichedContent = await contentService.EnrichContentAsync(update);
+
+            var response = req.CreateResponse(HttpStatusCode.OK);
+            response.Headers.Add("Content-Type", "application/json");
+            
+            await response.WriteStringAsync(JsonSerializer.Serialize(enrichedContent, new JsonSerializerOptions { WriteIndented = true }));
+            return response;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Enrich content API failed");
+            return await CreateErrorResponse(req, HttpStatusCode.InternalServerError, ex.Message);
+        }
+    }
+
     [Function("HealthCheck")]
     public async Task<HttpResponseData> HealthCheckAsync([HttpTrigger(AuthorizationLevel.Anonymous, "get")] HttpRequestData req)
     {
@@ -171,4 +210,5 @@ public class GeneratePresentationsRequest
 {
     public int? MaxUpdates { get; set; }
     public int? DaysLookback { get; set; }
+    public AudienceType? AudienceType { get; set; }
 }

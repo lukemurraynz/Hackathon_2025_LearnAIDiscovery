@@ -46,9 +46,10 @@ var host = new HostBuilder()
             return builder.Build();
         });
         
-        // Application Services - simplified
+        // Application Services - simplified with Semantic Kernel enhancement
         services.AddScoped<IAzureUpdatesService, AzureUpdatesService>();
         services.AddScoped<IRssParsingService, RssParsingService>();
+        services.AddScoped<IContentAnalysisService, ContentAnalysisService>();
     })
     .Build();
 

@@ -1,106 +1,171 @@
-# Azure Updates Solution
+# Azure Updates PowerPoint Generator
 
-A comprehensive AI-powered solution for generating customer-facing PowerPoint presentations based on Azure updates, leveraging the latest Azure and AI technologies.
+A streamlined .NET solution for automatically generating PowerPoint presentations from Azure RSS feeds using AI-powered content analysis and persona-based targeting.
 
-## Overview
+## 🎯 Features
 
-This solution transforms Azure updates from the official RSS feed into professionally branded PowerPoint presentations suitable for customer-facing use. The system performs deep research, analysis, and content generation using Azure OpenAI and Microsoft Graph APIs.
+- **📊 AI-Powered Content Analysis**: Uses Microsoft Semantic Kernel for intelligent content enrichment and business impact assessment
+- **🎭 Persona-Based Presentations**: Generates presentations tailored for different audiences (Executive, Technical, Customer-facing, Internal, Partner)
+- **🔗 Comprehensive RSS Feed Management**: Monitors multiple Azure feeds with easy configuration
+- **⚡ Azure Functions Runtime**: Serverless execution with timer-triggered monitoring
+- **📝 Structured Content Enrichment**: Extracts key insights, action items, and risk assessments
+- **🧠 Semantic Kernel Integration**: Appropriately leveraged for content analysis without over-engineering
 
-## Architecture
+## 🏗️ Architecture
 
-### High-Level Components
+### Core Services
+- **AzureUpdatesService**: Orchestrates update processing and presentation generation with persona support
+- **RssParsingService**: Handles RSS feed parsing and update categorization  
+- **ContentAnalysisService**: AI-powered content analysis using Semantic Kernel for structured insights
 
-1. **Data Ingestion Layer**
-   - Azure Updates RSS Feed Parser
-   - Microsoft Events API Integration
-   - Service Retirement Notifications
-   - Regional Updates Tracker
+### Azure Functions
+- **HTTP API Functions**: RESTful endpoints for presentation generation and content analysis
+- **RSS Monitor Function**: Timer-triggered feed monitoring
+- **Feed Test Function**: RSS feed health checking
 
-2. **AI Processing Layer**
-   - Azure OpenAI GPT-4o for content analysis
-   - Deep research and context enrichment
-   - Content summarization and insights generation
-   - Microsoft-branded template application
+## 🎭 Audience Types
 
-3. **Presentation Generation Layer**
-   - Microsoft Graph PowerPoint API
-   - Dynamic slide creation
-   - Professional Microsoft branding
-   - Multi-format output support
+The solution generates tailored content for different personas:
 
-4. **Automation & Orchestration**
-   - Azure Functions for serverless processing
-   - Event-driven architecture
-   - Scheduled batch processing
-   - Real-time update notifications
+- **Executive**: Business impact, strategic implications, ROI considerations
+- **Technical**: Implementation details, architecture changes, best practices
+- **Customer-facing**: Clear benefits, simple language, value proposition
+- **Internal**: Operational impact, team responsibilities, success metrics
+- **Partner**: Market opportunities, collaboration benefits, enablement needs
 
-## Quick Start
+## 🚀 Quick Start
 
 ```bash
 # Clone the repository
 git clone https://github.com/lukemurraynz/temp.git
-cd temp
+cd temp/src-dotnet
 
-# Install dependencies
-pip install -r requirements.txt
+# Build the solution
+dotnet build
 
-# Configure environment variables
-cp .env.example .env
-# Edit .env with your Azure credentials
+# Configure environment variables (copy and edit)
+cp local.settings.json.example local.settings.json
+# Edit local.settings.json with your Azure OpenAI credentials
 
-# Test the solution (works without external dependencies)
-python test_functionality.py
-
-# Run the full solution (requires Azure services)
-python src/main.py
+# Run the Azure Functions locally
+func start
 ```
 
-## Demo & Testing
+## 🔧 API Endpoints
 
-To see the solution in action without setting up Azure services:
-
+### Generate Presentations
 ```bash
-# Run the basic functionality test
-python test_functionality.py
+# Generate for all audiences
+curl -X POST http://localhost:7071/api/GeneratePresentations \
+  -H 'Content-Type: application/json' \
+  -d '{"maxUpdates": 5, "daysLookback": 7}'
 
-# Check the generated output
-ls test_output/
-cat test_output/test_summary_*.md
+# Generate for specific audience (Executive = 0, Technical = 1, etc.)
+curl -X POST http://localhost:7071/api/GeneratePresentations \
+  -H 'Content-Type: application/json' \
+  -d '{"maxUpdates": 5, "daysLookback": 7, "audienceType": 0}'
 ```
 
-This will demonstrate:
-- ✅ RSS parsing and categorization
-- ✅ AI content structure generation  
-- ✅ PowerPoint slide creation
-- ✅ Complete workflow orchestration
-- ✅ JSON output generation
+### Content Analysis
+```bash
+# Enrich individual content
+curl -X POST http://localhost:7071/api/EnrichContent \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"test", "title":"New Azure Service", "description":"Service description"}'
+```
 
-## Features
+### Health Checks
+```bash
+# Test RSS feeds
+curl http://localhost:7071/api/TestFeeds
 
-### Core Capabilities
-- ✅ Automated Azure updates monitoring
-- ✅ AI-powered content research and analysis
-- ✅ Professional PowerPoint generation
-- ✅ Microsoft-branded templates
-- ✅ Multi-source data aggregation
-- ✅ Event correlation and scheduling
+# Health check
+curl http://localhost:7071/api/HealthCheck
 
-### Advanced Features
-- 🔄 Real-time update processing
-- 🔄 Custom audience targeting
-- 🔄 Multi-language support
-- 🔄 Analytics and insights dashboard
-- 🔄 Automated distribution
+# Get latest updates
+curl 'http://localhost:7071/api/GetLatestUpdates?maxUpdates=5&daysLookback=7'
+```
 
-## Technology Stack
+## 💻 Technology Stack
 
-- **Cloud Platform**: Microsoft Azure
-- **AI/ML**: Azure OpenAI Service (GPT-4o)
-- **APIs**: Microsoft Graph, Azure REST APIs
-- **Compute**: Azure Functions (Python)
-- **Storage**: Azure Blob Storage, Azure Cosmos DB
-- **Authentication**: Microsoft Entra ID
-- **Monitoring**: Azure Application Insights
+- **Platform**: .NET 8, Azure Functions (Isolated)
+- **AI/ML**: Microsoft Semantic Kernel with Azure OpenAI (GPT-4o)
+- **RSS Processing**: System.ServiceModel.Syndication
+- **Configuration**: JSON-based feed management
+- **Dependencies**: Minimal, focused package set (8 core packages)
+- **Logging**: Application Insights integration
+
+## 📁 Project Structure
+
+```
+src-dotnet/
+├── Functions/               # Azure Functions endpoints
+│   ├── HttpApiFunction.cs   # REST API endpoints
+│   ├── RssFeedTestFunction.cs
+│   └── RssMonitorFunction.cs
+├── Services/               # Core business logic
+│   ├── AzureUpdatesService.cs      # Main orchestration
+│   ├── RssParsingService.cs        # Feed processing
+│   ├── ContentAnalysisService.cs   # AI content analysis
+│   └── IServices.cs               # Interface definitions
+├── Models/                # Data models
+│   ├── AzureUpdateModels.cs       # Core entities
+│   └── RssFeedModels.cs          # Feed configuration
+├── rss-feeds.json         # RSS feed configuration
+└── AzureUpdatesGenerator.csproj
+```
+
+## ⚙️ Configuration
+
+### RSS Feeds
+Edit `rss-feeds.json` to add/remove RSS feeds:
+
+```json
+{
+  "feeds": [
+    {
+      "id": "azure-blog",
+      "name": "Microsoft Azure Blog",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "enabled": true,
+      "priority": "high",
+      "category": "announcements"
+    }
+  ]
+}
+```
+
+### Azure OpenAI
+Configure in `local.settings.json`:
+
+```json
+{
+  "Values": {
+    "AzureOpenAI:Endpoint": "https://your-openai.openai.azure.com",
+    "AzureOpenAI:DeploymentName": "gpt-4o"
+  }
+}
+```
+
+## 🎯 Key Improvements
+
+- **✅ Simplified Architecture**: Clean .NET-only codebase
+- **✅ Semantic Kernel Integration**: Appropriate AI enhancement without over-engineering
+- **✅ Persona-Based Content**: Tailored presentations for different audiences
+- **✅ Structured Analysis**: Rich content insights and business impact assessment
+- **✅ Easy Extensibility**: Simple to add new personas or analysis types
+- **✅ Robust Feed Management**: Multiple Azure RSS feeds with health monitoring
+
+## 📊 Content Analysis Features
+
+The ContentAnalysisService provides:
+
+- **Executive Summary**: Business-focused insights
+- **Technical Details**: Implementation specifics
+- **Business Impact**: Operational considerations
+- **Action Items**: Required customer actions
+- **Risk Assessment**: Change impact evaluation
+- **Timeline Recommendations**: Implementation guidance
 
 ## Alternative Domain Uses
 

@@ -11,6 +11,6 @@ public interface IRssParsingService
 
 public interface IAzureUpdatesService
 {
-    Task<ProcessingResult> ProcessUpdatesAsync(int maxUpdates = 10, int daysLookback = 7);
-    Task<string> GeneratePresentationAsync(List<AzureUpdate> updates, string title = "Azure Updates Summary");
+    Task<ProcessingResult> ProcessUpdatesAsync(int maxUpdates = 10, int daysLookback = 7, AudienceType? audienceType = null);
+    Task<string> GeneratePresentationAsync(List<AzureUpdate> updates, AudienceType audienceType = AudienceType.Technical, string title = "Azure Updates Summary");
 }

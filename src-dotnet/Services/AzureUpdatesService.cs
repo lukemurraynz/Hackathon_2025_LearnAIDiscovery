@@ -10,28 +10,28 @@ namespace AzureUpdatesGenerator.Services;
 public class AzureUpdatesService : IAzureUpdatesService
 {
     private readonly IRssParsingService _rssParsingService;
-    private readonly Kernel _kernel;
+    private readonly IContentAnalysisService _contentAnalysisService;
     private readonly ILogger<AzureUpdatesService> _logger;
 
     public AzureUpdatesService(
         IRssParsingService rssParsingService,
-        Kernel kernel,
+        IContentAnalysisService contentAnalysisService,
         ILogger<AzureUpdatesService> logger)
     {
         _rssParsingService = rssParsingService;
-        _kernel = kernel;
+        _contentAnalysisService = contentAnalysisService;
         _logger = logger;
     }
 
-    public async Task<ProcessingResult> ProcessUpdatesAsync(int maxUpdates = 10, int daysLookback = 7)
+    public async Task<ProcessingResult> ProcessUpdatesAsync(int maxUpdates = 10, int daysLookback = 7, AudienceType? audienceType = null)
     {
         var startTime = DateTime.UtcNow;
         var result = new ProcessingResult();
 
         try
         {
-            _logger.LogInformation("Starting Azure Updates processing: maxUpdates={MaxUpdates}, daysLookback={DaysLookback}", 
-                maxUpdates, daysLookback);
+            _logger.LogInformation("Starting Azure Updates processing: maxUpdates={MaxUpdates}, daysLookback={DaysLookback}, audience={Audience}", 
+                maxUpdates, daysLookback, audienceType?.ToString() ?? "All");
 
             // Step 1: Fetch Azure updates
             var updates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
@@ -47,22 +47,37 @@ public class AzureUpdatesService : IAzureUpdatesService
 
             _logger.LogInformation("Fetched {Count} updates for processing", updates.Count);
 
-            // Step 2: Generate presentation
-            var presentationContent = await GeneratePresentationAsync(updates);
-            result.PresentationsGenerated = 1;
-            result.GeneratedPresentations = new List<PresentationMetadata>
+            // Step 2: Generate presentations for different audiences or specific audience
+            var presentations = new List<PresentationMetadata>();
+            
+            if (audienceType.HasValue)
             {
-                new PresentationMetadata
+                // Generate for specific audience
+                var presentation = await GeneratePresentationForAudienceAsync(updates, audienceType.Value);
+                presentations.Add(presentation);
+            }
+            else
+            {
+                // Generate for key audiences
+                var audiences = new[] { AudienceType.Executive, AudienceType.Technical, AudienceType.CustomerFacing };
+                
+                foreach (var audience in audiences)
                 {
-                    PresentationId = Guid.NewGuid().ToString(),
-                    Title = "Azure Updates Summary",
-                    AudienceType = AudienceType.Technical,
-                    Description = presentationContent,
-                    CreatedDate = DateTime.UtcNow,
-                    SlideCount = updates.Count + 2 // title + summary + updates
+                    try
+                    {
+                        var presentation = await GeneratePresentationForAudienceAsync(updates, audience);
+                        presentations.Add(presentation);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to generate presentation for {Audience}", audience);
+                        result.Warnings.Add($"Failed to generate {audience} presentation: {ex.Message}");
+                    }
                 }
-            };
+            }
 
+            result.PresentationsGenerated = presentations.Count;
+            result.GeneratedPresentations = presentations;
             result.Success = true;
             result.ExecutionTime = DateTime.UtcNow - startTime;
 
@@ -81,49 +96,69 @@ public class AzureUpdatesService : IAzureUpdatesService
         }
     }
 
-    public async Task<string> GeneratePresentationAsync(List<AzureUpdate> updates, string title = "Azure Updates Summary")
+    public async Task<string> GeneratePresentationAsync(List<AzureUpdate> updates, AudienceType audienceType = AudienceType.Technical, string title = "Azure Updates Summary")
     {
         try
         {
-            _logger.LogInformation("Generating presentation for {Count} updates", updates.Count);
-
-            var chatCompletionService = _kernel.GetRequiredService<IChatCompletionService>();
-
-            // Create a summary of updates
-            var updatesText = new StringBuilder();
-            foreach (var update in updates)
-            {
-                updatesText.AppendLine($"- {update.Title} ({update.Category})");
-                updatesText.AppendLine($"  Priority: {update.Priority}");
-                updatesText.AppendLine($"  Services: {string.Join(", ", update.Services)}");
-                if (update.BreakingChanges)
-                    updatesText.AppendLine("  ⚠️ Contains breaking changes");
-                updatesText.AppendLine();
-            }
-
-            var prompt = $"""
-            Create a professional PowerPoint presentation summary for the following Azure updates:
-
-            {updatesText}
-
-            Please provide:
-            1. Executive Summary (key highlights)
-            2. Priority items that need immediate attention
-            3. Breaking changes summary (if any)
-            4. Recommended actions
-
-            Keep it concise and business-focused.
-            """;
-
-            var response = await chatCompletionService.GetChatMessageContentAsync(prompt, kernel: _kernel);
+            _logger.LogInformation("Generating {Audience} presentation for {Count} updates", audienceType, updates.Count);
             
-            _logger.LogInformation("Successfully generated presentation content");
-            return response.Content ?? "Unable to generate presentation content";
+            var content = await _contentAnalysisService.GeneratePersonaContentAsync(updates, audienceType, title);
+            
+            _logger.LogInformation("Successfully generated {Audience} presentation content", audienceType);
+            return content;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to generate presentation");
-            return $"Error generating presentation: {ex.Message}";
+            _logger.LogError(ex, "Failed to generate {Audience} presentation", audienceType);
+            return $"Error generating {audienceType} presentation: {ex.Message}";
         }
+    }
+
+    private async Task<PresentationMetadata> GeneratePresentationForAudienceAsync(List<AzureUpdate> updates, AudienceType audience)
+    {
+        var title = $"Azure Updates - {GetAudienceDisplayName(audience)} Summary";
+        var content = await GeneratePresentationAsync(updates, audience, title);
+        
+        return new PresentationMetadata
+        {
+            PresentationId = Guid.NewGuid().ToString(),
+            Title = title,
+            AudienceType = audience,
+            Description = content,
+            CreatedDate = DateTime.UtcNow,
+            SlideCount = CalculateSlideCount(updates, audience),
+            UpdateIds = updates.Select(u => u.Id).ToList(),
+            TemplateUsed = $"{audience}Template"
+        };
+    }
+
+    private string GetAudienceDisplayName(AudienceType audience)
+    {
+        return audience switch
+        {
+            AudienceType.Executive => "Executive",
+            AudienceType.Technical => "Technical",
+            AudienceType.CustomerFacing => "Customer",
+            AudienceType.Internal => "Internal",
+            AudienceType.Partner => "Partner",
+            _ => "General"
+        };
+    }
+
+    private int CalculateSlideCount(List<AzureUpdate> updates, AudienceType audience)
+    {
+        // Base slides: title + summary + conclusion
+        var baseSlides = 3;
+        
+        // Content slides based on audience and update count
+        var contentSlides = audience switch
+        {
+            AudienceType.Executive => Math.Min(updates.Count / 2, 5), // Consolidated view
+            AudienceType.Technical => updates.Count, // Detailed view
+            AudienceType.CustomerFacing => Math.Min(updates.Count, 8), // Focused view
+            _ => Math.Min(updates.Count, 6) // Standard view
+        };
+        
+        return baseSlides + contentSlides;
     }
 }
