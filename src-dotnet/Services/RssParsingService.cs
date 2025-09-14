@@ -4,6 +4,10 @@ using System.Xml;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using AzureUpdatesGenerator.Models;
+using System.Text.Json;
+using System.Diagnostics;
+using Polly;
+using Polly.Extensions.Http;
 
 namespace AzureUpdatesGenerator.Services;
 
@@ -12,57 +16,229 @@ public class RssParsingService : IRssParsingService
     private readonly HttpClient _httpClient;
     private readonly ILogger<RssParsingService> _logger;
     private readonly IConfiguration _configuration;
-    private readonly string _rssFeedUrl;
+    private readonly RssFeedsConfiguration _feedsConfiguration;
+    private readonly IAsyncPolicy<HttpResponseMessage> _retryPolicy;
 
     public RssParsingService(HttpClient httpClient, ILogger<RssParsingService> logger, IConfiguration configuration)
     {
         _httpClient = httpClient;
         _logger = logger;
         _configuration = configuration;
-        _rssFeedUrl = configuration["AzureUpdates:RssFeedUrl"] ?? "https://azurecomcdn.azureedge.net/en-us/updates/feed/";
+        
+        // Load RSS feeds configuration
+        _feedsConfiguration = LoadFeedsConfiguration();
+        
+        // Configure resilient HTTP policy following Microsoft's resilient coding patterns
+        _retryPolicy = Policy
+            .HandleResult<HttpResponseMessage>(r => !r.IsSuccessStatusCode)
+            .Or<HttpRequestException>()
+            .Or<TaskCanceledException>()
+            .WaitAndRetryAsync(
+                retryCount: _feedsConfiguration.GlobalSettings.RetryCount,
+                sleepDurationProvider: retryAttempt => TimeSpan.FromSeconds(_feedsConfiguration.GlobalSettings.RetryDelay * retryAttempt),
+                onRetry: (outcome, timespan, retryCount, context) =>
+                {
+                    _logger.LogWarning("RSS feed fetch attempt {RetryCount} failed. Waiting {Delay}s before next retry. Error: {Error}",
+                        retryCount, timespan.TotalSeconds, outcome.Exception?.Message ?? outcome.Result?.StatusCode.ToString());
+                });
+
+        // Configure HTTP client with global settings
+        _httpClient.DefaultRequestHeaders.Add("User-Agent", _feedsConfiguration.GlobalSettings.UserAgent);
+        _httpClient.Timeout = TimeSpan.FromSeconds(_feedsConfiguration.GlobalSettings.Timeout);
+    }
+
+    private RssFeedsConfiguration LoadFeedsConfiguration()
+    {
+        try
+        {
+            var configPath = Path.Combine(Directory.GetCurrentDirectory(), "rss-feeds.json");
+            if (!File.Exists(configPath))
+            {
+                _logger.LogWarning("RSS feeds configuration file not found at {Path}. Using default configuration.", configPath);
+                return CreateDefaultConfiguration();
+            }
+
+            var jsonContent = File.ReadAllText(configPath);
+            var config = JsonSerializer.Deserialize<RssFeedsConfiguration>(jsonContent);
+            
+            if (config == null)
+            {
+                _logger.LogError("Failed to deserialize RSS feeds configuration. Using default configuration.");
+                return CreateDefaultConfiguration();
+            }
+
+            _logger.LogInformation("Loaded RSS feeds configuration with {FeedCount} feeds", config.Feeds.Count);
+            return config;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading RSS feeds configuration. Using default configuration.");
+            return CreateDefaultConfiguration();
+        }
+    }
+
+    private RssFeedsConfiguration CreateDefaultConfiguration()
+    {
+        return new RssFeedsConfiguration
+        {
+            Feeds = new List<RssFeedDefinition>
+            {
+                new()
+                {
+                    Id = "azure-blog",
+                    Name = "Microsoft Azure Blog",
+                    Url = "https://azure.microsoft.com/en-us/blog/feed/",
+                    Enabled = true,
+                    Priority = "high",
+                    Category = "announcements",
+                    MaxItems = 10
+                }
+            }
+        };
     }
 
     public async Task<List<AzureUpdate>> GetLatestUpdatesAsync(int maxUpdates = 10, int daysLookback = 7)
     {
         try
         {
-            _logger.LogInformation("Fetching RSS feed from {Url}", _rssFeedUrl);
+            var enabledFeeds = _feedsConfiguration.Feeds.Where(f => f.Enabled).ToList();
+            if (!enabledFeeds.Any())
+            {
+                _logger.LogWarning("No enabled RSS feeds found in configuration");
+                return new List<AzureUpdate>();
+            }
 
-            var response = await _httpClient.GetStreamAsync(_rssFeedUrl);
-            var reader = XmlReader.Create(response);
+            _logger.LogInformation("Fetching updates from {FeedCount} enabled RSS feeds", enabledFeeds.Count);
+
+            var tasks = new List<Task<RssFeedResult>>();
+            
+            // Fetch feeds in parallel if enabled, otherwise sequentially
+            if (_feedsConfiguration.GlobalSettings.EnableParallelFetching)
+            {
+                tasks.AddRange(enabledFeeds.Select(FetchFeedAsync));
+                await Task.WhenAll(tasks);
+            }
+            else
+            {
+                foreach (var feed in enabledFeeds)
+                {
+                    tasks.Add(FetchFeedAsync(feed));
+                }
+                
+                for (int i = 0; i < tasks.Count; i++)
+                {
+                    await tasks[i];
+                }
+            }
+
+            var results = tasks.Select(t => t.Result).ToList();
+            var allUpdates = new List<AzureUpdate>();
+
+            foreach (var result in results)
+            {
+                if (result.Success)
+                {
+                    _logger.LogInformation("Successfully fetched {UpdateCount} updates from {FeedName} in {ProcessingTime}ms",
+                        result.Updates.Count, result.FeedName, result.ProcessingTime.TotalMilliseconds);
+                    allUpdates.AddRange(result.Updates);
+                }
+                else
+                {
+                    _logger.LogError("Failed to fetch updates from {FeedName}: {Error}", 
+                        result.FeedName, result.ErrorMessage);
+                }
+            }
+
+            // Apply global filtering and sorting
+            var cutoffDate = DateTime.UtcNow.AddDays(-daysLookback);
+            var filteredUpdates = allUpdates
+                .Where(u => u.PublicationDate >= cutoffDate)
+                .Where(u => PassesGlobalFilter(u))
+                .OrderByDescending(u => GetPriorityWeight(u))
+                .ThenByDescending(u => u.PublicationDate)
+                .Take(maxUpdates)
+                .ToList();
+
+            _logger.LogInformation("Returned {FilteredCount} updates from {TotalCount} total updates", 
+                filteredUpdates.Count, allUpdates.Count);
+
+            return filteredUpdates;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to get latest updates from RSS feeds");
+            throw;
+        }
+    }
+
+    public async Task<List<RssFeedResult>> GetAllFeedResultsAsync()
+    {
+        var enabledFeeds = _feedsConfiguration.Feeds.Where(f => f.Enabled).ToList();
+        var tasks = enabledFeeds.Select(FetchFeedAsync);
+        var results = await Task.WhenAll(tasks);
+        return results.ToList();
+    }
+
+    private async Task<RssFeedResult> FetchFeedAsync(RssFeedDefinition feedDefinition)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var result = new RssFeedResult
+        {
+            FeedId = feedDefinition.Id,
+            FeedName = feedDefinition.Name
+        };
+
+        try
+        {
+            _logger.LogDebug("Fetching RSS feed: {FeedName} from {Url}", feedDefinition.Name, feedDefinition.Url);
+
+            var response = await _retryPolicy.ExecuteAsync(async () =>
+            {
+                return await _httpClient.GetAsync(feedDefinition.Url);
+            });
+
+            response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStreamAsync();
+            var reader = XmlReader.Create(content);
             var feed = SyndicationFeed.Load(reader);
 
-            var cutoffDate = DateTime.UtcNow.AddDays(-daysLookback);
             var updates = new List<AzureUpdate>();
-
-            _logger.LogInformation("Processing {Count} RSS items", feed.Items.Count());
-
-            foreach (var item in feed.Items.Take(maxUpdates * 2)) // Take more items for filtering
+            foreach (var item in feed.Items.Take(feedDefinition.MaxItems))
             {
                 try
                 {
-                    var update = await ParseSyndicationItemAsync(item);
-                    if (update != null && update.PublicationDate >= cutoffDate)
+                    var update = await ParseSyndicationItemAsync(item, feedDefinition);
+                    if (update != null)
                     {
                         updates.Add(update);
-                        if (updates.Count >= maxUpdates)
-                            break;
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Failed to parse RSS item: {Title}", item.Title?.Text ?? "Unknown");
+                    _logger.LogWarning(ex, "Failed to parse RSS item from {FeedName}: {Title}", 
+                        feedDefinition.Name, item.Title?.Text ?? "Unknown");
                 }
             }
 
-            _logger.LogInformation("Successfully parsed {Count} updates", updates.Count);
-            return updates.OrderByDescending(u => u.PublicationDate).ToList();
+            result.Updates = updates;
+            result.Success = true;
+            result.ProcessingTime = stopwatch.Elapsed;
+
+            _logger.LogDebug("Successfully processed {ItemCount} items from {FeedName}", 
+                updates.Count, feedDefinition.Name);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch RSS feed from {Url}", _rssFeedUrl);
-            throw;
+            result.Success = false;
+            result.ErrorMessage = ex.Message;
+            result.ProcessingTime = stopwatch.Elapsed;
+            
+            _logger.LogError(ex, "Failed to fetch RSS feed {FeedName} from {Url}", 
+                feedDefinition.Name, feedDefinition.Url);
         }
+
+        return result;
     }
 
     public async Task<AzureUpdate?> ParseUpdateItemAsync(string rssItem)
@@ -73,7 +249,7 @@ public class RssParsingService : IRssParsingService
         return null;
     }
 
-    private async Task<AzureUpdate?> ParseSyndicationItemAsync(SyndicationItem item)
+    private async Task<AzureUpdate?> ParseSyndicationItemAsync(SyndicationItem item, RssFeedDefinition feedDefinition)
     {
         try
         {
@@ -84,7 +260,9 @@ public class RssParsingService : IRssParsingService
                 Description = ExtractDescription(item),
                 Link = item.Links.FirstOrDefault()?.Uri?.ToString() ?? string.Empty,
                 PublicationDate = item.PublishDate.DateTime,
-                RawContent = ExtractContent(item)
+                RawContent = ExtractContent(item),
+                Source = feedDefinition.Name,
+                SourceCategory = feedDefinition.Category
             };
 
             // Extract and analyze content
@@ -93,8 +271,8 @@ public class RssParsingService : IRssParsingService
             // Categorize the update
             update.Category = CategorizeUpdate(fullContent);
             
-            // Determine priority
-            update.Priority = DeterminePriority(fullContent, update.Category);
+            // Determine priority (combine feed priority with content analysis)
+            update.Priority = DeterminePriority(fullContent, update.Category, feedDefinition.Priority);
             
             // Extract services
             update.Services = ExtractServices(fullContent);
@@ -108,13 +286,49 @@ public class RssParsingService : IRssParsingService
             // Determine if there are breaking changes
             update.BreakingChanges = DetermineBreakingChanges(fullContent);
 
+            // Add feed-specific tags
+            update.Tags = feedDefinition.Tags.ToList();
+
             return update;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to parse syndication item");
+            _logger.LogError(ex, "Failed to parse syndication item from {FeedName}", feedDefinition.Name);
             return null;
         }
+    }
+
+    private bool PassesGlobalFilter(AzureUpdate update)
+    {
+        var content = $"{update.Title} {update.Description}".ToLowerInvariant();
+        var includeKeywords = _feedsConfiguration.GlobalSettings.FilterKeywords.Include;
+        var excludeKeywords = _feedsConfiguration.GlobalSettings.FilterKeywords.Exclude;
+
+        // Check if content contains any include keywords
+        if (includeKeywords.Any() && !includeKeywords.Any(keyword => content.Contains(keyword.ToLowerInvariant())))
+        {
+            return false;
+        }
+
+        // Check if content contains any exclude keywords
+        if (excludeKeywords.Any(keyword => content.Contains(keyword.ToLowerInvariant())))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private int GetPriorityWeight(AzureUpdate update)
+    {
+        return update.Priority switch
+        {
+            UpdatePriority.Critical => 100,
+            UpdatePriority.High => 80,
+            UpdatePriority.Medium => 60,
+            UpdatePriority.Low => 40,
+            _ => 50
+        };
     }
 
     private string GenerateUpdateId(SyndicationItem item)
@@ -190,7 +404,7 @@ public class RssParsingService : IRssParsingService
         return UpdateCategory.Unknown;
     }
 
-    private UpdatePriority DeterminePriority(string content, UpdateCategory category)
+    private UpdatePriority DeterminePriority(string content, UpdateCategory category, string feedPriority)
     {
         var contentLower = content.ToLowerInvariant();
         
@@ -205,12 +419,61 @@ public class RssParsingService : IRssParsingService
             contentLower.Contains("must") || contentLower.Contains("required"))
             return UpdatePriority.High;
         
+        // Consider feed priority as well
+        if (feedPriority.Equals("critical", StringComparison.OrdinalIgnoreCase))
+            return UpdatePriority.High;
+        
         // Medium priority indicators
         if (category == UpdateCategory.GeneralAvailability || category == UpdateCategory.Retirement ||
-            contentLower.Contains("important") || contentLower.Contains("significant"))
+            contentLower.Contains("important") || contentLower.Contains("significant") ||
+            feedPriority.Equals("high", StringComparison.OrdinalIgnoreCase))
             return UpdatePriority.Medium;
         
         return UpdatePriority.Low;
+    }
+
+    public RssFeedsConfiguration GetFeedsConfiguration() => _feedsConfiguration;
+
+    public async Task<bool> TestFeedAsync(string feedUrl)
+    {
+        try
+        {
+            _logger.LogInformation("Testing RSS feed: {FeedUrl}", feedUrl);
+            
+            var response = await _retryPolicy.ExecuteAsync(async () =>
+            {
+                return await _httpClient.GetAsync(feedUrl);
+            });
+
+            response.EnsureSuccessStatusCode();
+            
+            var content = await response.Content.ReadAsStreamAsync();
+            var reader = XmlReader.Create(content);
+            var feed = SyndicationFeed.Load(reader);
+            
+            var itemCount = feed.Items.Count();
+            _logger.LogInformation("RSS feed test successful. Found {ItemCount} items", itemCount);
+            
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "RSS feed test failed for {FeedUrl}", feedUrl);
+            return false;
+        }
+    }
+
+    public async Task<Dictionary<string, bool>> TestAllFeedsAsync()
+    {
+        var results = new Dictionary<string, bool>();
+        
+        foreach (var feed in _feedsConfiguration.Feeds)
+        {
+            var isWorking = await TestFeedAsync(feed.Url);
+            results[feed.Id] = isWorking;
+        }
+        
+        return results;
     }
 
     private List<string> ExtractServices(string content)

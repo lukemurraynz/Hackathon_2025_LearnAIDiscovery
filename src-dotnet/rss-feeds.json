@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Azure RSS Feeds Configuration",
+  "description": "Configuration file for Azure RSS feeds used by the PowerPoint generator",
+  "feeds": [
+    {
+      "id": "azure-blog",
+      "name": "Microsoft Azure Blog",
+      "description": "Official Azure blog with product updates, announcements, and technical insights",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "enabled": true,
+      "priority": "high",
+      "category": "announcements",
+      "updateFrequency": "daily",
+      "maxItems": 15,
+      "tags": ["azure", "blog", "announcements", "products", "updates"]
+    },
+    {
+      "id": "azure-announcements",
+      "name": "Azure Blog - Announcements",
+      "description": "Azure blog posts specifically tagged as announcements",
+      "url": "https://azure.microsoft.com/en-us/blog/tag/announcements/feed/",
+      "enabled": true,
+      "priority": "high",
+      "category": "announcements",
+      "updateFrequency": "daily",
+      "maxItems": 10,
+      "tags": ["azure", "announcements", "releases", "ga"]
+    },
+    {
+      "id": "azure-status",
+      "name": "Azure Status Feed",
+      "description": "Azure service status updates and incident reports",
+      "url": "https://azure.status.microsoft/status/feed/",
+      "enabled": true,
+      "priority": "critical",
+      "category": "status",
+      "updateFrequency": "realtime",
+      "maxItems": 20,
+      "tags": ["azure", "status", "incidents", "outages", "maintenance"]
+    },
+    {
+      "id": "azure-devops-status",
+      "name": "Azure DevOps Status",
+      "description": "Azure DevOps service status and incident updates",
+      "url": "https://status.dev.azure.com/_rss",
+      "enabled": true,
+      "priority": "medium",
+      "category": "status",
+      "updateFrequency": "realtime",
+      "maxItems": 15,
+      "tags": ["azure", "devops", "status", "incidents", "build"]
+    },
+    {
+      "id": "azure-monitor-docs",
+      "name": "Azure Monitor Documentation Updates",
+      "description": "Latest updates to Azure Monitor documentation",
+      "url": "https://aka.ms/azmon/rss",
+      "enabled": true,
+      "priority": "low",
+      "category": "documentation",
+      "updateFrequency": "weekly",
+      "maxItems": 5,
+      "tags": ["azure", "monitor", "documentation", "updates", "observability"]
+    }
+  ],
+  "globalSettings": {
+    "userAgent": "Azure Updates PowerPoint Generator/1.0",
+    "timeout": 30,
+    "retryCount": 3,
+    "retryDelay": 5,
+    "defaultMaxItems": 10,
+    "cacheDuration": 3600,
+    "enableParallelFetching": true,
+    "filterKeywords": {
+      "include": [
+        "azure",
+        "microsoft",
+        "general availability",
+        "preview",
+        "retirement",
+        "deprecation",
+        "breaking change",
+        "security",
+        "update",
+        "feature",
+        "service",
+        "announcement"
+      ],
+      "exclude": [
+        "test",
+        "internal",
+        "draft",
+        "debug"
+      ]
+    }
+  },
+  "categories": {
+    "announcements": {
+      "displayName": "Product Announcements",
+      "color": "#0078d4",
+      "icon": "📢",
+      "weight": 100
+    },
+    "status": {
+      "displayName": "Service Status",
+      "color": "#d13438",
+      "icon": "🚨",
+      "weight": 90
+    },
+    "architecture": {
+      "displayName": "Architecture & Guidance",
+      "color": "#107c10",
+      "icon": "🏗️",
+      "weight": 80
+    },
+    "documentation": {
+      "displayName": "Documentation Updates",
+      "color": "#5c2d91",
+      "icon": "📚",
+      "weight": 70
+    }
+  }
+}

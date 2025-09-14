@@ -39,6 +39,15 @@ public class AzureUpdate
 
     [JsonPropertyName("raw_content")]
     public string RawContent { get; set; } = string.Empty;
+
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = string.Empty;
+
+    [JsonPropertyName("source_category")]
+    public string SourceCategory { get; set; } = string.Empty;
+
+    [JsonPropertyName("tags")]
+    public List<string> Tags { get; set; } = new();
 }
 
 public enum UpdateCategory

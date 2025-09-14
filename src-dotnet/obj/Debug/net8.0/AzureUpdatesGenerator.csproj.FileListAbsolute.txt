@@ -1,0 +1,6 @@
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.csproj.AssemblyReference.cache
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.GeneratedMSBuildEditorConfig.editorconfig
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.AssemblyInfoInputs.cache
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.AssemblyInfo.cs
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.csproj.CoreCompileInputs.cache
+/home/runner/work/temp/temp/src-dotnet/obj/Debug/net8.0/AzureUpdatesGenerator.sourcelink.json

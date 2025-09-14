@@ -6,6 +6,10 @@ public interface IRssParsingService
 {
     Task<List<AzureUpdate>> GetLatestUpdatesAsync(int maxUpdates = 10, int daysLookback = 7);
     Task<AzureUpdate?> ParseUpdateItemAsync(string rssItem);
+    Task<List<RssFeedResult>> GetAllFeedResultsAsync();
+    Task<bool> TestFeedAsync(string feedUrl);
+    Task<Dictionary<string, bool>> TestAllFeedsAsync();
+    RssFeedsConfiguration GetFeedsConfiguration();
 }
 
 public interface IPresentationService
