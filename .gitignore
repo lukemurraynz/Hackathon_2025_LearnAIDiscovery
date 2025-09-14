@@ -1,0 +1,30 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+# IDE files
+.vs/
+.vscode/
+*.swp
+*.swo
+
+# Azure Functions
+local.settings.json
+
+# Python (legacy cleanup)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+env/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
