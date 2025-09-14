@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Azure Updates PowerPoint Generator creates actual PPTX files that are stored and made accessible through multiple channels. This document outlines where presentations are stored, how they're accessed, and the authentication mechanisms involved.
+The Azure Updates PowerPoint Generator creates comprehensive PPTX presentations that include content for all audience types in a single, well-structured document. This document outlines where presentations are stored, how they're accessed, and the authentication mechanisms involved.
 
 ## Storage Architecture
 
@@ -12,18 +12,17 @@ The Azure Updates PowerPoint Generator creates actual PPTX files that are stored
 ```
 SharePoint Site: [Configured via SharePoint:SiteUrl]
 ├── Presentations/
-│   ├── Executive/
-│   │   ├── 2024/
-│   │   │   ├── 01-January/
-│   │   │   ├── 02-February/
+│   ├── 2024/
+│   │   ├── 01-January/
+│   │   │   ├── Azure_Updates_20240115_143000_Summary.pptx
+│   │   │   ├── Azure_Updates_20240118_091500_Weekly.pptx
 │   │   │   └── ...
-│   ├── Technical/
-│   │   ├── 2024/
-│   │   │   ├── 01-January/
+│   │   ├── 02-February/
+│   │   │   ├── Azure_Updates_20240201_100000_Monthly.pptx
 │   │   │   └── ...
-│   ├── CustomerFacing/
-│   └── Internal/
-│   └── Partner/
+│   │   └── ...
+│   ├── 2025/
+│   └── Archive/
 ```
 
 **Benefits:**
@@ -98,7 +97,7 @@ New-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $managedIdentitySP.I
 ### 1. Direct SharePoint Access
 
 **URL Format:**
-`https://company.sharepoint.com/sites/azureupdates/Presentations/Executive/2024/01/Azure_Updates_Executive_20240115_143022.pptx`
+`https://company.sharepoint.com/sites/azureupdates/Presentations/2024/01/Azure_Updates_20240115_143022_Weekly_Summary.pptx`
 
 **Features:**
 - Native SharePoint permissions apply
@@ -110,7 +109,7 @@ New-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $managedIdentitySP.I
 
 **Direct Download:**
 ```http
-GET /api/DownloadPresentation?audienceType=Executive&maxUpdates=10&daysLookback=7&title=Weekly%20Update
+GET /api/DownloadPresentation?maxUpdates=10&daysLookback=7&title=Weekly%20Update
 Authorization: function-key
 Content-Type: application/vnd.openxmlformats-officedocument.presentationml.presentation
 ```
@@ -119,6 +118,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.presentationml.prese
 - Binary PPTX file stream
 - Appropriate filename in Content-Disposition header
 - Generated on-demand from latest Azure updates
+- Single comprehensive presentation with multiple sections
 
 ### 3. Presentation Metadata API
 
@@ -136,12 +136,12 @@ Content-Type: application/json
   "presentations": [
     {
       "presentation_id": "uuid",
-      "title": "Azure Updates - Executive Summary",
-      "audience_type": "Executive",
+      "title": "Azure Updates - Comprehensive Summary",
+      "description": "Comprehensive presentation with Executive Summary, Event Information, and Technical Details",
       "sharepoint_url": "https://company.sharepoint.com/sites/azureupdates/...",
       "download_url": "https://function-app.azurewebsites.net/api/DownloadPresentation?...",
       "created_date": "2024-01-15T14:30:22Z",
-      "slide_count": 8
+      "slide_count": 15
     }
   ]
 }
@@ -150,34 +150,53 @@ Content-Type: application/json
 ## File Naming Convention
 
 **Pattern:**
-`Azure_Updates_{AudienceType}_{YYYYMMDD_HHMMSS}_{SafeTitle}.pptx`
+`Azure_Updates_{YYYYMMDD_HHMMSS}_{SafeTitle}.pptx`
 
 **Examples:**
-- `Azure_Updates_Executive_20240115_143022_Weekly_Summary.pptx`
-- `Azure_Updates_Technical_20240115_143025_Detailed_Analysis.pptx`
-- `Azure_Updates_CustomerFacing_20240115_143028_Customer_Impact.pptx`
+- `Azure_Updates_20240115_143022_Weekly_Summary.pptx`
+- `Azure_Updates_20240118_091500_Monthly_Update.pptx`
+- `Azure_Updates_20240122_160000_Critical_Updates.pptx`
+
+## Presentation Structure
+
+### Single Comprehensive Presentation
+
+Each generated presentation contains three main sections designed for different audiences reading the same document:
+
+**1. Executive Summary Section**
+- High-level business impact overview
+- Key metrics and priority items
+- Strategic implications and recommendations
+- Designed for C-level and senior management
+
+**2. Event Information Section**
+- Detailed description of each update
+- What's changing and when
+- Customer impact assessment
+- Designed for general stakeholders and middle management
+
+**3. Technical Information Section**
+- Implementation details and technical requirements
+- Required actions and timelines
+- Risk assessment and mitigation strategies
+- Designed for technical teams and implementers
+
+This progressive structure allows executives to read the summary, managers to understand the details, and technical teams to implement the changes - all from the same document.
 
 ## Security and Permissions
 
 ### SharePoint Access Control
 
-**Audience-Based Permissions:**
-- **Executive**: Senior leadership group access
-- **Technical**: IT and engineering teams
-- **CustomerFacing**: Sales and customer success teams
-- **Internal**: All employees
-- **Partner**: External partner access (guest users)
+**Unified Permissions:**
+Since presentations now contain content for all audiences, access control is simplified:
+- **Read Access**: All employees and relevant stakeholders
+- **Edit Access**: Azure administrators and presentation owners
+- **Share Access**: Based on company policies for technical documentation
 
 **Implementation:**
 ```csharp
-// Automatic permission assignment based on audience type
-var permissions = audienceType switch
-{
-    AudienceType.Executive => new[] { "Executives", "VPs", "Directors" },
-    AudienceType.Technical => new[] { "TechnicalTeam", "Architects", "DevOps" },
-    AudienceType.CustomerFacing => new[] { "Sales", "CustomerSuccess", "Marketing" },
-    AudienceType.Internal => new[] { "AllEmployees" },
-    AudienceType.Partner => new[] { "ExternalPartners" },
+// Simplified permission assignment for comprehensive presentations
+var permissions = new[] { "AllEmployees", "TechnicalTeam", "Management" };
     _ => new[] { "AllEmployees" }
 };
 ```
@@ -234,7 +253,7 @@ Write-Host "Library ID: $($presentationsLibrary.Id)"
 **Custom Metrics:**
 - Generation time per presentation
 - File size distribution
-- Audience type usage patterns
+- Content section usage (Executive vs Technical focus)
 - SharePoint vs API access ratios
 
 ### Usage Analytics
@@ -331,10 +350,10 @@ az functionapp logs tail --name <function-app-name> --resource-group <resource-g
 
 ### Planned Features
 
-1. **Template Customization**: Custom PowerPoint templates per audience
-2. **Advanced Analytics**: Presentation engagement tracking
-3. **Automated Distribution**: Scheduled delivery to teams
-4. **Multi-language Support**: Automatic translation of presentations
+1. **Template Customization**: Custom PowerPoint templates for comprehensive presentations
+2. **Advanced Analytics**: Presentation engagement tracking by section
+3. **Automated Distribution**: Scheduled delivery to different teams based on their interests
+4. **Multi-language Support**: Automatic translation of presentation sections
 5. **Interactive Elements**: Embedded links and dynamic content
 
 ### Integration Opportunities

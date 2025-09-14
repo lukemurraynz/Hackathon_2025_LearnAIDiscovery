@@ -1,11 +1,11 @@
 # Azure Updates PowerPoint Generator
 
-A streamlined .NET solution for automatically generating PowerPoint presentations from Azure RSS feeds using AI-powered content analysis and persona-based targeting.
+A streamlined .NET solution for automatically generating comprehensive PowerPoint presentations from Azure RSS feeds using AI-powered content analysis and progressive audience targeting.
 
 ## 🎯 Features
 
 - **📊 AI-Powered Content Analysis**: Uses Microsoft Semantic Kernel for intelligent content enrichment and business impact assessment
-- **🎭 Persona-Based Presentations**: Generates presentations tailored for different audiences (Executive, Technical, Customer-facing, Internal, Partner)
+- **📋 Comprehensive Single Presentations**: Generates single presentations with progressive sections for Executive, Event Information, and Technical audiences
 - **🔗 Comprehensive RSS Feed Management**: Monitors multiple Azure feeds with easy configuration
 - **⚡ Azure Functions Runtime**: Serverless execution with timer-triggered monitoring
 - **📝 Structured Content Enrichment**: Extracts key insights, action items, and risk assessments
@@ -14,25 +14,39 @@ A streamlined .NET solution for automatically generating PowerPoint presentation
 ## 🏗️ Architecture
 
 ### Core Services
-- **AzureUpdatesService**: Orchestrates update processing and presentation generation with persona support
+- **AzureUpdatesService**: Orchestrates update processing and comprehensive presentation generation
 - **RssParsingService**: Handles RSS feed parsing and update categorization  
 - **ContentAnalysisService**: AI-powered content analysis using Semantic Kernel for structured insights
-- **CosmosDbService**: Manages data persistence in Azure Cosmos DB for updates and presentations
+- **PowerPointService**: Generates comprehensive presentations with multiple audience sections
 
 ### Azure Functions
 - **HTTP API Functions**: RESTful endpoints for presentation generation and content analysis
-- **RSS Monitor Function**: Timer-triggered feed monitoring with CosmosDB persistence
+- **RSS Monitor Function**: Timer-triggered feed monitoring 
 - **Feed Test Function**: RSS feed health checking
 
-## 🎭 Audience Types
+## 📋 Presentation Structure
 
-The solution generates tailored content for different personas:
+The solution generates a single comprehensive presentation with three progressive sections:
 
-- **Executive**: Business impact, strategic implications, ROI considerations
-- **Technical**: Implementation details, architecture changes, best practices
-- **Customer-facing**: Clear benefits, simple language, value proposition
-- **Internal**: Operational impact, team responsibilities, success metrics
-- **Partner**: Market opportunities, collaboration benefits, enablement needs
+### 1. Executive Summary Section
+- High-level business impact overview
+- Key metrics and priority items  
+- Strategic implications and recommendations
+- *Designed for C-level and senior management*
+
+### 2. Event Information Section
+- Detailed description of each update
+- What's changing and when
+- Customer impact assessment
+- *Designed for general stakeholders and middle management*
+
+### 3. Technical Information Section
+- Implementation details and technical requirements
+- Required actions and timelines
+- Risk assessment and mitigation strategies
+- *Designed for technical teams and implementers*
+
+This progressive structure allows different audiences to read the sections most relevant to them within the same document.
 
 ## 🚀 Quick Start
 
@@ -56,15 +70,13 @@ func start
 
 ### Generate Presentations
 ```bash
-# Generate for all audiences
+# Generate comprehensive presentation with all sections
 curl -X POST http://localhost:7071/api/GeneratePresentations \
   -H 'Content-Type: application/json' \
   -d '{"maxUpdates": 5, "daysLookback": 7}'
 
-# Generate for specific audience (Executive = 0, Technical = 1, etc.)
-curl -X POST http://localhost:7071/api/GeneratePresentations \
-  -H 'Content-Type: application/json' \
-  -d '{"maxUpdates": 5, "daysLookback": 7, "audienceType": 0}'
+# Download presentation directly
+curl 'http://localhost:7071/api/DownloadPresentation?maxUpdates=5&daysLookback=7&title=Weekly%20Update'
 ```
 
 ### Content Analysis
@@ -85,22 +97,15 @@ curl http://localhost:7071/api/HealthCheck
 
 # Get latest updates (from RSS)
 curl 'http://localhost:7071/api/GetLatestUpdates?maxUpdates=5&daysLookback=7'
-
-# Get stored updates (from Cosmos DB)
-curl 'http://localhost:7071/api/GetStoredUpdates?maxUpdates=10&daysLookback=7'
-
-# Get presentations by audience (from Cosmos DB) 
-curl 'http://localhost:7071/api/GetPresentations?audienceType=Executive&maxResults=5'
 ```
 
 ## 💻 Technology Stack
 
 - **Platform**: .NET 8, Azure Functions (Isolated)
 - **AI/ML**: Microsoft Semantic Kernel with Azure OpenAI (GPT-4o)
-- **Database**: Azure Cosmos DB (Serverless) for data persistence
 - **RSS Processing**: System.ServiceModel.Syndication
 - **Configuration**: JSON-based feed management
-- **Dependencies**: Minimal, focused package set (9 core packages)
+- **Dependencies**: Minimal, focused package set (8 core packages)
 - **Logging**: Application Insights integration
 
 ## 📁 Project Structure
@@ -115,7 +120,7 @@ src-dotnet/
 │   ├── AzureUpdatesService.cs      # Main orchestration
 │   ├── RssParsingService.cs        # Feed processing
 │   ├── ContentAnalysisService.cs   # AI content analysis
-│   ├── CosmosDbService.cs          # Data persistence
+│   ├── PowerPointService.cs        # Presentation generation
 │   └── IServices.cs               # Interface definitions
 ├── Models/                # Data models
 │   ├── AzureUpdateModels.cs       # Core entities

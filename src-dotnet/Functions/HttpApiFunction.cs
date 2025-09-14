@@ -43,12 +43,11 @@ public class HttpApiFunction
 
             var maxUpdates = requestData?.MaxUpdates ?? 10;
             var daysLookback = requestData?.DaysLookback ?? 7;
-            var audienceType = requestData?.AudienceType;
 
-            _logger.LogInformation("Processing request: MaxUpdates={MaxUpdates}, DaysLookback={DaysLookback}, Audience={Audience}", 
-                maxUpdates, daysLookback, audienceType?.ToString() ?? "All");
+            _logger.LogInformation("Processing request: MaxUpdates={MaxUpdates}, DaysLookback={DaysLookback}", 
+                maxUpdates, daysLookback);
 
-            var result = await _azureUpdatesService.ProcessUpdatesAsync(maxUpdates, daysLookback, audienceType);
+            var result = await _azureUpdatesService.ProcessUpdatesAsync(maxUpdates, daysLookback);
 
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json");
@@ -187,15 +186,14 @@ public class HttpApiFunction
             var queryParams = System.Web.HttpUtility.ParseQueryString(req.Url.Query);
             var maxUpdates = int.TryParse(queryParams["maxUpdates"], out var max) ? max : 10;
             var daysLookback = int.TryParse(queryParams["daysLookback"], out var days) ? days : 7;
-            var audienceType = Enum.TryParse<AudienceType>(queryParams["audienceType"], out var audience) ? audience : AudienceType.Technical;
             var title = queryParams["title"] ?? "Azure Updates Summary";
 
             var updates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
-            var presentationBytes = await _powerPointService.GeneratePresentationBytesAsync(updates, audienceType, title);
+            var presentationBytes = await _powerPointService.GeneratePresentationBytesAsync(updates, title);
 
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
-            response.Headers.Add("Content-Disposition", $"attachment; filename=\"Azure_Updates_{audienceType}_{DateTime.UtcNow:yyyyMMdd}.pptx\"");
+            response.Headers.Add("Content-Disposition", $"attachment; filename=\"Azure_Updates_{DateTime.UtcNow:yyyyMMdd}.pptx\"");
             
             await response.WriteBytesAsync(presentationBytes);
             return response;
@@ -245,5 +243,4 @@ public class GeneratePresentationsRequest
 {
     public int? MaxUpdates { get; set; }
     public int? DaysLookback { get; set; }
-    public AudienceType? AudienceType { get; set; }
 }
