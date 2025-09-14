@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RuleSet Name="Custom Rules for Azure Updates Generator" Description="This rule set contains custom rules for the Azure Updates Generator project following ISE Engineering Fundamentals." ToolsVersion="16.0">
+  <IncludeAll Action="Warning" />
+  <Rules AnalyzerId="StyleCop.Analyzers" RuleNamespace="StyleCop.Analyzers">
+    <!-- Documentation Rules - Relaxed for Azure Functions -->
+    <Rule Id="SA1633" Action="None" />          <!-- File should have header -->
+    <Rule Id="SA1652" Action="None" />          <!-- Enable XML documentation output -->
+    <Rule Id="SA1600" Action="None" />          <!-- Elements should be documented -->
+    <Rule Id="SA1601" Action="None" />          <!-- Partial elements should be documented -->
+    <Rule Id="SA1602" Action="None" />          <!-- Enumeration items should be documented -->
+    
+    <!-- Spacing Rules - Essential for readability -->
+    <Rule Id="SA1000" Action="Warning" />       <!-- Keywords should be spaced correctly -->
+    <Rule Id="SA1001" Action="Warning" />       <!-- Commas should be spaced correctly -->
+    <Rule Id="SA1002" Action="Warning" />       <!-- Semicolons should be spaced correctly -->
+    <Rule Id="SA1003" Action="Warning" />       <!-- Symbols should be spaced correctly -->
+    <Rule Id="SA1008" Action="Warning" />       <!-- Opening parenthesis should be spaced correctly -->
+    <Rule Id="SA1009" Action="Warning" />       <!-- Closing parenthesis should be spaced correctly -->
+    
+    <!-- Readability Rules - Critical for maintainability -->
+    <Rule Id="SA1101" Action="None" />          <!-- Prefix local calls with this (not required for Azure Functions) -->
+    <Rule Id="SA1116" Action="None" />          <!-- Split parameters should start on line after declaration -->
+    <Rule Id="SA1117" Action="None" />          <!-- Parameters should be on same line or separate lines -->
+    <Rule Id="SA1127" Action="Warning" />       <!-- Generic type constraints should be on their own line -->
+    <Rule Id="SA1413" Action="Warning" />       <!-- Use trailing comma in multi-line initializers -->
+    
+    <!-- Ordering Rules - Important for consistency -->
+    <Rule Id="SA1200" Action="None" />          <!-- Using directives should be placed correctly -->
+    <Rule Id="SA1201" Action="Warning" />       <!-- Elements should appear in the correct order -->
+    <Rule Id="SA1202" Action="Warning" />       <!-- Elements should be ordered by access -->
+    <Rule Id="SA1203" Action="Warning" />       <!-- Constants should appear before fields -->
+    <Rule Id="SA1204" Action="Warning" />       <!-- Static elements should appear before instance elements -->
+    
+    <!-- Naming Rules - Critical for professional code -->
+    <Rule Id="SA1300" Action="Warning" />       <!-- Element should begin with upper-case letter -->
+    <Rule Id="SA1302" Action="Warning" />       <!-- Interface names should begin with I -->
+    <Rule Id="SA1303" Action="Warning" />       <!-- Const field names should begin with upper-case letter -->
+    <Rule Id="SA1304" Action="Warning" />       <!-- Non-private readonly fields should begin with upper-case letter -->
+    <Rule Id="SA1306" Action="Warning" />       <!-- Field names should begin with lower-case letter -->
+    <Rule Id="SA1307" Action="Warning" />       <!-- Accessible fields should begin with upper-case letter -->
+    <Rule Id="SA1308" Action="Warning" />       <!-- Variable names should not be prefixed -->
+    <Rule Id="SA1309" Action="None" />          <!-- Field names should not begin with underscore (allow for private fields) -->
+    <Rule Id="SA1311" Action="Warning" />       <!-- Static readonly fields should begin with upper-case letter -->
+    
+    <!-- Maintainability Rules - Essential for production code -->
+    <Rule Id="SA1400" Action="Warning" />       <!-- Access modifier should be declared -->
+    <Rule Id="SA1401" Action="Warning" />       <!-- Fields should be private -->
+    <Rule Id="SA1402" Action="Warning" />       <!-- File may only contain a single type -->
+    <Rule Id="SA1403" Action="Warning" />       <!-- File may only contain a single namespace -->
+    <Rule Id="SA1404" Action="Warning" />       <!-- Code analysis suppression should have justification -->
+    
+    <!-- Layout Rules - Important for readability -->
+    <Rule Id="SA1500" Action="Warning" />       <!-- Braces for multi-line statements should not share line -->
+    <Rule Id="SA1501" Action="Warning" />       <!-- Statement should not be on a single line -->
+    <Rule Id="SA1502" Action="Warning" />       <!-- Element should not be on a single line -->
+    <Rule Id="SA1503" Action="Warning" />       <!-- Braces should not be omitted -->
+    <Rule Id="SA1505" Action="Warning" />       <!-- Opening braces should not be followed by blank line -->
+    <Rule Id="SA1506" Action="Warning" />       <!-- Element documentation headers should not be followed by blank line -->
+    <Rule Id="SA1507" Action="Warning" />       <!-- Code should not contain multiple blank lines in a row -->
+    <Rule Id="SA1508" Action="Warning" />       <!-- Closing braces should not be preceded by blank line -->
+    <Rule Id="SA1509" Action="Warning" />       <!-- Opening braces should not be preceded by blank line -->
+    <Rule Id="SA1510" Action="Warning" />       <!-- Chained statement blocks should not be preceded by blank line -->
+    <Rule Id="SA1511" Action="Warning" />       <!-- While-do footer should not be preceded by blank line -->
+    <Rule Id="SA1512" Action="Warning" />       <!-- Single-line comments should not be followed by blank line -->
+    <Rule Id="SA1513" Action="Warning" />       <!-- Closing brace should be followed by blank line -->
+    <Rule Id="SA1514" Action="Warning" />       <!-- Element documentation header should be preceded by blank line -->
+    <Rule Id="SA1515" Action="Warning" />       <!-- Single-line comment should be preceded by blank line -->
+    <Rule Id="SA1516" Action="Warning" />       <!-- Elements should be separated by blank line -->
+    <Rule Id="SA1517" Action="Warning" />       <!-- Code should not contain blank lines at start of file -->
+    <Rule Id="SA1518" Action="Warning" />       <!-- Use line endings correctly at end of file -->
+  </Rules>
+  
+  <!-- Microsoft.CodeAnalysis.NetAnalyzers Rules -->
+  <Rules AnalyzerId="Microsoft.CodeAnalysis.NetAnalyzers" RuleNamespace="Microsoft.CodeAnalysis.NetAnalyzers">
+    <!-- Design Rules -->
+    <Rule Id="CA1000" Action="Warning" />       <!-- Do not declare static members on generic types -->
+    <Rule Id="CA1001" Action="Warning" />       <!-- Types that own disposable fields should be disposable -->
+    <Rule Id="CA1002" Action="Warning" />       <!-- Do not expose generic lists -->
+    <Rule Id="CA1003" Action="Warning" />       <!-- Use generic event handler instances -->
+    <Rule Id="CA1005" Action="Warning" />       <!-- Avoid excessive parameters on generic types -->
+    <Rule Id="CA1008" Action="Warning" />       <!-- Enums should have zero value -->
+    <Rule Id="CA1010" Action="Warning" />       <!-- Collections should implement generic interface -->
+    <Rule Id="CA1012" Action="Warning" />       <!-- Abstract types should not have constructors -->
+    <Rule Id="CA1014" Action="Warning" />       <!-- Mark assemblies with CLSCompliant -->
+    <Rule Id="CA1016" Action="Warning" />       <!-- Mark assemblies with assembly version -->
+    <Rule Id="CA1017" Action="Warning" />       <!-- Mark assemblies with ComVisible -->
+    <Rule Id="CA1018" Action="Warning" />       <!-- Mark attributes with AttributeUsageAttribute -->
+    
+    <!-- Globalization Rules -->
+    <Rule Id="CA1303" Action="None" />          <!-- Do not pass literals as localized parameters (not required for this use case) -->
+    <Rule Id="CA1304" Action="Warning" />       <!-- Specify CultureInfo -->
+    <Rule Id="CA1305" Action="Warning" />       <!-- Specify IFormatProvider -->
+    <Rule Id="CA1307" Action="Warning" />       <!-- Specify StringComparison -->
+    <Rule Id="CA1308" Action="Warning" />       <!-- Normalize strings to uppercase -->
+    <Rule Id="CA1309" Action="Warning" />       <!-- Use ordinal StringComparison -->
+    
+    <!-- Performance Rules -->
+    <Rule Id="CA1800" Action="Warning" />       <!-- Do not cast unnecessarily -->
+    <Rule Id="CA1801" Action="Warning" />       <!-- Review unused parameters -->
+    <Rule Id="CA1802" Action="Warning" />       <!-- Use literals where appropriate -->
+    <Rule Id="CA1805" Action="Warning" />       <!-- Do not initialize unnecessarily -->
+    <Rule Id="CA1810" Action="Warning" />       <!-- Initialize reference type static fields inline -->
+    <Rule Id="CA1812" Action="Warning" />       <!-- Avoid uninstantiated internal classes -->
+    <Rule Id="CA1813" Action="Warning" />       <!-- Avoid unsealed attributes -->
+    <Rule Id="CA1814" Action="Warning" />       <!-- Prefer jagged arrays over multidimensional -->
+    <Rule Id="CA1815" Action="Warning" />       <!-- Override equals and operator equals on value types -->
+    <Rule Id="CA1819" Action="Warning" />       <!-- Properties should not return arrays -->
+    <Rule Id="CA1820" Action="Warning" />       <!-- Test for empty strings using string length -->
+    <Rule Id="CA1821" Action="Warning" />       <!-- Remove empty Finalizers -->
+    <Rule Id="CA1822" Action="Warning" />       <!-- Mark members as static -->
+    <Rule Id="CA1823" Action="Warning" />       <!-- Avoid unused private fields -->
+    <Rule Id="CA1824" Action="Warning" />       <!-- Mark assemblies with NeutralResourcesLanguageAttribute -->
+    <Rule Id="CA1825" Action="Warning" />       <!-- Avoid zero-length array allocations -->
+    
+    <!-- Security Rules -->
+    <Rule Id="CA2100" Action="Warning" />       <!-- Review SQL queries for security vulnerabilities -->
+    <Rule Id="CA2101" Action="Warning" />       <!-- Specify marshaling for P/Invoke string arguments -->
+    <Rule Id="CA2108" Action="Warning" />       <!-- Review declarative security on value types -->
+    <Rule Id="CA2111" Action="Warning" />       <!-- Pointers should not be visible -->
+    <Rule Id="CA2112" Action="Warning" />       <!-- Secured types should not expose fields -->
+    <Rule Id="CA2114" Action="Warning" />       <!-- Method security should be a superset of type -->
+    <Rule Id="CA2116" Action="Warning" />       <!-- APTCA methods should only call APTCA methods -->
+    <Rule Id="CA2117" Action="Warning" />       <!-- APTCA types should only extend APTCA base types -->
+    <Rule Id="CA2122" Action="Warning" />       <!-- Do not indirectly expose methods with link demands -->
+    <Rule Id="CA2123" Action="Warning" />       <!-- Override link demands should be identical to base -->
+    <Rule Id="CA2124" Action="Warning" />       <!-- Wrap vulnerable finally clauses in outer try -->
+    <Rule Id="CA2126" Action="Warning" />       <!-- Type link demands require inheritance demands -->
+    
+    <!-- Usage Rules -->
+    <Rule Id="CA2200" Action="Warning" />       <!-- Rethrow to preserve stack details -->
+    <Rule Id="CA2202" Action="Warning" />       <!-- Do not dispose objects multiple times -->
+    <Rule Id="CA2205" Action="Warning" />       <!-- Use managed equivalents of win32 api -->
+    <Rule Id="CA2207" Action="Warning" />       <!-- Initialize value type static fields inline -->
+    <Rule Id="CA2208" Action="Warning" />       <!-- Instantiate argument exceptions correctly -->
+    <Rule Id="CA2211" Action="Warning" />       <!-- Non-constant fields should not be visible -->
+    <Rule Id="CA2212" Action="Warning" />       <!-- Do not mark serviced components with WebMethod -->
+    <Rule Id="CA2213" Action="Warning" />       <!-- Disposable fields should be disposed -->
+    <Rule Id="CA2214" Action="Warning" />       <!-- Do not call overridable methods in constructors -->
+    <Rule Id="CA2216" Action="Warning" />       <!-- Disposable types should declare finalizer -->
+    <Rule Id="CA2220" Action="Warning" />       <!-- Finalizers should call base class finalizer -->
+    <Rule Id="CA2229" Action="Warning" />       <!-- Implement serialization constructors -->
+    <Rule Id="CA2231" Action="Warning" />       <!-- Overload operator equals on overriding value type Equals -->
+    <Rule Id="CA2232" Action="Warning" />       <!-- Mark Windows Forms entry points with STAThread -->
+    <Rule Id="CA2235" Action="Warning" />       <!-- Mark all non-serializable fields -->
+    <Rule Id="CA2236" Action="Warning" />       <!-- Call base class methods on ISerializable types -->
+    <Rule Id="CA2237" Action="Warning" />       <!-- Mark ISerializable types with serializable -->
+    <Rule Id="CA2238" Action="Warning" />       <!-- Implement serialization methods correctly -->
+    <Rule Id="CA2240" Action="Warning" />       <!-- Implement ISerializable correctly -->
+    <Rule Id="CA2241" Action="Warning" />       <!-- Provide correct arguments to formatting methods -->
+    <Rule Id="CA2242" Action="Warning" />       <!-- Test for NaN correctly -->
+  </Rules>
+</RuleSet>
