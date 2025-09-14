@@ -18,7 +18,6 @@ graph TB
         D[Azure Functions]
         E[Azure OpenAI Service]
         F[Azure Storage]
-        G[Azure Cosmos DB]
         H[Application Insights]
     end
     
@@ -39,7 +38,6 @@ graph TB
     C --> D
     D --> E
     D --> F
-    D --> G
     E --> I
     I --> J
     I --> K
@@ -57,7 +55,6 @@ graph TB
 |---------|----------|------------------------|------------------------|---------|
 | **Azure Functions** | Premium EP1 | $146 - $438 | $1,752 - $5,256 | Serverless execution platform |
 | **Azure OpenAI Service** | Standard | $500 - $2,000 | $6,000 - $24,000 | AI content generation and analysis |
-| **Azure Cosmos DB** | Serverless | $50 - $200 | $600 - $2,400 | NoSQL database for metadata |
 | **Azure Blob Storage** | Hot LRS | $25 - $100 | $300 - $1,200 | Presentation file storage |
 | **Azure Application Insights** | Standard | $50 - $200 | $600 - $2,400 | Monitoring and analytics |
 | **Azure Key Vault** | Standard | $5 - $20 | $60 - $240 | Secrets management |
@@ -91,9 +88,8 @@ graph TB
 | Azure Functions (Consumption) | $20 | $240 |
 | Azure OpenAI (Basic usage) | $200 | $2,400 |
 | Azure Storage | $15 | $180 |
-| Azure Cosmos DB | $25 | $300 |
 | Monitoring & Security | $30 | $360 |
-| **Total Small** | **$290** | **$3,480** |
+| **Total Small** | **$265** | **$3,180** |
 
 ### Medium Deployment (Production)
 *Processing ~200 updates/month, 5-10 presentations/week*
@@ -103,10 +99,9 @@ graph TB
 | Azure Functions (Premium EP1) | $146 | $1,752 |
 | Azure OpenAI (Standard usage) | $800 | $9,600 |
 | Azure Storage | $40 | $480 |
-| Azure Cosmos DB | $75 | $900 |
 | Monitoring & Security | $75 | $900 |
 | Logic Apps & Event Grid | $45 | $540 |
-| **Total Medium** | **$1,181** | **$14,172** |
+| **Total Medium** | **$1,106** | **$13,272** |
 
 ### Large Deployment (Enterprise)
 *Processing ~500 updates/month, 20+ presentations/week*
@@ -116,10 +111,9 @@ graph TB
 | Azure Functions (Premium EP2) | $292 | $3,504 |
 | Azure OpenAI (High usage) | $2,000 | $24,000 |
 | Azure Storage | $100 | $1,200 |
-| Azure Cosmos DB | $200 | $2,400 |
 | Monitoring & Security | $150 | $1,800 |
 | Logic Apps & Event Grid | $80 | $960 |
-| **Total Large** | **$2,822** | **$33,864** |
+| **Total Large** | **$2,622** | **$31,464** |
 
 ## Cost Optimization Strategies
 
@@ -171,26 +165,6 @@ az storage blob tier set \
 ```
 
 **Savings**: 30-40% reduction in storage costs
-
-### 4. Cosmos DB Optimization
-```json
-{
-  "indexingPolicy": {
-    "indexingMode": "consistent",
-    "includedPaths": [
-      {"path": "/category/?"},
-      {"path": "/priority/?"},
-      {"path": "/publicationDate/?"}
-    ],
-    "excludedPaths": [
-      {"path": "/rawContent/*"},
-      {"path": "/enrichedContent/*"}
-    ]
-  }
-}
-```
-
-**Savings**: 25-35% reduction in database costs
 
 ## ROI Analysis
 

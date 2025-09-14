@@ -20,7 +20,7 @@ Transform azureupdates.com into the definitive intelligence platform for Azure p
 - **Frontend**: React with TypeScript, hosted on Azure Static Web Apps
 - **Backend**: Azure Functions with Python/Node.js
 - **AI/ML**: Azure Machine Learning, Azure OpenAI, Azure Cognitive Search
-- **Data**: Azure Cosmos DB, Azure Synapse Analytics
+- **Data**: Azure SQL Database, Azure Synapse Analytics
 - **Authentication**: Azure AD B2C
 
 ### Architecture
@@ -28,7 +28,7 @@ Transform azureupdates.com into the definitive intelligence platform for Azure p
 graph LR
     A[User] --> B[Static Web App]
     B --> C[Azure Functions API]
-    C --> D[Cosmos DB]
+    C --> D[SQL Database]
     C --> E[Azure ML Models]
     C --> F[Cognitive Search]
     E --> G[Predictive Models]
@@ -359,7 +359,7 @@ ESG-focused platform that helps organizations optimize their Azure usage for env
 |---------|-------------------|---------|
 | Azure App Service (Premium) | $200-500 | Web application hosting |
 | Azure Functions (Premium) | $100-300 | Serverless compute |
-| Azure Cosmos DB | $200-800 | NoSQL database |
+| Azure SQL Database | $100-400 | Relational database |
 | Azure Blob Storage | $50-200 | File and media storage |
 | Azure CDN | $50-150 | Global content delivery |
 | Azure Key Vault | $10-30 | Secrets management |

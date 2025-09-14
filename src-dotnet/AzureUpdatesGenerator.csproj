@@ -25,7 +25,6 @@
     
     <!-- Azure SDK -->
     <PackageReference Include="Azure.Identity" Version="1.13.1" />
-    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.42.0" />
     
     <!-- HTTP and Feed Processing -->
     <PackageReference Include="System.ServiceModel.Syndication" Version="8.0.0" />

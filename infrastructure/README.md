@@ -9,9 +9,8 @@ The solution deploys the following Azure resources:
 - **Azure Functions App** (.NET 8 Isolated) - Main application runtime
 - **App Service Plan** (Consumption/Premium) - Hosting plan for the Function App
 - **Storage Account** - Required for Azure Functions runtime
-- **Azure Cosmos DB** (Serverless) - NoSQL database for data persistence
 - **Application Insights** - Monitoring and telemetry
-- **Role Assignments** - Managed identity access to Azure OpenAI and Cosmos DB
+- **Role Assignments** - Managed identity access to Azure OpenAI
 
 ### Prerequisites
 

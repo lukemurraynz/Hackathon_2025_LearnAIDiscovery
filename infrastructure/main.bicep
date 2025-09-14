@@ -31,17 +31,10 @@ param graphClientId string = ''
 param sharePointSiteId string = ''
 param sharePointDriveId string = ''
 
-@description('CosmosDB database name')
-param cosmosDbDatabaseName string = 'AzureUpdatesDB'
-
-@description('CosmosDB container name')
-param cosmosDbContainerName string = 'AzureUpdates'
-
 var functionAppName = '${appName}-${environmentName}-func'
 var hostingPlanName = '${appName}-${environmentName}-plan'
 var applicationInsightsName = '${appName}-${environmentName}-ai'
 var storageAccountName = '${replace(appName, '-', '')}${environmentName}st'
-var cosmosDbAccountName = '${replace(appName, '-', '')}-${environmentName}-cosmos'
 var functionWorkerRuntime = runtime
 
 // Storage Account for Azure Functions
@@ -85,145 +78,6 @@ resource hostingPlan 'Microsoft.Web/serverfarms@2023-01-01' = {
 // Reference to existing Azure OpenAI service
 resource openAiService 'Microsoft.CognitiveServices/accounts@2023-05-01' existing = {
   name: openAiServiceName
-}
-
-// Cosmos DB Account
-resource cosmosDbAccount 'Microsoft.DocumentDB/databaseAccounts@2023-04-15' = {
-  name: cosmosDbAccountName
-  location: location
-  kind: 'GlobalDocumentDB'
-  properties: {
-    databaseAccountOfferType: 'Standard'
-    consistencyPolicy: {
-      defaultConsistencyLevel: 'Session'
-    }
-    locations: [
-      {
-        locationName: location
-        failoverPriority: 0
-      }
-    ]
-    capabilities: [
-      {
-        name: 'EnableServerless'
-      }
-    ]
-    backupPolicy: {
-      type: 'Continuous'
-    }
-    enableAutomaticFailover: false
-    enableMultipleWriteLocations: false
-  }
-}
-
-// Cosmos DB Database
-resource cosmosDbDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2023-04-15' = {
-  name: cosmosDbDatabaseName
-  parent: cosmosDbAccount
-  properties: {
-    resource: {
-      id: cosmosDbDatabaseName
-    }
-  }
-}
-
-// Cosmos DB Container for Azure Updates
-resource cosmosDbContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-04-15' = {
-  name: cosmosDbContainerName
-  parent: cosmosDbDatabase
-  properties: {
-    resource: {
-      id: cosmosDbContainerName
-      partitionKey: {
-        paths: [
-          '/id'
-        ]
-        kind: 'Hash'
-      }
-      indexingPolicy: {
-        indexingMode: 'consistent'
-        automatic: true
-        includedPaths: [
-          {
-            path: '/*'
-          }
-        ]
-        excludedPaths: [
-          {
-            path: '/"_etag"/?'
-          }
-        ]
-        compositeIndexes: [
-          [
-            {
-              path: '/publishedDate'
-              order: 'descending'
-            }
-            {
-              path: '/priority'
-              order: 'ascending'
-            }
-          ]
-          [
-            {
-              path: '/category'
-              order: 'ascending'
-            }
-            {
-              path: '/publishedDate'
-              order: 'descending'
-            }
-          ]
-        ]
-      }
-      uniqueKeyPolicy: {
-        uniqueKeys: []
-      }
-    }
-  }
-}
-
-// Cosmos DB Container for Presentations
-resource cosmosDbPresentationsContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-04-15' = {
-  name: 'Presentations'
-  parent: cosmosDbDatabase
-  properties: {
-    resource: {
-      id: 'Presentations'
-      partitionKey: {
-        paths: [
-          '/audienceType'
-        ]
-        kind: 'Hash'
-      }
-      indexingPolicy: {
-        indexingMode: 'consistent'
-        automatic: true
-        includedPaths: [
-          {
-            path: '/*'
-          }
-        ]
-        excludedPaths: [
-          {
-            path: '/"_etag"/?'
-          }
-        ]
-        compositeIndexes: [
-          [
-            {
-              path: '/createdDate'
-              order: 'descending'
-            }
-            {
-              path: '/audienceType'
-              order: 'ascending'
-            }
-          ]
-        ]
-      }
-    }
-  }
 }
 
 // Function App
@@ -306,22 +160,6 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
           name: 'AzureUpdates:DaysLookback'
           value: '7'
         }
-        {
-          name: 'CosmosDB:Endpoint'
-          value: cosmosDbAccount.properties.documentEndpoint
-        }
-        {
-          name: 'CosmosDB:DatabaseName'
-          value: cosmosDbDatabaseName
-        }
-        {
-          name: 'CosmosDB:ContainerName'
-          value: cosmosDbContainerName
-        }
-        {
-          name: 'CosmosDB:PresentationsContainerName'
-          value: 'Presentations'
-        }
       ]
       ftpsState: 'FtpsOnly'
       minTlsVersion: '1.2'
@@ -342,20 +180,6 @@ resource cognitiveServicesUserRoleAssignment 'Microsoft.Authorization/roleAssign
   }
 }
 
-// Cosmos DB native RBAC - Create role assignment for Function App managed identity
-var roleDefinitionId = '00000000-0000-0000-0000-000000000002' // Cosmos DB Built-in Data Contributor
-var roleAssignmentId = guid(roleDefinitionId, functionAppName, cosmosDbAccount.id)
-
-resource cosmosDbRoleAssignment 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024-11-15' = {
-  parent: cosmosDbAccount
-  name: roleAssignmentId
-  properties: {
-    roleDefinitionId: '${cosmosDbAccount.id}/sqlRoleDefinitions/${roleDefinitionId}'
-    principalId: functionApp.identity.principalId
-    scope: cosmosDbAccount.id
-  }
-}
-
 @description('The name of the function app.')
 output functionAppName string = functionApp.name
 
@@ -370,12 +194,3 @@ output applicationInsightsInstrumentationKey string = applicationInsights.proper
 
 @description('The Application Insights Connection String.')
 output applicationInsightsConnectionString string = applicationInsights.properties.ConnectionString
-
-@description('The Cosmos DB account endpoint.')
-output cosmosDbEndpoint string = cosmosDbAccount.properties.documentEndpoint
-
-@description('The Cosmos DB account name.')
-output cosmosDbAccountName string = cosmosDbAccount.name
-
-@description('The Cosmos DB database name.')
-output cosmosDbDatabaseName string = cosmosDbDatabaseName

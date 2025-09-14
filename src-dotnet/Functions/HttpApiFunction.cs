@@ -13,20 +13,17 @@ public class HttpApiFunction
     private readonly ILogger<HttpApiFunction> _logger;
     private readonly IAzureUpdatesService _azureUpdatesService;
     private readonly IRssParsingService _rssParsingService;
-    private readonly ICosmosDbService _cosmosDbService;
     private readonly IContentAnalysisService _contentAnalysisService;
 
     public HttpApiFunction(
         ILogger<HttpApiFunction> logger, 
         IAzureUpdatesService azureUpdatesService, 
         IRssParsingService rssParsingService,
-        ICosmosDbService cosmosDbService,
         IContentAnalysisService contentAnalysisService)
     {
         _logger = logger;
         _azureUpdatesService = azureUpdatesService;
         _rssParsingService = rssParsingService;
-        _cosmosDbService = cosmosDbService;
         _contentAnalysisService = contentAnalysisService;
     }
 
@@ -175,84 +172,7 @@ public class HttpApiFunction
         }
     }
 
-    [Function("GetPresentations")]
-    public async Task<HttpResponseData> GetPresentationsAsync([HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequestData req)
-    {
-        _logger.LogInformation("Get presentations API called");
 
-        try
-        {
-            var queryParams = System.Web.HttpUtility.ParseQueryString(req.Url.Query);
-            var audienceTypeString = queryParams["audienceType"];
-            var maxResults = int.TryParse(queryParams["maxResults"], out var max) ? max : 20;
-
-            if (string.IsNullOrEmpty(audienceTypeString))
-            {
-                return await CreateErrorResponse(req, HttpStatusCode.BadRequest, "audienceType parameter is required");
-            }
-
-            if (!Enum.TryParse<AudienceType>(audienceTypeString, true, out var audienceType))
-            {
-                return await CreateErrorResponse(req, HttpStatusCode.BadRequest, "Invalid audienceType parameter");
-            }
-
-            var presentations = await _cosmosDbService.GetPresentationsByAudienceAsync(audienceType, maxResults);
-
-            var response = req.CreateResponse(HttpStatusCode.OK);
-            response.Headers.Add("Content-Type", "application/json");
-            
-            var result = new
-            {
-                success = true,
-                audienceType = audienceType.ToString(),
-                totalPresentations = presentations.Count,
-                presentations = presentations
-            };
-
-            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Get presentations API failed");
-            return await CreateErrorResponse(req, HttpStatusCode.InternalServerError, ex.Message);
-        }
-    }
-
-    [Function("GetStoredUpdates")]
-    public async Task<HttpResponseData> GetStoredUpdatesAsync([HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequestData req)
-    {
-        _logger.LogInformation("Get stored updates API called");
-
-        try
-        {
-            var queryParams = System.Web.HttpUtility.ParseQueryString(req.Url.Query);
-            var maxUpdates = int.TryParse(queryParams["maxUpdates"], out var max) ? max : 50;
-            var daysLookback = int.TryParse(queryParams["daysLookback"], out var days) ? days : 7;
-
-            var updates = await _cosmosDbService.GetRecentUpdatesAsync(daysLookback, maxUpdates);
-
-            var response = req.CreateResponse(HttpStatusCode.OK);
-            response.Headers.Add("Content-Type", "application/json");
-            
-            var result = new
-            {
-                success = true,
-                totalUpdates = updates.Count,
-                daysLookback = daysLookback,
-                maxUpdates = maxUpdates,
-                updates = updates
-            };
-
-            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Get stored updates API failed");
-            return await CreateErrorResponse(req, HttpStatusCode.InternalServerError, ex.Message);
-        }
-    }
 
     [Function("HealthCheck")]
     public async Task<HttpResponseData> HealthCheckAsync([HttpTrigger(AuthorizationLevel.Anonymous, "get")] HttpRequestData req)

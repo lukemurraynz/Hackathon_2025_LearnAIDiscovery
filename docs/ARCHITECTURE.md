@@ -35,7 +35,6 @@ graph TB
     end
     
     subgraph "Storage & Data"
-        O[Azure Cosmos DB]
         P[Azure Blob Storage]
         Q[Application Insights]
     end
