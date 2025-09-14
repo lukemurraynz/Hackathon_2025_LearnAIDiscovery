@@ -26,108 +26,21 @@ public class RssFeedTestFunction
 
         try
         {
-            var response = req.CreateResponse(HttpStatusCode.OK);
-            response.Headers.Add("Content-Type", "application/json");
-
             var config = _rssParsingService.GetFeedsConfiguration();
-            var testResults = await _rssParsingService.TestAllFeedsAsync();
-            var feedResults = await _rssParsingService.GetAllFeedResultsAsync();
+            var testResults = new List<object>();
 
-            var result = new
+            foreach (var feed in config.Feeds.Where(f => f.Enabled))
             {
-                success = true,
-                timestamp = DateTime.UtcNow,
-                configuration = new
+                var isWorking = await _rssParsingService.TestFeedAsync(feed.Url);
+                testResults.Add(new
                 {
-                    totalFeeds = config.Feeds.Count,
-                    enabledFeeds = config.Feeds.Count(f => f.Enabled),
-                    globalSettings = config.GlobalSettings,
-                    categories = config.Categories
-                },
-                feedTests = testResults.Select(kvp => new
-                {
-                    feedId = kvp.Key,
-                    feedName = config.Feeds.FirstOrDefault(f => f.Id == kvp.Key)?.Name ?? "Unknown",
-                    url = config.Feeds.FirstOrDefault(f => f.Id == kvp.Key)?.Url ?? "Unknown",
-                    isWorking = kvp.Value,
-                    enabled = config.Feeds.FirstOrDefault(f => f.Id == kvp.Key)?.Enabled ?? false
-                }),
-                feedData = feedResults.Select(fr => new
-                {
-                    feedId = fr.FeedId,
-                    feedName = fr.FeedName,
-                    success = fr.Success,
-                    updateCount = fr.Updates.Count,
-                    processingTimeMs = fr.ProcessingTime.TotalMilliseconds,
-                    errorMessage = fr.ErrorMessage,
-                    sampleUpdates = fr.Updates.Take(3).Select(u => new
-                    {
-                        title = u.Title.Length > 100 ? u.Title[..100] + "..." : u.Title,
-                        category = u.Category.ToString(),
-                        priority = u.Priority.ToString(),
-                        publicationDate = u.PublicationDate,
-                        services = u.Services,
-                        customerActionRequired = u.CustomerActionRequired,
-                        breakingChanges = u.BreakingChanges,
-                        source = u.Source
-                    })
-                }),
-                summary = new
-                {
-                    totalFeeds = config.Feeds.Count,
-                    workingFeeds = testResults.Count(kvp => kvp.Value),
-                    failedFeeds = testResults.Count(kvp => !kvp.Value),
-                    totalUpdatesFound = feedResults.Sum(fr => fr.Updates.Count),
-                    successfulFeedFetches = feedResults.Count(fr => fr.Success),
-                    averageProcessingTimeMs = feedResults.Where(fr => fr.Success).Any() 
-                        ? feedResults.Where(fr => fr.Success).Average(fr => fr.ProcessingTime.TotalMilliseconds)
-                        : 0
-                }
-            };
-
-            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            }));
-
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error testing RSS feeds");
-            
-            var errorResponse = req.CreateResponse(HttpStatusCode.InternalServerError);
-            errorResponse.Headers.Add("Content-Type", "application/json");
-            
-            var errorResult = new
-            {
-                success = false,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
-            };
-            
-            await errorResponse.WriteStringAsync(JsonSerializer.Serialize(errorResult));
-            return errorResponse;
-        }
-    }
-
-    [Function("ImportLatestUpdates")]
-    public async Task<HttpResponseData> ImportLatestUpdates(
-        [HttpTrigger(AuthorizationLevel.Function, "get", "post")] HttpRequestData req)
-    {
-        _logger.LogInformation("Importing latest updates from all RSS feeds");
-
-        try
-        {
-            // Parse query parameters
-            var query = System.Web.HttpUtility.ParseQueryString(req.Url.Query);
-            if (!int.TryParse(query["maxUpdates"], out int maxUpdates))
-                maxUpdates = 20;
-            if (!int.TryParse(query["daysLookback"], out int daysLookback))
-                daysLookback = 7;
-
-            var updates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
+                    feedId = feed.Id,
+                    feedName = feed.Name,
+                    url = feed.Url,
+                    isWorking = isWorking,
+                    priority = feed.Priority
+                });
+            }
 
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json");
@@ -136,95 +49,74 @@ public class RssFeedTestFunction
             {
                 success = true,
                 timestamp = DateTime.UtcNow,
-                parameters = new { maxUpdates, daysLookback },
-                totalUpdates = updates.Count,
-                updates = updates.Select(u => new
-                {
-                    id = u.Id,
-                    title = u.Title,
-                    description = u.Description.Length > 200 ? u.Description[..200] + "..." : u.Description,
-                    link = u.Link,
-                    publicationDate = u.PublicationDate,
-                    category = u.Category.ToString(),
-                    priority = u.Priority.ToString(),
-                    services = u.Services,
-                    regions = u.Regions,
-                    customerActionRequired = u.CustomerActionRequired,
-                    breakingChanges = u.BreakingChanges,
-                    source = u.Source,
-                    sourceCategory = u.SourceCategory,
-                    tags = u.Tags
-                }),
-                categorySummary = updates.GroupBy(u => u.Category)
-                    .Select(g => new { category = g.Key.ToString(), count = g.Count() }),
-                prioritySummary = updates.GroupBy(u => u.Priority)
-                    .Select(g => new { priority = g.Key.ToString(), count = g.Count() }),
-                serviceSummary = updates.SelectMany(u => u.Services)
-                    .GroupBy(s => s)
-                    .OrderByDescending(g => g.Count())
-                    .Take(10)
-                    .Select(g => new { service = g.Key, count = g.Count() }),
-                sourceSummary = updates.GroupBy(u => u.Source)
-                    .Select(g => new { source = g.Key, count = g.Count() }),
-                actionRequiredCount = updates.Count(u => u.CustomerActionRequired),
-                breakingChangesCount = updates.Count(u => u.BreakingChanges)
+                totalFeeds = config.Feeds.Count,
+                enabledFeeds = config.Feeds.Count(f => f.Enabled),
+                workingFeeds = testResults.Count(r => (bool)r.GetType().GetProperty("isWorking")!.GetValue(r)!),
+                feeds = testResults
             };
 
-            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            }));
-
+            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
             return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error importing latest updates");
+            _logger.LogError(ex, "RSS feed testing failed");
             
-            var errorResponse = req.CreateResponse(HttpStatusCode.InternalServerError);
-            errorResponse.Headers.Add("Content-Type", "application/json");
+            var response = req.CreateResponse(HttpStatusCode.InternalServerError);
+            response.Headers.Add("Content-Type", "application/json");
             
-            var errorResult = new
-            {
-                success = false,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
+            var errorResult = new 
+            { 
+                success = false, 
+                error = ex.Message, 
+                timestamp = DateTime.UtcNow 
             };
             
-            await errorResponse.WriteStringAsync(JsonSerializer.Serialize(errorResult));
-            return errorResponse;
+            await response.WriteStringAsync(JsonSerializer.Serialize(errorResult));
+            return response;
         }
     }
 
-    [Function("GetFeedConfiguration")]
-    public async Task<HttpResponseData> GetFeedConfiguration(
+    [Function("GetFeedSample")]
+    public async Task<HttpResponseData> GetFeedSample(
         [HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequestData req)
     {
-        _logger.LogInformation("Getting RSS feed configuration");
+        _logger.LogInformation("Getting RSS feed sample data");
 
         try
         {
-            var config = _rssParsingService.GetFeedsConfiguration();
+            var updates = await _rssParsingService.GetLatestUpdatesAsync(5, 7);
             
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json");
-
-            await response.WriteStringAsync(JsonSerializer.Serialize(config, new JsonSerializerOptions
+            
+            var result = new
             {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            }));
+                success = true,
+                timestamp = DateTime.UtcNow,
+                sampleSize = updates.Count,
+                updates = updates
+            };
 
+            await response.WriteStringAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
             return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error getting feed configuration");
+            _logger.LogError(ex, "Getting RSS feed sample failed");
             
-            var errorResponse = req.CreateResponse(HttpStatusCode.InternalServerError);
-            await errorResponse.WriteStringAsync($"{{\"error\": \"{ex.Message}\"}}");
-            return errorResponse;
+            var response = req.CreateResponse(HttpStatusCode.InternalServerError);
+            response.Headers.Add("Content-Type", "application/json");
+            
+            var errorResult = new 
+            { 
+                success = false, 
+                error = ex.Message, 
+                timestamp = DateTime.UtcNow 
+            };
+            
+            await response.WriteStringAsync(JsonSerializer.Serialize(errorResult));
+            return response;
         }
     }
 }

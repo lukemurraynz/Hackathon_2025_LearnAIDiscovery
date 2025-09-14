@@ -42,18 +42,6 @@
               "target": "Package",
               "version": "[1.13.1, )"
             },
-            "Azure.Security.KeyVault.Secrets": {
-              "target": "Package",
-              "version": "[4.5.0, )"
-            },
-            "Azure.Storage.Blobs": {
-              "target": "Package",
-              "version": "[12.19.1, )"
-            },
-            "DocumentFormat.OpenXml": {
-              "target": "Package",
-              "version": "[3.0.1, )"
-            },
             "Microsoft.ApplicationInsights.WorkerService": {
               "target": "Package",
               "version": "[2.22.0, )"
@@ -78,10 +66,6 @@
               "target": "Package",
               "version": "[8.0.0, )"
             },
-            "Microsoft.Extensions.Configuration.EnvironmentVariables": {
-              "target": "Package",
-              "version": "[8.0.0, )"
-            },
             "Microsoft.Extensions.DependencyInjection": {
               "target": "Package",
               "version": "[8.0.0, )"
@@ -94,10 +78,6 @@
               "target": "Package",
               "version": "[8.0.0, )"
             },
-            "Microsoft.Graph": {
-              "target": "Package",
-              "version": "[5.42.0, )"
-            },
             "Microsoft.SemanticKernel": {
               "target": "Package",
               "version": "[1.25.0, )"
@@ -105,18 +85,6 @@
             "Microsoft.SemanticKernel.Connectors.AzureOpenAI": {
               "target": "Package",
               "version": "[1.25.0, )"
-            },
-            "Microsoft.SemanticKernel.Plugins.Core": {
-              "target": "Package",
-              "version": "[1.25.0-alpha, )"
-            },
-            "Polly": {
-              "target": "Package",
-              "version": "[8.2.0, )"
-            },
-            "Polly.Extensions.Http": {
-              "target": "Package",
-              "version": "[3.0.0, )"
             },
             "System.ServiceModel.Syndication": {
               "target": "Package",

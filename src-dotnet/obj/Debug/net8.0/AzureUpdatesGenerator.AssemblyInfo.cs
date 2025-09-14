@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AzureUpdatesGenerator")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d370688dc3cd3d83d029840dbcfc0933bbe06153")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c7e9e048e8a9a24d8a4ea7abee56af5a9ffec226")]
 [assembly: System.Reflection.AssemblyProductAttribute("AzureUpdatesGenerator")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AzureUpdatesGenerator")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
