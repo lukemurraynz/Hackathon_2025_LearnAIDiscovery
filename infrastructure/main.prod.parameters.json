@@ -23,16 +23,13 @@
     "environmentName": {
       "value": "prod"
     },
-    "graphTenantId": {
-      "value": ""
-    },
-    "graphClientId": {
+    "sharePointSiteUrl": {
       "value": ""
     },
     "sharePointSiteId": {
       "value": ""
     },
-    "sharePointDriveId": {
+    "sharePointLibraryId": {
       "value": ""
     }
   }

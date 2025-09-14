@@ -14,17 +14,20 @@ public class HttpApiFunction
     private readonly IAzureUpdatesService _azureUpdatesService;
     private readonly IRssParsingService _rssParsingService;
     private readonly IContentAnalysisService _contentAnalysisService;
+    private readonly IPowerPointService _powerPointService;
 
     public HttpApiFunction(
         ILogger<HttpApiFunction> logger, 
         IAzureUpdatesService azureUpdatesService, 
         IRssParsingService rssParsingService,
-        IContentAnalysisService contentAnalysisService)
+        IContentAnalysisService contentAnalysisService,
+        IPowerPointService powerPointService)
     {
         _logger = logger;
         _azureUpdatesService = azureUpdatesService;
         _rssParsingService = rssParsingService;
         _contentAnalysisService = contentAnalysisService;
+        _powerPointService = powerPointService;
     }
 
     [Function("GeneratePresentations")]
@@ -173,6 +176,36 @@ public class HttpApiFunction
     }
 
 
+
+    [Function("DownloadPresentation")]
+    public async Task<HttpResponseData> DownloadPresentationAsync([HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequestData req)
+    {
+        _logger.LogInformation("Download presentation API called");
+
+        try
+        {
+            var queryParams = System.Web.HttpUtility.ParseQueryString(req.Url.Query);
+            var maxUpdates = int.TryParse(queryParams["maxUpdates"], out var max) ? max : 10;
+            var daysLookback = int.TryParse(queryParams["daysLookback"], out var days) ? days : 7;
+            var audienceType = Enum.TryParse<AudienceType>(queryParams["audienceType"], out var audience) ? audience : AudienceType.Technical;
+            var title = queryParams["title"] ?? "Azure Updates Summary";
+
+            var updates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
+            var presentationBytes = await _powerPointService.GeneratePresentationBytesAsync(updates, audienceType, title);
+
+            var response = req.CreateResponse(HttpStatusCode.OK);
+            response.Headers.Add("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+            response.Headers.Add("Content-Disposition", $"attachment; filename=\"Azure_Updates_{audienceType}_{DateTime.UtcNow:yyyyMMdd}.pptx\"");
+            
+            await response.WriteBytesAsync(presentationBytes);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Download presentation API failed");
+            return await CreateErrorResponse(req, HttpStatusCode.InternalServerError, ex.Message);
+        }
+    }
 
     [Function("HealthCheck")]
     public async Task<HttpResponseData> HealthCheckAsync([HttpTrigger(AuthorizationLevel.Anonymous, "get")] HttpRequestData req)

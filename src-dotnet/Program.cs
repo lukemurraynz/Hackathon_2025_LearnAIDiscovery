@@ -21,6 +21,8 @@ var host = new HostBuilder()
         // Azure Services
         services.AddSingleton<DefaultAzureCredential>();
         
+        // TODO: Add Microsoft Graph client when implementing actual SharePoint integration
+        // services.AddSingleton<GraphServiceClient>(provider => ...);
 
         
         // Semantic Kernel - simplified
@@ -52,6 +54,7 @@ var host = new HostBuilder()
         services.AddScoped<IAzureUpdatesService, AzureUpdatesService>();
         services.AddScoped<IRssParsingService, RssParsingService>();
         services.AddScoped<IContentAnalysisService, ContentAnalysisService>();
+        services.AddScoped<IPowerPointService, PowerPointService>();
     })
     .Build();
 

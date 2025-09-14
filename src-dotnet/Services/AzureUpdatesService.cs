@@ -11,15 +11,18 @@ public class AzureUpdatesService : IAzureUpdatesService
 {
     private readonly IRssParsingService _rssParsingService;
     private readonly IContentAnalysisService _contentAnalysisService;
+    private readonly IPowerPointService _powerPointService;
     private readonly ILogger<AzureUpdatesService> _logger;
 
     public AzureUpdatesService(
         IRssParsingService rssParsingService,
         IContentAnalysisService contentAnalysisService,
+        IPowerPointService powerPointService,
         ILogger<AzureUpdatesService> logger)
     {
         _rssParsingService = rssParsingService;
         _contentAnalysisService = contentAnalysisService;
+        _powerPointService = powerPointService;
         _logger = logger;
     }
 
@@ -117,18 +120,25 @@ public class AzureUpdatesService : IAzureUpdatesService
     private async Task<PresentationMetadata> GeneratePresentationForAudienceAsync(List<AzureUpdate> updates, AudienceType audience)
     {
         var title = $"Azure Updates - {GetAudienceDisplayName(audience)} Summary";
-        var content = await GeneratePresentationAsync(updates, audience, title);
+        
+        // Generate actual PowerPoint presentation
+        var sharePointUrl = await _powerPointService.CreatePresentationAsync(updates, audience, title);
+        
+        // Generate text content for metadata description
+        var textContent = await GeneratePresentationAsync(updates, audience, title);
         
         return new PresentationMetadata
         {
             PresentationId = Guid.NewGuid().ToString(),
             Title = title,
             AudienceType = audience,
-            Description = content,
+            Description = textContent,
             CreatedDate = DateTime.UtcNow,
             SlideCount = CalculateSlideCount(updates, audience),
             UpdateIds = updates.Select(u => u.Id).ToList(),
-            TemplateUsed = $"{audience}Template"
+            TemplateUsed = $"{audience}Template",
+            SharePointUrl = sharePointUrl,
+            DownloadUrl = sharePointUrl // Same as SharePoint URL for now
         };
     }
 

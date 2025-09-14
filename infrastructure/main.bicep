@@ -25,11 +25,10 @@ param openAiDeploymentName string = 'gpt-4o'
 @description('Environment name (dev, staging, prod)')
 param environmentName string = 'dev'
 
-@description('Microsoft Graph application settings')
-param graphTenantId string = ''
-param graphClientId string = ''
+@description('SharePoint site configuration for presentation storage')
+param sharePointSiteUrl string = ''
 param sharePointSiteId string = ''
-param sharePointDriveId string = ''
+param sharePointLibraryId string = ''
 
 var functionAppName = '${appName}-${environmentName}-func'
 var hostingPlanName = '${appName}-${environmentName}-plan'
@@ -133,20 +132,16 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
           value: openAiDeploymentName
         }
         {
-          name: 'MicrosoftGraph:TenantId'
-          value: graphTenantId
-        }
-        {
-          name: 'MicrosoftGraph:ClientId'
-          value: graphClientId
+          name: 'SharePoint:SiteUrl'
+          value: sharePointSiteUrl
         }
         {
           name: 'SharePoint:SiteId'
           value: sharePointSiteId
         }
         {
-          name: 'SharePoint:DriveId'
-          value: sharePointDriveId
+          name: 'SharePoint:LibraryId'
+          value: sharePointLibraryId
         }
         {
           name: 'AzureUpdates:RssFeedUrl'
@@ -179,6 +174,20 @@ resource cognitiveServicesUserRoleAssignment 'Microsoft.Authorization/roleAssign
     principalType: 'ServicePrincipal'
   }
 }
+
+// Note: Microsoft Graph API permissions for the Function App's managed identity
+// must be configured manually after deployment using Azure CLI or PowerShell:
+//
+// Required API permissions:
+// - Files.ReadWrite.All (for SharePoint document libraries)
+// - Sites.ReadWrite.All (for SharePoint sites access)
+//
+// To grant these permissions, run after deployment:
+// az ad app permission admin-consent --id <function-app-managed-identity-object-id>
+//
+// Or use Microsoft Graph PowerShell:
+// Connect-MgGraph -Scopes Application.ReadWrite.All
+// New-MgServicePrincipalAppRoleAssignment -ServicePrincipalId <managed-identity-id> -AppRoleId <graph-app-role-id> -ResourceId <graph-service-principal-id>
 
 @description('The name of the function app.')
 output functionAppName string = functionApp.name

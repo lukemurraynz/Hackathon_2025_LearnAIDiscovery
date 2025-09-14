@@ -22,3 +22,10 @@ public interface IContentAnalysisService
     Task<EnrichedContent> AnalyzeContentAsync(AzureUpdate update);
     Task<string> GeneratePersonaContentAsync(List<AzureUpdate> updates, AudienceType audienceType, string title);
 }
+
+public interface IPowerPointService
+{
+    Task<string> CreatePresentationAsync(List<AzureUpdate> updates, AudienceType audienceType, string title);
+    Task<string> SaveToSharePointAsync(byte[] presentationData, string fileName, AudienceType audienceType);
+    Task<byte[]> GeneratePresentationBytesAsync(List<AzureUpdate> updates, AudienceType audienceType, string title);
+}
