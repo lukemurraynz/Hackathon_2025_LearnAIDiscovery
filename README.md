@@ -17,10 +17,11 @@ A streamlined .NET solution for automatically generating PowerPoint presentation
 - **AzureUpdatesService**: Orchestrates update processing and presentation generation with persona support
 - **RssParsingService**: Handles RSS feed parsing and update categorization  
 - **ContentAnalysisService**: AI-powered content analysis using Semantic Kernel for structured insights
+- **CosmosDbService**: Manages data persistence in Azure Cosmos DB for updates and presentations
 
 ### Azure Functions
 - **HTTP API Functions**: RESTful endpoints for presentation generation and content analysis
-- **RSS Monitor Function**: Timer-triggered feed monitoring
+- **RSS Monitor Function**: Timer-triggered feed monitoring with CosmosDB persistence
 - **Feed Test Function**: RSS feed health checking
 
 ## 🎭 Audience Types
@@ -82,17 +83,24 @@ curl http://localhost:7071/api/TestFeeds
 # Health check
 curl http://localhost:7071/api/HealthCheck
 
-# Get latest updates
+# Get latest updates (from RSS)
 curl 'http://localhost:7071/api/GetLatestUpdates?maxUpdates=5&daysLookback=7'
+
+# Get stored updates (from Cosmos DB)
+curl 'http://localhost:7071/api/GetStoredUpdates?maxUpdates=10&daysLookback=7'
+
+# Get presentations by audience (from Cosmos DB) 
+curl 'http://localhost:7071/api/GetPresentations?audienceType=Executive&maxResults=5'
 ```
 
 ## 💻 Technology Stack
 
 - **Platform**: .NET 8, Azure Functions (Isolated)
 - **AI/ML**: Microsoft Semantic Kernel with Azure OpenAI (GPT-4o)
+- **Database**: Azure Cosmos DB (Serverless) for data persistence
 - **RSS Processing**: System.ServiceModel.Syndication
 - **Configuration**: JSON-based feed management
-- **Dependencies**: Minimal, focused package set (8 core packages)
+- **Dependencies**: Minimal, focused package set (9 core packages)
 - **Logging**: Application Insights integration
 
 ## 📁 Project Structure
@@ -107,6 +115,7 @@ src-dotnet/
 │   ├── AzureUpdatesService.cs      # Main orchestration
 │   ├── RssParsingService.cs        # Feed processing
 │   ├── ContentAnalysisService.cs   # AI content analysis
+│   ├── CosmosDbService.cs          # Data persistence
 │   └── IServices.cs               # Interface definitions
 ├── Models/                # Data models
 │   ├── AzureUpdateModels.cs       # Core entities

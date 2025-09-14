@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
+using Microsoft.Azure.Cosmos;
 using AzureUpdatesGenerator.Services;
 using Azure.Identity;
 
@@ -20,6 +21,30 @@ var host = new HostBuilder()
         
         // Azure Services
         services.AddSingleton<DefaultAzureCredential>();
+        
+        // Cosmos DB Client
+        services.AddSingleton<CosmosClient>(provider =>
+        {
+            var credential = provider.GetRequiredService<DefaultAzureCredential>();
+            var endpoint = configuration["CosmosDB:Endpoint"];
+            
+            if (string.IsNullOrEmpty(endpoint))
+            {
+                throw new InvalidOperationException("CosmosDB endpoint not configured");
+            }
+            
+            var cosmosOptions = new CosmosClientOptions
+            {
+                ConnectionMode = ConnectionMode.Direct,
+                ConsistencyLevel = ConsistencyLevel.Session,
+                SerializerOptions = new CosmosSerializationOptions
+                {
+                    PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase
+                }
+            };
+            
+            return new CosmosClient(endpoint, credential, cosmosOptions);
+        });
         
         // Semantic Kernel - simplified
         services.AddSingleton<Kernel>(provider =>
@@ -50,6 +75,7 @@ var host = new HostBuilder()
         services.AddScoped<IAzureUpdatesService, AzureUpdatesService>();
         services.AddScoped<IRssParsingService, RssParsingService>();
         services.AddScoped<IContentAnalysisService, ContentAnalysisService>();
+        services.AddScoped<ICosmosDbService, CosmosDbService>();
     })
     .Build();
 

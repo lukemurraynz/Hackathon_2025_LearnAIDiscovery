@@ -7,12 +7,6 @@ using System.Text;
 
 namespace AzureUpdatesGenerator.Services;
 
-public interface IContentAnalysisService
-{
-    Task<EnrichedContent> EnrichContentAsync(AzureUpdate update);
-    Task<string> GeneratePersonaContentAsync(List<AzureUpdate> updates, AudienceType persona, string title = "Azure Updates Summary");
-}
-
 public class ContentAnalysisService : IContentAnalysisService
 {
     private readonly Kernel _kernel;
@@ -24,7 +18,7 @@ public class ContentAnalysisService : IContentAnalysisService
         _logger = logger;
     }
 
-    public async Task<EnrichedContent> EnrichContentAsync(AzureUpdate update)
+    public async Task<EnrichedContent> AnalyzeContentAsync(AzureUpdate update)
     {
         try
         {

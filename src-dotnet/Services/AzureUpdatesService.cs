@@ -11,15 +11,18 @@ public class AzureUpdatesService : IAzureUpdatesService
 {
     private readonly IRssParsingService _rssParsingService;
     private readonly IContentAnalysisService _contentAnalysisService;
+    private readonly ICosmosDbService _cosmosDbService;
     private readonly ILogger<AzureUpdatesService> _logger;
 
     public AzureUpdatesService(
         IRssParsingService rssParsingService,
         IContentAnalysisService contentAnalysisService,
+        ICosmosDbService cosmosDbService,
         ILogger<AzureUpdatesService> logger)
     {
         _rssParsingService = rssParsingService;
         _contentAnalysisService = contentAnalysisService;
+        _cosmosDbService = cosmosDbService;
         _logger = logger;
     }
 
@@ -33,8 +36,26 @@ public class AzureUpdatesService : IAzureUpdatesService
             _logger.LogInformation("Starting Azure Updates processing: maxUpdates={MaxUpdates}, daysLookback={DaysLookback}, audience={Audience}", 
                 maxUpdates, daysLookback, audienceType?.ToString() ?? "All");
 
-            // Step 1: Fetch Azure updates
-            var updates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
+            // Step 1: Fetch Azure updates from RSS feeds
+            var rssUpdates = await _rssParsingService.GetLatestUpdatesAsync(maxUpdates, daysLookback);
+            
+            // Step 2: Store new updates in Cosmos DB and get recent updates from database
+            var newUpdatesStored = 0;
+            foreach (var update in rssUpdates)
+            {
+                if (!await _cosmosDbService.UpdateExistsAsync(update.Id))
+                {
+                    if (await _cosmosDbService.StoreUpdateAsync(update))
+                    {
+                        newUpdatesStored++;
+                    }
+                }
+            }
+            
+            _logger.LogInformation("Stored {NewCount} new updates in Cosmos DB", newUpdatesStored);
+            
+            // Step 3: Get processed updates from Cosmos DB for presentation generation
+            var updates = await _cosmosDbService.GetRecentUpdatesAsync(daysLookback, maxUpdates);
             result.UpdatesProcessed = updates.Count;
 
             if (!updates.Any())
@@ -45,9 +66,9 @@ public class AzureUpdatesService : IAzureUpdatesService
                 return result;
             }
 
-            _logger.LogInformation("Fetched {Count} updates for processing", updates.Count);
+            _logger.LogInformation("Processing {Count} updates from Cosmos DB for presentation generation", updates.Count);
 
-            // Step 2: Generate presentations for different audiences or specific audience
+            // Step 4: Generate presentations for different audiences or specific audience
             var presentations = new List<PresentationMetadata>();
             
             if (audienceType.HasValue)
@@ -55,6 +76,9 @@ public class AzureUpdatesService : IAzureUpdatesService
                 // Generate for specific audience
                 var presentation = await GeneratePresentationForAudienceAsync(updates, audienceType.Value);
                 presentations.Add(presentation);
+                
+                // Store presentation metadata in Cosmos DB
+                await _cosmosDbService.StorePresentationAsync(presentation);
             }
             else
             {
@@ -67,6 +91,9 @@ public class AzureUpdatesService : IAzureUpdatesService
                     {
                         var presentation = await GeneratePresentationForAudienceAsync(updates, audience);
                         presentations.Add(presentation);
+                        
+                        // Store presentation metadata in Cosmos DB
+                        await _cosmosDbService.StorePresentationAsync(presentation);
                     }
                     catch (Exception ex)
                     {
