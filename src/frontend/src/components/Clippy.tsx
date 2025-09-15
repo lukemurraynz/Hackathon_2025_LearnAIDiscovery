@@ -180,7 +180,7 @@ const Clippy: React.FC<ClippyProps> = ({
           )}
         </motion.div>
 
-        {/* Clippy character */}
+        {/* Clippy character - Classic paperclip design */}
         <motion.div
           className="clippy-character"
           onClick={handleClippyClick}
@@ -188,15 +188,10 @@ const Clippy: React.FC<ClippyProps> = ({
             width: sizeConfig[size].width,
             height: sizeConfig[size].height,
             cursor: 'pointer',
-            background: 'linear-gradient(45deg, #4a90e2 0%, #357abd 50%, #1e5f99 100%)',
-            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
             position: 'relative',
-            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-            border: '3px solid #2c5282',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'column'
+            justifyContent: 'center'
           }}
           variants={isAnimating ? bounceVariants : {}}
           animate={isAnimating ? "animate" : "initial"}
@@ -211,115 +206,175 @@ const Clippy: React.FC<ClippyProps> = ({
             }
           }}
         >
-          {/* Eyes */}
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+          {/* Classic paperclip body */}
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            {/* Main paperclip wire - vertical */}
             <div
               style={{
-                width: '6px',
-                height: '6px',
+                position: 'absolute',
+                left: '30%',
+                top: '15%',
+                width: '4px',
+                height: '70%',
+                background: 'linear-gradient(to bottom, #c0c0c0, #a0a0a0)',
+                borderRadius: '2px',
+                boxShadow: '2px 0 4px rgba(0,0,0,0.3)',
+                border: '1px solid #808080'
+              }}
+            />
+            
+            {/* Top curve */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '20%',
+                top: '10%',
+                width: '25px',
+                height: '25px',
+                border: '4px solid #c0c0c0',
+                borderRadius: '50%',
+                borderBottom: 'transparent',
+                borderLeft: 'transparent',
+                boxShadow: '2px -2px 4px rgba(0,0,0,0.2)',
+                transform: 'rotate(45deg)'
+              }}
+            />
+            
+            {/* Bottom curve */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '40%',
+                bottom: '10%',
+                width: '20px',
+                height: '20px',
+                border: '4px solid #c0c0c0',
+                borderRadius: '50%',
+                borderTop: 'transparent',
+                borderRight: 'transparent',
+                boxShadow: '-2px 2px 4px rgba(0,0,0,0.2)',
+                transform: 'rotate(45deg)'
+              }}
+            />
+            
+            {/* Inner wire loop */}
+            <div
+              style={{
+                position: 'absolute',
+                right: '25%',
+                top: '25%',
+                width: '15px',
+                height: '50%',
+                border: '3px solid #d0d0d0',
+                borderRadius: '8px',
+                borderLeft: 'transparent',
+                boxShadow: '1px 0 2px rgba(0,0,0,0.2)'
+              }}
+            />
+          </div>
+          
+          {/* Googly eyes */}
+          <div 
+            style={{ 
+              position: 'absolute',
+              top: '25%',
+              left: '15%',
+              display: 'flex',
+              gap: '6px',
+              zIndex: 10
+            }}
+          >
+            <div
+              style={{
+                width: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
+                height: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
                 background: 'white',
                 borderRadius: '50%',
-                position: 'relative'
+                border: '1px solid #333',
+                position: 'relative',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
               }}
             >
               <div
                 style={{
-                  width: '3px',
-                  height: '3px',
+                  width: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
+                  height: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
                   background: 'black',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '1px',
-                  left: '1px'
+                  top: '30%',
+                  left: '30%',
+                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none'
                 }}
               />
             </div>
             <div
               style={{
-                width: '6px',
-                height: '6px',
+                width: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
+                height: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
                 background: 'white',
                 borderRadius: '50%',
-                position: 'relative'
+                border: '1px solid #333',
+                position: 'relative',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
               }}
             >
               <div
                 style={{
-                  width: '3px',
-                  height: '3px',
+                  width: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
+                  height: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
                   background: 'black',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '1px',
-                  left: '1px'
+                  top: '30%',
+                  left: '30%',
+                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none'
                 }}
               />
             </div>
           </div>
           
-          {/* Eyebrows */}
-          <div style={{ display: 'flex', gap: '8px', position: 'absolute', top: '20%' }}>
+          {/* Eyebrows for expression */}
+          <div 
+            style={{ 
+              position: 'absolute',
+              top: '20%',
+              left: '12%',
+              display: 'flex',
+              gap: '8px',
+              zIndex: 10
+            }}
+          >
             <div
               style={{
-                width: '8px',
+                width: '10px',
                 height: '2px',
-                background: '#1e5f99',
-                borderRadius: '2px',
-                transform: 'rotate(-10deg)'
+                background: '#333',
+                borderRadius: '1px',
+                transform: 'rotate(-15deg)',
+                boxShadow: '0 1px 1px rgba(0,0,0,0.2)'
               }}
             />
             <div
               style={{
-                width: '8px',
+                width: '10px',
                 height: '2px',
-                background: '#1e5f99',
-                borderRadius: '2px',
-                transform: 'rotate(10deg)'
+                background: '#333',
+                borderRadius: '1px',
+                transform: 'rotate(15deg)',
+                boxShadow: '0 1px 1px rgba(0,0,0,0.2)'
               }}
             />
           </div>
-          
-          {/* Body/Paper clip wire */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '15%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '3px',
-              height: '20px',
-              background: 'linear-gradient(to bottom, #2c5282, #1e5f99)',
-              borderRadius: '2px'
-            }}
-          />
-          
-          {/* Paper clip curves */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '10%',
-              left: '30%',
-              width: '8px',
-              height: '8px',
-              border: '2px solid #1e5f99',
-              borderRadius: '50%',
-              borderTop: 'transparent',
-              borderRight: 'transparent'
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '10%',
-              right: '30%',
-              width: '8px',
-              height: '8px',
-              border: '2px solid #1e5f99',
-              borderRadius: '50%',
-              borderTop: 'transparent',
-              borderLeft: 'transparent'
-            }}
-          />
         </motion.div>
       </motion.div>
     </AnimatePresence>

@@ -79,3 +79,18 @@ main {
     font-size: 14px;
   }
 }
+
+/* Clippy animations */
+@keyframes eyeMove {
+  0% { transform: translate(30%, 30%); }
+  25% { transform: translate(10%, 20%); }
+  50% { transform: translate(50%, 40%); }
+  75% { transform: translate(20%, 50%); }
+  100% { transform: translate(30%, 30%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes eyeMove {
+    0%, 100% { transform: translate(30%, 30%); }
+  }
+}
