@@ -206,7 +206,7 @@ const Clippy: React.FC<ClippyProps> = ({
             }
           }}
         >
-          {/* Classic paperclip body */}
+          {/* Classic Microsoft Office Clippy paperclip body */}
           <div
             style={{
               position: 'relative',
@@ -217,127 +217,221 @@ const Clippy: React.FC<ClippyProps> = ({
               justifyContent: 'center'
             }}
           >
-            {/* Main paperclip wire - vertical */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '30%',
-                top: '15%',
-                width: '4px',
-                height: '70%',
-                background: 'linear-gradient(to bottom, #c0c0c0, #a0a0a0)',
-                borderRadius: '2px',
-                boxShadow: '2px 0 4px rgba(0,0,0,0.3)',
-                border: '1px solid #808080'
-              }}
-            />
-            
-            {/* Top curve */}
+            {/* Main paperclip body - Left vertical section */}
             <div
               style={{
                 position: 'absolute',
                 left: '20%',
-                top: '10%',
+                top: '20%',
+                width: '6px',
+                height: '60%',
+                background: 'linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8)',
+                borderRadius: '3px',
+                boxShadow: '2px 0 6px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2)',
+                border: '1px solid #999999',
+                zIndex: 2
+              }}
+            />
+            
+            {/* Top horizontal section */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '20%',
+                top: '20%',
+                width: '45%',
+                height: '6px',
+                background: 'linear-gradient(to bottom, #e8e8e8, #c0c0c0, #a8a8a8)',
+                borderRadius: '3px',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.4), inset 0 -1px 2px rgba(0,0,0,0.2)',
+                border: '1px solid #999999',
+                zIndex: 2
+              }}
+            />
+            
+            {/* Main curve - top right */}
+            <div
+              style={{
+                position: 'absolute',
+                right: '20%',
+                top: '15%',
                 width: '25px',
                 height: '25px',
-                border: '4px solid #c0c0c0',
+                border: '6px solid transparent',
+                borderTop: '6px solid #c0c0c0',
+                borderRight: '6px solid #c0c0c0',
                 borderRadius: '50%',
-                borderBottom: 'transparent',
-                borderLeft: 'transparent',
-                boxShadow: '2px -2px 4px rgba(0,0,0,0.2)',
-                transform: 'rotate(45deg)'
+                boxShadow: '2px -2px 6px rgba(0,0,0,0.3)',
+                transform: 'rotate(45deg)',
+                zIndex: 1
               }}
             />
             
-            {/* Bottom curve */}
+            {/* Right vertical section */}
             <div
               style={{
                 position: 'absolute',
-                left: '40%',
-                bottom: '10%',
+                right: '20%',
+                top: '35%',
+                width: '6px',
+                height: '45%',
+                background: 'linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8)',
+                borderRadius: '3px',
+                boxShadow: '2px 0 6px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2)',
+                border: '1px solid #999999',
+                zIndex: 2
+              }}
+            />
+            
+            {/* Bottom curve - right to left */}
+            <div
+              style={{
+                position: 'absolute',
+                right: '30%',
+                bottom: '15%',
                 width: '20px',
                 height: '20px',
-                border: '4px solid #c0c0c0',
+                border: '6px solid transparent',
+                borderBottom: '6px solid #c0c0c0',
+                borderLeft: '6px solid #c0c0c0',
                 borderRadius: '50%',
-                borderTop: 'transparent',
-                borderRight: 'transparent',
-                boxShadow: '-2px 2px 4px rgba(0,0,0,0.2)',
-                transform: 'rotate(45deg)'
+                boxShadow: '-2px 2px 6px rgba(0,0,0,0.3)',
+                transform: 'rotate(45deg)',
+                zIndex: 1
               }}
             />
             
-            {/* Inner wire loop */}
+            {/* Inner loop - small curve */}
             <div
               style={{
                 position: 'absolute',
-                right: '25%',
-                top: '25%',
+                right: '35%',
+                top: '45%',
                 width: '15px',
-                height: '50%',
-                border: '3px solid #d0d0d0',
-                borderRadius: '8px',
+                height: '25px',
+                border: '4px solid #d0d0d0',
+                borderRadius: '50%',
                 borderLeft: 'transparent',
-                boxShadow: '1px 0 2px rgba(0,0,0,0.2)'
+                borderTop: 'transparent',
+                boxShadow: '1px 1px 4px rgba(0,0,0,0.3)',
+                zIndex: 1
+              }}
+            />
+            
+            {/* Yellow/golden highlights for more authentic look */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '22%',
+                top: '22%',
+                width: '2px',
+                height: '20%',
+                background: 'linear-gradient(to bottom, #ffff99, transparent)',
+                borderRadius: '1px',
+                opacity: 0.7,
+                zIndex: 3
+              }}
+            />
+            
+            <div
+              style={{
+                position: 'absolute',
+                left: '22%',
+                top: '22%',
+                width: '20%',
+                height: '2px',
+                background: 'linear-gradient(to right, #ffff99, transparent)',
+                borderRadius: '1px',
+                opacity: 0.7,
+                zIndex: 3
               }}
             />
           </div>
           
-          {/* Googly eyes */}
+          {/* Classic Clippy googly eyes */}
           <div 
             style={{ 
               position: 'absolute',
-              top: '25%',
-              left: '15%',
+              top: '18%',
+              left: '12%',
               display: 'flex',
-              gap: '6px',
+              gap: '8px',
               zIndex: 10
             }}
           >
             <div
               style={{
-                width: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
-                height: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
-                background: 'white',
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                height: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
                 borderRadius: '50%',
-                border: '1px solid #333',
+                border: '2px solid #2c2c2c',
                 position: 'relative',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                boxShadow: '0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.6)'
               }}
             >
               <div
                 style={{
-                  width: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
-                  height: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
-                  background: 'black',
+                  width: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  height: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '30%',
-                  left: '30%',
-                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none'
+                  top: '25%',
+                  left: '25%',
+                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none',
+                  transition: 'all 0.3s ease'
+                }}
+              />
+              {/* Eye shine/highlight */}
+              <div
+                style={{
+                  width: '3px',
+                  height: '3px',
+                  background: 'white',
+                  borderRadius: '50%',
+                  position: 'absolute',
+                  top: '20%',
+                  left: '20%',
+                  opacity: 0.9
                 }}
               />
             </div>
             <div
               style={{
-                width: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
-                height: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
-                background: 'white',
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                height: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
                 borderRadius: '50%',
-                border: '1px solid #333',
+                border: '2px solid #2c2c2c',
                 position: 'relative',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                boxShadow: '0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.6)'
               }}
             >
               <div
                 style={{
-                  width: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
-                  height: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
-                  background: 'black',
+                  width: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  height: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '30%',
-                  left: '30%',
-                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none'
+                  top: '25%',
+                  left: '25%',
+                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none',
+                  transition: 'all 0.3s ease'
+                }}
+              />
+              {/* Eye shine/highlight */}
+              <div
+                style={{
+                  width: '3px',
+                  height: '3px',
+                  background: 'white',
+                  borderRadius: '50%',
+                  position: 'absolute',
+                  top: '20%',
+                  left: '20%',
+                  opacity: 0.9
                 }}
               />
             </div>
@@ -347,31 +441,31 @@ const Clippy: React.FC<ClippyProps> = ({
           <div 
             style={{ 
               position: 'absolute',
-              top: '20%',
-              left: '12%',
+              top: '12%',
+              left: '10%',
               display: 'flex',
-              gap: '8px',
+              gap: '10px',
               zIndex: 10
             }}
           >
             <div
               style={{
-                width: '10px',
-                height: '2px',
-                background: '#333',
-                borderRadius: '1px',
-                transform: 'rotate(-15deg)',
-                boxShadow: '0 1px 1px rgba(0,0,0,0.2)'
+                width: '12px',
+                height: '3px',
+                background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
+                borderRadius: '2px',
+                transform: 'rotate(-20deg)',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }}
             />
             <div
               style={{
-                width: '10px',
-                height: '2px',
-                background: '#333',
-                borderRadius: '1px',
-                transform: 'rotate(15deg)',
-                boxShadow: '0 1px 1px rgba(0,0,0,0.2)'
+                width: '12px',
+                height: '3px',
+                background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
+                borderRadius: '2px',
+                transform: 'rotate(20deg)',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }}
             />
           </div>
