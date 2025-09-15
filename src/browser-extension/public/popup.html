@@ -19,18 +19,192 @@
         .header {
             text-align: center;
             margin-bottom: 20px;
+            position: relative;
         }
         
-        .header h1 {
+        .clippy-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .clippy-mini {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #4a90e2 0%, #357abd 50%, #1e5f99 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            border: 2px solid #2c5282;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .clippy-mini:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .clippy-face {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .clippy-eyes {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+        
+        .eye {
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 1.5px;
+            height: 1.5px;
+            background: black;
+            border-radius: 50%;
+            top: 0.5px;
+            left: 0.5px;
+        }
+        
+        .clippy-eyebrows {
+            display: flex;
+            gap: 4px;
+            position: absolute;
+            top: -6px;
+            left: -2px;
+        }
+        
+        .eyebrow {
+            width: 4px;
+            height: 1px;
+            background: #1e5f99;
+            border-radius: 1px;
+        }
+        
+        .eyebrow.left {
+            transform: rotate(-10deg);
+        }
+        
+        .eyebrow.right {
+            transform: rotate(10deg);
+        }
+        
+        .clippy-body {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 12px;
+            background: linear-gradient(to bottom, #2c5282, #1e5f99);
+            border-radius: 1px;
+        }
+        
+        .clippy-body::before,
+        .clippy-body::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border: 1px solid #1e5f99;
+            border-radius: 50%;
+            bottom: -2px;
+        }
+        
+        .clippy-body::before {
+            left: -6px;
+            border-top: transparent;
+            border-right: transparent;
+        }
+        
+        .clippy-body::after {
+            right: -6px;
+            border-top: transparent;
+            border-left: transparent;
+        }
+        
+        .header-text {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .header-text h1 {
             margin: 0;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 600;
         }
         
-        .header p {
-            margin: 5px 0 0 0;
-            font-size: 12px;
+        .header-text p {
+            margin: 2px 0 0 0;
+            font-size: 11px;
             opacity: 0.9;
+        }
+        
+        .clippy-speech {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            color: #0078d4;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 10px;
+            max-width: 200px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideDown 0.3s ease-out;
+            z-index: 1000;
+        }
+        
+        .speech-content {
+            text-align: center;
+            line-height: 1.3;
+        }
+        
+        .speech-arrow {
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(255, 255, 255, 0.95);
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .clippy-animate {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.15) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
         }
         
         .search-section {
@@ -224,8 +398,34 @@
 </head>
 <body>
     <div class="header">
-        <h1>🔍 Microsoft Learn AI Discovery</h1>
-        <p>Intelligent content discovery with accessibility support</p>
+        <!-- Clippy Integration -->
+        <div class="clippy-header">
+            <div class="clippy-mini" id="clippyMini">
+                <div class="clippy-face">
+                    <div class="clippy-eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="clippy-eyebrows">
+                        <div class="eyebrow left"></div>
+                        <div class="eyebrow right"></div>
+                    </div>
+                </div>
+                <div class="clippy-body"></div>
+            </div>
+            <div class="header-text">
+                <h1>🔍 Microsoft Learn AI Discovery</h1>
+                <p>Intelligent content discovery with accessibility support</p>
+            </div>
+        </div>
+        
+        <!-- Clippy speech bubble -->
+        <div class="clippy-speech" id="clippySpeech" style="display: none;">
+            <div class="speech-content" id="speechContent">
+                Hi! I'm here to help you discover accessible Microsoft Learn content!
+            </div>
+            <div class="speech-arrow"></div>
+        </div>
     </div>
 
     <div class="search-section">
