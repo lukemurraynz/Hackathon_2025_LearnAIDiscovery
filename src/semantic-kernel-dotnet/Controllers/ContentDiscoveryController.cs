@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SemanticKernel.ContentDiscovery.Models;
 using SemanticKernel.ContentDiscovery.Services;
+using SemanticKernel.ContentDiscovery.Plugins;
 
 namespace SemanticKernel.ContentDiscovery.Controllers;
 
@@ -9,13 +10,16 @@ namespace SemanticKernel.ContentDiscovery.Controllers;
 public class ContentDiscoveryController : ControllerBase
 {
     private readonly ContentDiscoveryKernelService _kernelService;
+    private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly ILogger<ContentDiscoveryController> _logger;
 
     public ContentDiscoveryController(
-        ContentDiscoveryKernelService kernelService, 
+        ContentDiscoveryKernelService kernelService,
+        MicrosoftLearnMCPPlugin mcpPlugin,
         ILogger<ContentDiscoveryController> logger)
     {
         _kernelService = kernelService;
+        _mcpPlugin = mcpPlugin;
         _logger = logger;
     }
 
@@ -89,6 +93,52 @@ public class ContentDiscoveryController : ControllerBase
     }
 
     /// <summary>
+    /// Searches Microsoft Learn documentation using MCP Server
+    /// </summary>
+    [HttpPost("mcp/search")]
+    public async Task<IActionResult> SearchMicrosoftLearnMCP([FromBody] MCPSearchRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Query))
+            {
+                return BadRequest("Search query is required");
+            }
+
+            var result = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Query, request.MaxResults);
+            return Ok(new { success = true, data = result, source = "Microsoft Learn MCP Server" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in MCP search");
+            return StatusCode(500, new { success = false, error = "Internal server error" });
+        }
+    }
+
+    /// <summary>
+    /// Fetches specific Microsoft Learn documentation page via MCP
+    /// </summary>
+    [HttpPost("mcp/fetch")]
+    public async Task<IActionResult> FetchMicrosoftLearnMCP([FromBody] MCPFetchRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Url))
+            {
+                return BadRequest("Document URL is required");
+            }
+
+            var result = await _mcpPlugin.FetchMicrosoftDocsAsync(request.Url);
+            return Ok(new { success = true, data = result, source = "Microsoft Learn MCP Server" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in MCP fetch");
+            return StatusCode(500, new { success = false, error = "Internal server error" });
+        }
+    }
+
+    /// <summary>
     /// Health check endpoint
     /// </summary>
     [HttpGet("health")]
@@ -97,7 +147,8 @@ public class ContentDiscoveryController : ControllerBase
         return Ok(new { 
             status = "healthy", 
             timestamp = DateTime.UtcNow,
-            service = "Microsoft Learn Content Discovery - Semantic Kernel C#" 
+            service = "Microsoft Learn Content Discovery - Semantic Kernel C#",
+            features = new[] { "Content Discovery", "Learning Journeys", "Quality Assessment", "Microsoft Learn MCP Integration" }
         });
     }
 }

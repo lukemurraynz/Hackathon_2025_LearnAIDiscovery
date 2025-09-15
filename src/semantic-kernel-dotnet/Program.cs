@@ -45,6 +45,10 @@ if (openAIApiKey != "your-openai-api-key-here")
 // Add plugins to the kernel
 builder.Services.AddSingleton<ContentDiscoveryPlugin>();
 builder.Services.AddSingleton<LearningJourneyPlugin>();
+builder.Services.AddSingleton<MicrosoftLearnMCPPlugin>();
+
+// Add HttpClient for MCP plugin
+builder.Services.AddHttpClient<MicrosoftLearnMCPPlugin>();
 
 // Register application services
 builder.Services.AddScoped<ContentDiscoveryKernelService>();
@@ -64,9 +68,11 @@ using (var scope = app.Services.CreateScope())
     var kernel = scope.ServiceProvider.GetRequiredService<Kernel>();
     var contentPlugin = scope.ServiceProvider.GetRequiredService<ContentDiscoveryPlugin>();
     var journeyPlugin = scope.ServiceProvider.GetRequiredService<LearningJourneyPlugin>();
+    var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
     
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
+    kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
 }
 
 // Configure the HTTP request pipeline

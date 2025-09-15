@@ -55,3 +55,18 @@ public class ContentQualityRequest
     [JsonPropertyName("targetAudience")]
     public string TargetAudience { get; set; } = "general";
 }
+
+public class MCPSearchRequest
+{
+    [JsonPropertyName("query")]
+    public string Query { get; set; } = string.Empty;
+
+    [JsonPropertyName("maxResults")]
+    public int MaxResults { get; set; } = 10;
+}
+
+public class MCPFetchRequest
+{
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = string.Empty;
+}

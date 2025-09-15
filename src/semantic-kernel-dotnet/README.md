@@ -16,6 +16,7 @@ This implementation replaces the previous TypeScript version with an officially 
 
 ### 🔍 Content Discovery
 - Discovers content from Microsoft Learn, YouTube, GitHub, blogs, and community sources
+- **Microsoft Learn MCP Integration**: Official Microsoft Learn documentation via Model Context Protocol
 - Intelligent content classification and categorization
 - Accessibility compliance assessment (WCAG 2.1 A/AA/AAA)
 - Multilingual content analysis and translation quality assessment
@@ -78,6 +79,18 @@ Creates personalized learning paths with accessibility support.
 POST /api/contentdiscovery/assess-quality
 ```
 Evaluates content for quality, accessibility, and inclusivity.
+
+### Microsoft Learn MCP Search
+```http
+POST /api/contentdiscovery/mcp/search
+```
+Searches Microsoft Learn documentation using the official MCP Server.
+
+### Microsoft Learn MCP Fetch
+```http
+POST /api/contentdiscovery/mcp/fetch
+```
+Fetches specific Microsoft Learn documentation pages via MCP.
 
 ### Health Check
 ```http
