@@ -27,13 +27,8 @@ This system addresses the challenge of Microsoft Learn content being spread acro
          └───────────────────────┼───────────────────────┘
                                  │
          ┌─────────────────────────────────────────────────┐
-         │            Semantic Kernel Core                 │
-         │        (AI Orchestration Layer)                 │
-         └─────────────────────────────────────────────────┘
-                                 │
-         ┌─────────────────────────────────────────────────┐
-         │              MCP Server                         │
-         │    (Model Context Protocol)                     │
+         │         Semantic Kernel C# Backend              │
+         │     (Official Microsoft Implementation)         │
          └─────────────────────────────────────────────────┘
                                  │
     ┌────────────┬────────────────┼────────────────┬─────────────┐
@@ -47,8 +42,7 @@ This system addresses the challenge of Microsoft Learn content being spread acro
 ## Project Structure
 
 - `/src/copilot-prompts/` - M365 Copilot prompt templates
-- `/src/semantic-kernel/` - AI orchestration and content analysis
-- `/src/mcp-server/` - Model Context Protocol server implementation
+- `/src/semantic-kernel-dotnet/` - C# Semantic Kernel backend with ASP.NET Core API
 - `/src/browser-extension/` - Chrome/Edge extension with AI features
 - `/src/frontend/` - React web application
 - `/src/shared/` - Shared utilities and types
