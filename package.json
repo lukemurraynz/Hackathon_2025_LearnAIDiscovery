@@ -1,0 +1,44 @@
+{
+  "name": "microsoft-learn-ai-discovery",
+  "version": "1.0.0",
+  "description": "AI-powered Microsoft Learn content discovery and aggregation system",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:mcp-server\"",
+    "dev:frontend": "cd src/frontend && npm run dev",
+    "dev:mcp-server": "cd src/mcp-server && npm run dev",
+    "build": "npm run build:frontend && npm run build:mcp-server && npm run build:extension",
+    "build:frontend": "cd src/frontend && npm run build",
+    "build:mcp-server": "cd src/mcp-server && npm run build",
+    "build:extension": "cd src/browser-extension && npm run build",
+    "test": "jest",
+    "lint": "eslint src --ext .ts,.tsx,.js,.jsx",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "microsoft-learn",
+    "ai",
+    "semantic-kernel",
+    "mcp",
+    "content-discovery",
+    "education",
+    "accessibility"
+  ],
+  "author": "Microsoft Learn AI Discovery Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "concurrently": "^8.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "typescript": "^5.0.0"
+  },
+  "workspaces": [
+    "src/frontend",
+    "src/mcp-server",
+    "src/browser-extension",
+    "src/semantic-kernel"
+  ]
+}
