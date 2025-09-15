@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../buildMultiTargeting/SemanticKernel.ContentDiscovery.props" />
-</Project>

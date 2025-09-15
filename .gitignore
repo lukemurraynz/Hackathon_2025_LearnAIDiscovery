@@ -74,6 +74,18 @@ src/mcp-server/dist/
 # Semantic kernel build artifacts  
 src/semantic-kernel/dist/
 
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.pdb
+*.dll
+*.exe
+*.runtimeconfig.json
+*.deps.json
+
 # Test coverage
 coverage/
 .nyc_output/
