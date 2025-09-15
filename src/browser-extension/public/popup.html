@@ -22,14 +22,14 @@
             position: relative;
         }
         
-        .clippy-header {
+        .mascot-header {
             display: flex;
             align-items: center;
             gap: 12px;
             margin-bottom: 10px;
         }
         
-        .clippy-mini {
+        .mascot-mini {
             width: 40px;
             height: 40px;
             position: relative;
@@ -41,11 +41,11 @@
             justify-content: center;
         }
         
-        .clippy-mini:hover {
+        .mascot-mini:hover {
             transform: scale(1.1) rotate(5deg);
         }
         
-        .clippy-paperclip {
+        .mascot-robot {
             position: relative;
             width: 100%;
             height: 100%;
@@ -54,99 +54,102 @@
             justify-content: center;
         }
         
-        .paperclip-wire-main {
+        .robot-body {
             position: absolute;
-            left: 20%;
-            top: 20%;
-            width: 4px;
-            height: 60%;
-            background: linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8);
-            border-radius: 2px;
-            box-shadow: 2px 0 4px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2);
-            border: 1px solid #999999;
+            left: 15%;
+            top: 25%;
+            width: 70%;
+            height: 50%;
+            background: linear-gradient(145deg, #ffffff, #f8f8f8);
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 2px rgba(255,255,255,0.8);
+            border: 2px solid #e1e1e1;
             z-index: 2;
         }
         
-        .paperclip-wire-top {
+        .robot-screen {
             position: absolute;
-            left: 20%;
-            top: 20%;
-            width: 45%;
-            height: 4px;
-            background: linear-gradient(to bottom, #e8e8e8, #c0c0c0, #a8a8a8);
+            left: 22%;
+            top: 32%;
+            width: 56%;
+            height: 25%;
+            background: linear-gradient(135deg, #0078d4, #106ebe);
+            border-radius: 3px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+            border: 1px solid #005a9e;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .robot-screen::after {
+            content: '';
+            width: 8px;
+            height: 1px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 1px;
+            box-shadow: 0 2px 0 rgba(255,255,255,0.6), 0 4px 0 rgba(255,255,255,0.8);
+        }
+        
+        .robot-band1 {
+            position: absolute;
+            left: 15%;
+            top: 65%;
+            width: 70%;
+            height: 6%;
+            background: linear-gradient(to right, #e0e0e0, #d0d0d0);
             border-radius: 2px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 -1px 2px rgba(0,0,0,0.2);
-            border: 1px solid #999999;
-            z-index: 2;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.1);
+            z-index: 3;
         }
         
-        .paperclip-wire-right {
+        .robot-band2 {
             position: absolute;
-            right: 20%;
-            top: 35%;
-            width: 4px;
-            height: 45%;
-            background: linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8);
+            left: 15%;
+            top: 75%;
+            width: 70%;
+            height: 4%;
+            background: linear-gradient(to right, #d5d5d5, #c5c5c5);
             border-radius: 2px;
-            box-shadow: 2px 0 4px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2);
-            border: 1px solid #999999;
-            z-index: 2;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.1);
+            z-index: 3;
         }
         
-        .paperclip-curve-top {
+        .robot-port-left {
             position: absolute;
-            right: 20%;
-            top: 15%;
-            width: 18px;
-            height: 18px;
-            border: 4px solid transparent;
-            border-top: 4px solid #c0c0c0;
-            border-right: 4px solid #c0c0c0;
-            border-radius: 50%;
-            box-shadow: 2px -2px 4px rgba(0,0,0,0.3);
-            transform: rotate(45deg);
-            z-index: 1;
-        }
-        
-        .paperclip-curve-bottom {
-            position: absolute;
-            right: 30%;
-            bottom: 15%;
-            width: 15px;
-            height: 15px;
-            border: 4px solid transparent;
-            border-bottom: 4px solid #c0c0c0;
-            border-left: 4px solid #c0c0c0;
-            border-radius: 50%;
-            box-shadow: -2px 2px 4px rgba(0,0,0,0.3);
-            transform: rotate(45deg);
-            z-index: 1;
-        }
-        
-        .paperclip-inner-loop {
-            position: absolute;
-            right: 35%;
-            top: 45%;
-            width: 12px;
-            height: 20px;
-            border: 3px solid #d0d0d0;
-            border-radius: 50%;
-            border-left: transparent;
-            border-top: transparent;
-            box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
-            z-index: 1;
-        }
-        
-        .clippy-face {
-            position: absolute;
-            top: 15%;
             left: 8%;
+            top: 45%;
+            width: 8%;
+            height: 10%;
+            background: linear-gradient(to right, #d0d0d0, #c0c0c0);
+            border-radius: 1px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        
+        .robot-port-right {
+            position: absolute;
+            right: 8%;
+            top: 45%;
+            width: 8%;
+            height: 10%;
+            background: linear-gradient(to left, #d0d0d0, #c0c0c0);
+            border-radius: 1px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        
+        .mascot-face {
+            position: absolute;
+            top: 8%;
+            left: 20%;
             z-index: 10;
         }
         
-        .clippy-eyes {
+        .mascot-eyes {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             margin-bottom: 2px;
         }
         
@@ -184,12 +187,12 @@
             z-index: 1;
         }
         
-        .clippy-eyebrows {
+        .mascot-eyebrows {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             position: absolute;
-            top: -6px;
-            left: -2px;
+            top: -4px;
+            left: -1px;
         }
         
         .eyebrow {
@@ -225,7 +228,7 @@
             opacity: 0.9;
         }
         
-        .clippy-speech {
+        .mascot-speech {
             position: absolute;
             top: -60px;
             left: 50%;
@@ -275,6 +278,10 @@
             25% { transform: scale(1.1) rotate(-5deg); }
             50% { transform: scale(1.15) rotate(5deg); }
             75% { transform: scale(1.1) rotate(-2deg); }
+        }
+        
+        .mascot-animate {
+            animation: bounce 0.6s ease-in-out;
         }
         
         .search-section {
@@ -468,26 +475,26 @@
 </head>
 <body>
     <div class="header">
-        <!-- Clippy Integration -->
-        <div class="clippy-header">
-            <div class="clippy-mini" id="clippyMini">
-                <div class="clippy-paperclip">
-                    <!-- Enhanced paperclip structure -->
-                    <div class="paperclip-wire-main"></div>
-                    <div class="paperclip-wire-top"></div>
-                    <div class="paperclip-wire-right"></div>
-                    <div class="paperclip-curve-top"></div>
-                    <div class="paperclip-curve-bottom"></div>
-                    <div class="paperclip-inner-loop"></div>
+        <!-- Microsoft Learn Mascot Integration -->
+        <div class="mascot-header">
+            <div class="mascot-mini" id="mascotMini">
+                <div class="mascot-robot">
+                    <!-- Microsoft Learn Mascot body structure -->
+                    <div class="robot-body"></div>
+                    <div class="robot-screen"></div>
+                    <div class="robot-band1"></div>
+                    <div class="robot-band2"></div>
+                    <div class="robot-port-left"></div>
+                    <div class="robot-port-right"></div>
                 </div>
                 
-                <!-- Googly eyes -->
-                <div class="clippy-face">
-                    <div class="clippy-eyes">
+                <!-- Large googly eyes -->
+                <div class="mascot-face">
+                    <div class="mascot-eyes">
                         <div class="eye"></div>
                         <div class="eye"></div>
                     </div>
-                    <div class="clippy-eyebrows">
+                    <div class="mascot-eyebrows">
                         <div class="eyebrow left"></div>
                         <div class="eyebrow right"></div>
                     </div>
@@ -499,8 +506,8 @@
             </div>
         </div>
         
-        <!-- Clippy speech bubble -->
-        <div class="clippy-speech" id="clippySpeech" style="display: none;">
+        <!-- Learn Mascot speech bubble -->
+        <div class="mascot-speech" id="mascotSpeech" style="display: none;">
             <div class="speech-content" id="speechContent">
                 Hi! I'm here to help you discover accessible Microsoft Learn content!
             </div>

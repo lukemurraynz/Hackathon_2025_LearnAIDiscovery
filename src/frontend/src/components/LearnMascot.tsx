@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface ClippyProps {
+interface LearnMascotProps {
   message?: string;
   visible?: boolean;
   onClose?: () => void;
@@ -10,7 +10,7 @@ interface ClippyProps {
   helpContext?: 'search' | 'accessibility' | 'journey' | 'general';
 }
 
-const Clippy: React.FC<ClippyProps> = ({
+const LearnMascot: React.FC<LearnMascotProps> = ({
   message = "Hi there! I'm here to help you discover Microsoft Learn content with accessibility in mind!",
   visible = true,
   onClose,
@@ -33,8 +33,8 @@ const Clippy: React.FC<ClippyProps> = ({
     setCurrentMessage(contextualMessages[helpContext] || message);
   }, [helpContext, message]);
 
-  // Animation for Clippy's appearance
-  const clippyVariants = {
+  // Animation for Learn Mascot's appearance
+  const mascotVariants = {
     hidden: { 
       scale: 0,
       rotate: -180,
@@ -92,7 +92,7 @@ const Clippy: React.FC<ClippyProps> = ({
     'top-left': { top: '20px', left: '20px' }
   };
 
-  const handleClippyClick = () => {
+  const handleMascotClick = () => {
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 1000);
   };
@@ -102,7 +102,7 @@ const Clippy: React.FC<ClippyProps> = ({
   return (
     <AnimatePresence>
       <motion.div
-        className="clippy-container"
+        className="learn-mascot-container"
         style={{
           position: 'fixed',
           ...positionConfig[position],
@@ -112,14 +112,14 @@ const Clippy: React.FC<ClippyProps> = ({
           gap: '12px',
           pointerEvents: 'auto'
         }}
-        variants={clippyVariants}
+        variants={mascotVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
       >
         {/* Speech bubble */}
         <motion.div
-          className="clippy-speech-bubble"
+          className="learn-mascot-speech-bubble"
           style={{
             background: 'linear-gradient(135deg, #0078d4 0%, #106ebe 100%)',
             color: 'white',
@@ -173,17 +173,17 @@ const Clippy: React.FC<ClippyProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center'
               }}
-              aria-label="Close Clippy assistant"
+              aria-label="Close Learn Mascot assistant"
             >
               ×
             </button>
           )}
         </motion.div>
 
-        {/* Clippy character - Classic paperclip design */}
+        {/* Microsoft Learn Mascot character */}
         <motion.div
-          className="clippy-character"
-          onClick={handleClippyClick}
+          className="learn-mascot-character"
+          onClick={handleMascotClick}
           style={{
             width: sizeConfig[size].width,
             height: sizeConfig[size].height,
@@ -199,14 +199,14 @@ const Clippy: React.FC<ClippyProps> = ({
           whileTap={{ scale: 0.95 }}
           role="button"
           tabIndex={0}
-          aria-label="Clippy assistant - Click for help"
+          aria-label="Microsoft Learn Mascot assistant - Click for help"
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
-              handleClippyClick();
+              handleMascotClick();
             }
           }}
         >
-          {/* Classic Microsoft Office Clippy paperclip body */}
+          {/* Microsoft Learn Mascot body - White rectangular robot */}
           <div
             style={{
               position: 'relative',
@@ -217,163 +217,175 @@ const Clippy: React.FC<ClippyProps> = ({
               justifyContent: 'center'
             }}
           >
-            {/* Main paperclip body - Left vertical section */}
+            {/* Main body - rounded rectangle */}
             <div
               style={{
                 position: 'absolute',
-                left: '20%',
-                top: '20%',
-                width: '6px',
+                left: '15%',
+                top: '25%',
+                width: '70%',
                 height: '60%',
-                background: 'linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8)',
-                borderRadius: '3px',
-                boxShadow: '2px 0 6px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2)',
-                border: '1px solid #999999',
+                background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
+                borderRadius: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15), inset 0 1px 3px rgba(255,255,255,0.8)',
+                border: '2px solid #e1e1e1',
                 zIndex: 2
               }}
             />
             
-            {/* Top horizontal section */}
+            {/* Screen area - representing code/content */}
             <div
               style={{
                 position: 'absolute',
-                left: '20%',
-                top: '20%',
-                width: '45%',
-                height: '6px',
-                background: 'linear-gradient(to bottom, #e8e8e8, #c0c0c0, #a8a8a8)',
-                borderRadius: '3px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.4), inset 0 -1px 2px rgba(0,0,0,0.2)',
-                border: '1px solid #999999',
-                zIndex: 2
+                left: '22%',
+                top: '32%',
+                width: '56%',
+                height: '35%',
+                background: 'linear-gradient(135deg, #0078d4, #106ebe)',
+                borderRadius: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
+                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.2)',
+                border: '1px solid #005a9e',
+                zIndex: 3,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              {/* Code lines representation */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                <div style={{ 
+                  width: size === 'small' ? '16px' : size === 'medium' ? '20px' : '24px', 
+                  height: '2px', 
+                  background: 'rgba(255,255,255,0.8)', 
+                  borderRadius: '1px' 
+                }} />
+                <div style={{ 
+                  width: size === 'small' ? '12px' : size === 'medium' ? '15px' : '18px', 
+                  height: '2px', 
+                  background: 'rgba(255,255,255,0.6)', 
+                  borderRadius: '1px' 
+                }} />
+                <div style={{ 
+                  width: size === 'small' ? '14px' : size === 'medium' ? '18px' : '22px', 
+                  height: '2px', 
+                  background: 'rgba(255,255,255,0.8)', 
+                  borderRadius: '1px' 
+                }} />
+              </div>
+            </div>
+            
+            {/* Gray accent bands */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '15%',
+                top: '71%',
+                width: '70%',
+                height: '8%',
+                background: 'linear-gradient(to right, #e0e0e0, #d0d0d0)',
+                borderRadius: size === 'small' ? '2px' : size === 'medium' ? '3px' : '4px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)',
+                zIndex: 3
               }}
             />
             
-            {/* Main curve - top right */}
             <div
               style={{
                 position: 'absolute',
-                right: '20%',
-                top: '15%',
-                width: '25px',
-                height: '25px',
-                border: '6px solid transparent',
-                borderTop: '6px solid #c0c0c0',
-                borderRight: '6px solid #c0c0c0',
-                borderRadius: '50%',
-                boxShadow: '2px -2px 6px rgba(0,0,0,0.3)',
-                transform: 'rotate(45deg)',
-                zIndex: 1
+                left: '15%',
+                top: '81%',
+                width: '70%',
+                height: '6%',
+                background: 'linear-gradient(to right, #d5d5d5, #c5c5c5)',
+                borderRadius: size === 'small' ? '2px' : size === 'medium' ? '3px' : '4px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)',
+                zIndex: 3
               }}
             />
             
-            {/* Right vertical section */}
+            {/* Side connectors/ports */}
             <div
               style={{
                 position: 'absolute',
-                right: '20%',
-                top: '35%',
-                width: '6px',
-                height: '45%',
-                background: 'linear-gradient(to right, #e8e8e8, #c0c0c0, #a8a8a8)',
-                borderRadius: '3px',
-                boxShadow: '2px 0 6px rgba(0,0,0,0.4), inset -1px 0 2px rgba(0,0,0,0.2)',
-                border: '1px solid #999999',
-                zIndex: 2
-              }}
-            />
-            
-            {/* Bottom curve - right to left */}
-            <div
-              style={{
-                position: 'absolute',
-                right: '30%',
-                bottom: '15%',
-                width: '20px',
-                height: '20px',
-                border: '6px solid transparent',
-                borderBottom: '6px solid #c0c0c0',
-                borderLeft: '6px solid #c0c0c0',
-                borderRadius: '50%',
-                boxShadow: '-2px 2px 6px rgba(0,0,0,0.3)',
-                transform: 'rotate(45deg)',
-                zIndex: 1
-              }}
-            />
-            
-            {/* Inner loop - small curve */}
-            <div
-              style={{
-                position: 'absolute',
-                right: '35%',
+                left: '8%',
                 top: '45%',
-                width: '15px',
-                height: '25px',
-                border: '4px solid #d0d0d0',
-                borderRadius: '50%',
-                borderLeft: 'transparent',
-                borderTop: 'transparent',
-                boxShadow: '1px 1px 4px rgba(0,0,0,0.3)',
-                zIndex: 1
-              }}
-            />
-            
-            {/* Yellow/golden highlights for more authentic look */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '22%',
-                top: '22%',
-                width: '2px',
-                height: '20%',
-                background: 'linear-gradient(to bottom, #ffff99, transparent)',
-                borderRadius: '1px',
-                opacity: 0.7,
-                zIndex: 3
+                width: '8%',
+                height: '12%',
+                background: 'linear-gradient(to right, #d0d0d0, #c0c0c0)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                zIndex: 2
               }}
             />
             
             <div
               style={{
                 position: 'absolute',
-                left: '22%',
-                top: '22%',
-                width: '20%',
-                height: '2px',
-                background: 'linear-gradient(to right, #ffff99, transparent)',
-                borderRadius: '1px',
-                opacity: 0.7,
-                zIndex: 3
+                right: '8%',
+                top: '45%',
+                width: '8%',
+                height: '12%',
+                background: 'linear-gradient(to left, #d0d0d0, #c0c0c0)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                zIndex: 2
+              }}
+            />
+            
+            {/* Highlight accents for 3D effect */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '17%',
+                top: '27%',
+                width: '3px',
+                height: '25%',
+                background: 'linear-gradient(to bottom, rgba(255,255,255,0.8), transparent)',
+                borderRadius: '2px',
+                zIndex: 4
+              }}
+            />
+            
+            <div
+              style={{
+                position: 'absolute',
+                left: '17%',
+                top: '27%',
+                width: '25%',
+                height: '3px',
+                background: 'linear-gradient(to right, rgba(255,255,255,0.8), transparent)',
+                borderRadius: '2px',
+                zIndex: 4
               }}
             />
           </div>
           
-          {/* Classic Clippy googly eyes */}
+          {/* Large googly eyes - signature feature */}
           <div 
             style={{ 
               position: 'absolute',
-              top: '18%',
-              left: '12%',
+              top: '8%',
+              left: '20%',
               display: 'flex',
-              gap: '8px',
+              gap: size === 'small' ? '6px' : size === 'medium' ? '8px' : '10px',
               zIndex: 10
             }}
           >
             <div
               style={{
-                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
-                height: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                width: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
+                height: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
                 background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
                 borderRadius: '50%',
-                border: '2px solid #2c2c2c',
+                border: '3px solid #2c2c2c',
                 position: 'relative',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.6)'
+                boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.6)'
               }}
             >
               <div
                 style={{
-                  width: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
-                  height: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  width: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
+                  height: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
                   background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
                   borderRadius: '50%',
                   position: 'absolute',
@@ -386,8 +398,8 @@ const Clippy: React.FC<ClippyProps> = ({
               {/* Eye shine/highlight */}
               <div
                 style={{
-                  width: '3px',
-                  height: '3px',
+                  width: '4px',
+                  height: '4px',
                   background: 'white',
                   borderRadius: '50%',
                   position: 'absolute',
@@ -399,19 +411,19 @@ const Clippy: React.FC<ClippyProps> = ({
             </div>
             <div
               style={{
-                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
-                height: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                width: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
+                height: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
                 background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
                 borderRadius: '50%',
-                border: '2px solid #2c2c2c',
+                border: '3px solid #2c2c2c',
                 position: 'relative',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.6)'
+                boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.6)'
               }}
             >
               <div
                 style={{
-                  width: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
-                  height: size === 'small' ? '5px' : size === 'medium' ? '6px' : '7px',
+                  width: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
+                  height: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
                   background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
                   borderRadius: '50%',
                   position: 'absolute',
@@ -424,8 +436,8 @@ const Clippy: React.FC<ClippyProps> = ({
               {/* Eye shine/highlight */}
               <div
                 style={{
-                  width: '3px',
-                  height: '3px',
+                  width: '4px',
+                  height: '4px',
                   background: 'white',
                   borderRadius: '50%',
                   position: 'absolute',
@@ -437,34 +449,34 @@ const Clippy: React.FC<ClippyProps> = ({
             </div>
           </div>
           
-          {/* Eyebrows for expression */}
+          {/* Eyebrows for friendly expression */}
           <div 
             style={{ 
               position: 'absolute',
-              top: '12%',
-              left: '10%',
+              top: '3%',
+              left: '18%',
               display: 'flex',
-              gap: '10px',
+              gap: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
               zIndex: 10
             }}
           >
             <div
               style={{
-                width: '12px',
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
                 height: '3px',
                 background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
                 borderRadius: '2px',
-                transform: 'rotate(-20deg)',
+                transform: 'rotate(-15deg)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }}
             />
             <div
               style={{
-                width: '12px',
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
                 height: '3px',
                 background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
                 borderRadius: '2px',
-                transform: 'rotate(20deg)',
+                transform: 'rotate(15deg)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }}
             />
@@ -475,4 +487,4 @@ const Clippy: React.FC<ClippyProps> = ({
   );
 };
 
-export default Clippy;
+export default LearnMascot;

@@ -1,5 +1,5 @@
-// Popup.js - Browser Extension Popup with Clippy Integration
-class ClippyAssistant {
+// Popup.js - Browser Extension Popup with Microsoft Learn Mascot Integration
+class LearnMascotAssistant {
     constructor() {
         this.messages = {
             welcome: "Hi! I'm here to help you discover accessible Microsoft Learn content!",
@@ -17,18 +17,18 @@ class ClippyAssistant {
     }
     
     init() {
-        const clippyMini = document.getElementById('clippyMini');
-        const clippySpeech = document.getElementById('clippySpeech');
+        const mascotMini = document.getElementById('mascotMini');
+        const mascotSpeech = document.getElementById('mascotSpeech');
         
-        if (!clippyMini || !clippySpeech) return;
+        if (!mascotMini || !mascotSpeech) return;
         
         // Initial greeting after a short delay
         setTimeout(() => {
             this.showMessage('welcome');
         }, 1000);
         
-        // Click handler for Clippy
-        clippyMini.addEventListener('click', () => {
+        // Click handler for Learn Mascot
+        mascotMini.addEventListener('click', () => {
             this.animate();
             this.showContextualMessage();
         });
@@ -41,15 +41,15 @@ class ClippyAssistant {
     }
     
     showMessage(messageKey, duration = 4000) {
-        const clippySpeech = document.getElementById('clippySpeech');
+        const mascotSpeech = document.getElementById('mascotSpeech');
         const speechContent = document.getElementById('speechContent');
         
-        if (!clippySpeech || !speechContent) return;
+        if (!mascotSpeech || !speechContent) return;
         
         const message = this.messages[messageKey] || messageKey;
         speechContent.textContent = message;
         
-        clippySpeech.style.display = 'block';
+        mascotSpeech.style.display = 'block';
         this.isVisible = true;
         
         // Clear existing timeout
@@ -64,20 +64,20 @@ class ClippyAssistant {
     }
     
     hideSpeech() {
-        const clippySpeech = document.getElementById('clippySpeech');
-        if (clippySpeech) {
-            clippySpeech.style.display = 'none';
+        const mascotSpeech = document.getElementById('mascotSpeech');
+        if (mascotSpeech) {
+            mascotSpeech.style.display = 'none';
             this.isVisible = false;
         }
     }
     
     animate() {
-        const clippyMini = document.getElementById('clippyMini');
-        if (!clippyMini) return;
+        const mascotMini = document.getElementById('mascotMini');
+        if (!mascotMini) return;
         
-        clippyMini.classList.add('clippy-animate');
+        mascotMini.classList.add('mascot-animate');
         setTimeout(() => {
-            clippyMini.classList.remove('clippy-animate');
+            mascotMini.classList.remove('mascot-animate');
         }, 600);
     }
     
@@ -169,7 +169,7 @@ class ClippyAssistant {
 // Content Discovery Functions
 class ContentDiscovery {
     constructor() {
-        this.clippy = new ClippyAssistant();
+        this.mascot = new LearnMascotAssistant();
         this.setupEventListeners();
     }
     
@@ -217,12 +217,12 @@ class ContentDiscovery {
             });
             
             this.displayResults(response);
-            this.clippy.celebrateSuccess();
+            this.mascot.celebrateSuccess();
             
         } catch (error) {
             console.error('Content discovery error:', error);
             this.showError('Failed to discover content. Please try again.');
-            this.clippy.showError();
+            this.mascot.showError();
         }
     }
     
@@ -252,13 +252,13 @@ class ContentDiscovery {
                     ]
                 });
                 
-                this.clippy.celebrateSuccess();
+                this.mascot.celebrateSuccess();
             }, 2000);
             
         } catch (error) {
             console.error('Accessibility check error:', error);
             this.showError('Failed to check accessibility. Please try again.');
-            this.clippy.showError();
+            this.mascot.showError();
         }
     }
     
@@ -289,13 +289,13 @@ class ContentDiscovery {
                     ]
                 });
                 
-                this.clippy.celebrateSuccess();
+                this.mascot.celebrateSuccess();
             }, 3000);
             
         } catch (error) {
             console.error('Learning journey creation error:', error);
             this.showError('Failed to create learning journey. Please try again.');
-            this.clippy.showError();
+            this.mascot.showError();
         }
     }
     

@@ -15,10 +15,10 @@ import {
 import { Search24Regular, Filter24Regular } from '@fluentui/react-icons';
 
 interface SearchPageProps {
-  onClippyContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
 }
 
-const SearchPage: React.FC<SearchPageProps> = ({ onClippyContextChange }) => {
+const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -30,8 +30,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onClippyContextChange }) => {
   });
 
   React.useEffect(() => {
-    onClippyContextChange('search');
-  }, [onClippyContextChange]);
+    onMascotContextChange('search');
+  }, [onMascotContextChange]);
 
   const handleSearch = async () => {
     if (!filters.mvpName.trim()) {

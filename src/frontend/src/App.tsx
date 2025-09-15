@@ -4,7 +4,7 @@ import { FluentProvider, webLightTheme, webDarkTheme } from '@fluentui/react-com
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n/config';
-import Clippy from './components/Clippy';
+import LearnMascot from './components/LearnMascot';
 import Header from './components/Header';
 import SearchPage from './pages/SearchPage';
 import AccessibilityPage from './pages/AccessibilityPage';
@@ -22,9 +22,9 @@ const queryClient = new QueryClient({
 
 const App: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [showClippy, setShowClippy] = useState(true);
+  const [showMascot, setShowMascot] = useState(true);
   const [currentPage, setCurrentPage] = useState('search');
-  const [clippyContext, setClippyContext] = useState<'search' | 'accessibility' | 'journey' | 'general'>('general');
+  const [mascotContext, setMascotContext] = useState<'search' | 'accessibility' | 'journey' | 'general'>('general');
 
   // Check user's theme preference
   useEffect(() => {
@@ -39,20 +39,20 @@ const App: React.FC = () => {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Update Clippy context based on current page
+  // Update Learn Mascot context based on current page
   useEffect(() => {
     switch (currentPage) {
       case 'search':
-        setClippyContext('search');
+        setMascotContext('search');
         break;
       case 'accessibility':
-        setClippyContext('accessibility');
+        setMascotContext('accessibility');
         break;
       case 'journey':
-        setClippyContext('journey');
+        setMascotContext('journey');
         break;
       default:
-        setClippyContext('general');
+        setMascotContext('general');
     }
   }, [currentPage]);
 
@@ -79,7 +79,7 @@ const App: React.FC = () => {
                     path="/" 
                     element={
                       <SearchPage 
-                        onClippyContextChange={setClippyContext}
+                        onMascotContextChange={setMascotContext}
                       />
                     } 
                   />
@@ -87,7 +87,7 @@ const App: React.FC = () => {
                     path="/search" 
                     element={
                       <SearchPage 
-                        onClippyContextChange={setClippyContext}
+                        onMascotContextChange={setMascotContext}
                       />
                     } 
                   />
@@ -95,7 +95,7 @@ const App: React.FC = () => {
                     path="/accessibility" 
                     element={
                       <AccessibilityPage 
-                        onClippyContextChange={setClippyContext}
+                        onMascotContextChange={setMascotContext}
                       />
                     } 
                   />
@@ -103,27 +103,27 @@ const App: React.FC = () => {
                     path="/journey" 
                     element={
                       <LearningJourneyPage 
-                        onClippyContextChange={setClippyContext}
+                        onMascotContextChange={setMascotContext}
                       />
                     } 
                   />
                 </Routes>
               </main>
 
-              {/* Clippy Assistant */}
-              <Clippy
-                visible={showClippy}
-                onClose={() => setShowClippy(false)}
+              {/* Microsoft Learn Mascot Assistant */}
+              <LearnMascot
+                visible={showMascot}
+                onClose={() => setShowMascot(false)}
                 position="bottom-right"
                 size="medium"
-                helpContext={clippyContext}
+                helpContext={mascotContext}
               />
 
-              {/* Show Clippy toggle button when hidden */}
-              {!showClippy && (
+              {/* Show Learn Mascot toggle button when hidden */}
+              {!showMascot && (
                 <button
-                  className="show-clippy-btn"
-                  onClick={() => setShowClippy(true)}
+                  className="show-mascot-btn"
+                  onClick={() => setShowMascot(true)}
                   style={{
                     position: 'fixed',
                     bottom: '20px',
@@ -139,10 +139,10 @@ const App: React.FC = () => {
                     boxShadow: '0 4px 12px rgba(0, 120, 212, 0.3)',
                     zIndex: 999
                   }}
-                  aria-label="Show Clippy assistant"
-                  title="Show Clippy assistant"
+                  aria-label="Show Microsoft Learn Mascot assistant"
+                  title="Show Microsoft Learn Mascot assistant"
                 >
-                  📎
+                  🤖
                 </button>
               )}
             </div>

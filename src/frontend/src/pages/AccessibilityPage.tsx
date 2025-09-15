@@ -1,13 +1,13 @@
 import React from 'react';
 
 interface AccessibilityPageProps {
-  onClippyContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
 }
 
-const AccessibilityPage: React.FC<AccessibilityPageProps> = ({ onClippyContextChange }) => {
+const AccessibilityPage: React.FC<AccessibilityPageProps> = ({ onMascotContextChange }) => {
   React.useEffect(() => {
-    onClippyContextChange('accessibility');
-  }, [onClippyContextChange]);
+    onMascotContextChange('accessibility');
+  }, [onMascotContextChange]);
 
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>

@@ -1,13 +1,13 @@
 import React from 'react';
 
 interface LearningJourneyPageProps {
-  onClippyContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
 }
 
-const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onClippyContextChange }) => {
+const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotContextChange }) => {
   React.useEffect(() => {
-    onClippyContextChange('journey');
-  }, [onClippyContextChange]);
+    onMascotContextChange('journey');
+  }, [onMascotContextChange]);
 
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
