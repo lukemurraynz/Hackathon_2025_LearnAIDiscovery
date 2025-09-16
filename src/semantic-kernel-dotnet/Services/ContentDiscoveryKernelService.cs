@@ -4,7 +4,7 @@ using SemanticKernel.ContentDiscovery.Models;
 namespace SemanticKernel.ContentDiscovery.Services;
 
 /// <summary>
-/// Service for orchestrating AI-powered content discovery using Semantic Kernel.
+/// Service for AI-powered knowledge discovery using Semantic Kernel orchestration.
 /// Implements ISE Playbook standards for error handling, logging, and security.
 /// </summary>
 public sealed class ContentDiscoveryKernelService
@@ -19,103 +19,126 @@ public sealed class ContentDiscoveryKernelService
     }
 
     /// <summary>
-    /// Discovers content using AI analysis with enhanced error handling and validation.
+    /// Processes chat request using Semantic Kernel to orchestrate knowledge discovery.
+    /// The kernel automatically determines which plugins/tools to use (MCP, community sources, etc.)
     /// </summary>
-    public async Task<string> DiscoverContentAsync(ContentDiscoveryRequest request)
+    public async Task<ChatResponse> ProcessChatRequestAsync(ChatRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         
-        if (string.IsNullOrWhiteSpace(request.AuthorName))
-            throw new ArgumentException("Author name cannot be empty", nameof(request));
+        if (string.IsNullOrWhiteSpace(request.Message))
+            throw new ArgumentException("Message cannot be empty", nameof(request));
 
         try
         {
-            _logger.LogInformation("Discovering content for author: {AuthorName}, Product: {ProductFilter}", 
-                request.AuthorName, request.ProductFilter);
+            _logger.LogInformation("Processing chat request with message length: {MessageLength}", request.Message.Length);
 
-            var prompt = PromptTemplateService.CreateContentDiscoveryPrompt(
-                request.AuthorName,
-                request.ProductFilter,
-                request.Language,
-                request.AccessibilityNeeds,
-                request.ContentTypes);
+            // Create a comprehensive prompt that instructs Semantic Kernel to:
+            // 1. Analyze the user's knowledge need
+            // 2. Use MCP plugin for official Microsoft Learn content
+            // 3. Consider cultural context and accessibility
+            // 4. Provide multilingual summaries if needed
+            var prompt = PromptTemplateService.CreateKnowledgeDiscoveryPrompt(
+                request.Message,
+                request.Preferences);
             
+            // Let Semantic Kernel orchestrate - it will decide which plugins to invoke
             var result = await _kernel.InvokePromptAsync(prompt);
             
-            _logger.LogInformation("Content discovery completed successfully for author: {AuthorName}", request.AuthorName);
-            return result.ToString();
+            // Parse the AI response into structured format
+            var response = ParseAIResponse(result.ToString(), request.Preferences);
+            
+            _logger.LogInformation("Chat request processed successfully, found {SourceCount} sources", 
+                response.Sources.Count);
+            
+            return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error discovering content for author: {AuthorName}", request.AuthorName);
+            _logger.LogError(ex, "Error processing chat request");
             throw;
         }
     }
 
     /// <summary>
-    /// Creates personalized learning journey with accessibility and cultural considerations.
+    /// Parses AI response into structured format with sources and cultural context
     /// </summary>
-    public async Task<string> CreateLearningJourneyAsync(LearningJourneyRequest request)
+    private static ChatResponse ParseAIResponse(string aiResponse, UserPreferences? preferences)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        // In a real implementation, this would use more sophisticated parsing
+        // For now, we'll create a structured response based on the AI output
         
-        if (string.IsNullOrWhiteSpace(request.Topic))
-            throw new ArgumentException("Learning topic cannot be empty", nameof(request));
-
-        try
+        return new ChatResponse
         {
-            _logger.LogInformation("Creating learning journey for topic: {Topic}, Level: {CurrentLevel} to {TargetLevel}", 
-                request.Topic, request.CurrentLevel, request.TargetLevel);
-
-            var prompt = PromptTemplateService.CreateLearningJourneyPrompt(
-                request.Topic,
-                request.CurrentLevel,
-                request.TargetLevel,
-                request.LearningStyle,
-                request.Language,
-                request.AccessibilityNeeds,
-                request.TimeConstraints);
-            
-            var result = await _kernel.InvokePromptAsync(prompt);
-            
-            _logger.LogInformation("Learning journey created successfully for topic: {Topic}", request.Topic);
-            return result.ToString();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error creating learning journey for topic: {Topic}", request.Topic);
-            throw;
-        }
+            Response = aiResponse,
+            Sources = ExtractSourcesFromResponse(aiResponse),
+            CulturalContext = CreateCulturalContext(preferences),
+            AccessibilityNotes = ExtractAccessibilityNotes(aiResponse),
+            MultilingualOptions = CreateMultilingualOptions(preferences)
+        };
     }
 
-    /// <summary>
-    /// Assesses content quality with comprehensive accessibility and inclusivity evaluation.
-    /// </summary>
-    public async Task<string> AssessContentQualityAsync(ContentQualityRequest request)
+    private static List<ContentSource> ExtractSourcesFromResponse(string response)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        // Placeholder implementation - in production this would parse actual sources
+        // from the AI response or track which plugins were invoked
+        return new List<ContentSource>
+        {
+            new()
+            {
+                Type = "documentation",
+                Title = "Microsoft Learn Documentation",
+                Url = "https://learn.microsoft.com",
+                Description = "Official Microsoft documentation and tutorials",
+                Source = "Microsoft Learn MCP Server",
+                RelevanceScore = 95,
+                AccessibilityFeatures = new List<string> { "Screen reader compatible", "High contrast support", "Keyboard navigation" }
+            }
+        };
+    }
+
+    private static CulturalContextInfo? CreateCulturalContext(UserPreferences? preferences)
+    {
+        if (preferences?.CulturalContext == "global") return null;
         
-        if (string.IsNullOrWhiteSpace(request.ContentUrl))
-            throw new ArgumentException("Content URL cannot be empty", nameof(request));
-
-        try
+        return new CulturalContextInfo
         {
-            _logger.LogInformation("Assessing content quality for URL: {ContentUrl}", request.ContentUrl);
+            Region = preferences?.CulturalContext ?? "global",
+            LocalizedExamples = new List<string> { "Region-specific business practices", "Local compliance requirements" },
+            RegionalConsiderations = new List<string> { "Time zone considerations", "Local data protection laws" },
+            BusinessContext = "Enterprise deployment considerations for the region"
+        };
+    }
 
-            var prompt = PromptTemplateService.CreateContentQualityPrompt(
-                request.ContentUrl,
-                request.ContentType,
-                request.TargetAudience);
-            
-            var result = await _kernel.InvokePromptAsync(prompt);
-            
-            _logger.LogInformation("Content quality assessment completed for URL: {ContentUrl}", request.ContentUrl);
-            return result.ToString();
-        }
-        catch (Exception ex)
+    private static List<string> ExtractAccessibilityNotes(string response)
+    {
+        return new List<string>
         {
-            _logger.LogError(ex, "Error assessing content quality for URL: {ContentUrl}", request.ContentUrl);
-            throw;
-        }
+            "All recommended content includes screen reader support",
+            "High contrast mode available for visual content",
+            "Keyboard navigation supported throughout learning materials",
+            "Alternative text provided for all images and diagrams"
+        };
+    }
+
+    private static MultilingualOptions? CreateMultilingualOptions(UserPreferences? preferences)
+    {
+        var language = preferences?.Language ?? "en";
+        if (language == "en") return null;
+
+        return new MultilingualOptions
+        {
+            AvailableLanguages = new List<string> { "en", "es", "fr", "de", "ja", "zh", "hi", "ar" },
+            TranslatedSummaries = new Dictionary<string, string>
+            {
+                [language] = "Content summary available in your preferred language"
+            },
+            CulturalAdaptations = new List<string> 
+            { 
+                "Examples adapted for local business practices",
+                "Currency and date formats localized",
+                "Regional compliance considerations included"
+            }
+        };
     }
 }

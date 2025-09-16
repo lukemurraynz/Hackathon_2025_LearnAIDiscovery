@@ -2,71 +2,85 @@ using System.Text.Json.Serialization;
 
 namespace SemanticKernel.ContentDiscovery.Models;
 
-public class ContentDiscoveryRequest
+/// <summary>
+/// Request for intelligent chat-based content discovery and learning guidance
+/// </summary>
+public class ChatRequest
 {
-    [JsonPropertyName("authorName")]
-    public string AuthorName { get; set; } = string.Empty;
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = string.Empty;
 
-    [JsonPropertyName("productFilter")]
-    public string ProductFilter { get; set; } = "all";
+    [JsonPropertyName("preferences")]
+    public UserPreferences? Preferences { get; set; }
+}
 
+/// <summary>
+/// User preferences for content discovery and cultural adaptation
+/// </summary>
+public class UserPreferences
+{
     [JsonPropertyName("language")]
     public string Language { get; set; } = "en";
 
+    [JsonPropertyName("culturalContext")]
+    public string CulturalContext { get; set; } = "global";
+
     [JsonPropertyName("accessibilityNeeds")]
     public List<string> AccessibilityNeeds { get; set; } = new();
-
-    [JsonPropertyName("contentTypes")]
-    public List<string> ContentTypes { get; set; } = new();
-}
-
-public class LearningJourneyRequest
-{
-    [JsonPropertyName("topic")]
-    public string Topic { get; set; } = string.Empty;
-
-    [JsonPropertyName("currentLevel")]
-    public string CurrentLevel { get; set; } = "beginner";
-
-    [JsonPropertyName("targetLevel")]
-    public string TargetLevel { get; set; } = "advanced";
 
     [JsonPropertyName("learningStyle")]
     public string LearningStyle { get; set; } = "mixed";
 
-    [JsonPropertyName("language")]
-    public string Language { get; set; } = "en";
+    [JsonPropertyName("experienceLevel")]
+    public string ExperienceLevel { get; set; } = "intermediate";
 
-    [JsonPropertyName("accessibilityNeeds")]
-    public List<string> AccessibilityNeeds { get; set; } = new();
-
-    [JsonPropertyName("timeConstraints")]
-    public string TimeConstraints { get; set; } = "flexible";
+    [JsonPropertyName("contentTypes")]
+    public List<string> PreferredContentTypes { get; set; } = new();
 }
 
-public class ContentQualityRequest
+/// <summary>
+/// Response from the chat endpoint with comprehensive knowledge discovery
+/// </summary>
+public class ChatResponse
 {
-    [JsonPropertyName("contentUrl")]
-    public string ContentUrl { get; set; } = string.Empty;
-
-    [JsonPropertyName("contentType")]
-    public string ContentType { get; set; } = string.Empty;
-
-    [JsonPropertyName("targetAudience")]
-    public string TargetAudience { get; set; } = "general";
+    public string Response { get; set; } = string.Empty;
+    public List<ContentSource> Sources { get; set; } = new();
+    public CulturalContextInfo? CulturalContext { get; set; }
+    public List<string> AccessibilityNotes { get; set; } = new();
+    public MultilingualOptions? MultilingualOptions { get; set; }
 }
 
-public class MCPSearchRequest
+/// <summary>
+/// Information about content sources discovered
+/// </summary>
+public class ContentSource
 {
-    [JsonPropertyName("query")]
-    public string Query { get; set; } = string.Empty;
-
-    [JsonPropertyName("maxResults")]
-    public int MaxResults { get; set; } = 10;
-}
-
-public class MCPFetchRequest
-{
-    [JsonPropertyName("url")]
+    public string Type { get; set; } = string.Empty; // "documentation", "video", "tutorial", "community"
+    public string Title { get; set; } = string.Empty;
     public string Url { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Source { get; set; } = string.Empty; // "Microsoft Learn", "YouTube", "GitHub", etc.
+    public int RelevanceScore { get; set; }
+    public List<string> AccessibilityFeatures { get; set; } = new();
+}
+
+/// <summary>
+/// Cultural context and adaptation information
+/// </summary>
+public class CulturalContextInfo
+{
+    public string Region { get; set; } = string.Empty;
+    public List<string> LocalizedExamples { get; set; } = new();
+    public List<string> RegionalConsiderations { get; set; } = new();
+    public string BusinessContext { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Multilingual support and translation options
+/// </summary>
+public class MultilingualOptions
+{
+    public List<string> AvailableLanguages { get; set; } = new();
+    public Dictionary<string, string> TranslatedSummaries { get; set; } = new();
+    public List<string> CulturalAdaptations { get; set; } = new();
 }

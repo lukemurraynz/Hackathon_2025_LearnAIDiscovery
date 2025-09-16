@@ -28,85 +28,92 @@ public static class PromptTemplateService
         """;
 
     /// <summary>
-    /// Creates an optimized content discovery prompt with anti-hallucination safeguards.
+    /// Creates an optimized knowledge discovery prompt that focuses on content understanding
+    /// and cultural adaptation rather than author-specific searches.
     /// </summary>
-    public static string CreateContentDiscoveryPrompt(
-        string authorName,
-        string productFilter,
-        string language,
-        IEnumerable<string> accessibilityNeeds,
-        IEnumerable<string> contentTypes)
+    public static string CreateKnowledgeDiscoveryPrompt(
+        string knowledgeQuery,
+        UserPreferences? preferences)
     {
         var prompt = new StringBuilder();
         
         prompt.AppendLine(SystemInstructions);
         prompt.AppendLine();
         
-        prompt.AppendLine("TASK: Content Discovery Analysis");
-        prompt.AppendLine("Analyze content discovery requirements and provide structured recommendations.");
+        prompt.AppendLine("TASK: Knowledge Discovery & Cultural Adaptation");
+        prompt.AppendLine("Find, analyze, and adapt Microsoft Learn knowledge to be digestible and culturally appropriate.");
         prompt.AppendLine();
         
         // Input validation and sanitization
-        var sanitizedAuthor = SanitizeInput(authorName);
-        var sanitizedProduct = SanitizeInput(productFilter);
-        var sanitizedLanguage = SanitizeInput(language);
+        var sanitizedQuery = SanitizeInput(knowledgeQuery);
+        var language = preferences?.Language ?? "en";
+        var culturalContext = preferences?.CulturalContext ?? "global";
         
-        prompt.AppendLine("INPUT PARAMETERS:");
-        prompt.AppendLine($"- Author/Creator: {sanitizedAuthor}");
-        prompt.AppendLine($"- Product Focus: {sanitizedProduct}");
-        prompt.AppendLine($"- Language: {sanitizedLanguage}");
-        prompt.AppendLine($"- Accessibility Requirements: {string.Join(", ", accessibilityNeeds.Select(SanitizeInput))}");
-        prompt.AppendLine($"- Content Types: {string.Join(", ", contentTypes.Select(SanitizeInput))}");
+        prompt.AppendLine("KNOWLEDGE REQUEST:");
+        prompt.AppendLine($"- Query: {sanitizedQuery}");
+        prompt.AppendLine($"- Language: {SanitizeInput(language)}");
+        prompt.AppendLine($"- Cultural Context: {SanitizeInput(culturalContext)}");
+        prompt.AppendLine($"- Learning Style: {SanitizeInput(preferences?.LearningStyle ?? "mixed")}");
+        prompt.AppendLine($"- Experience Level: {SanitizeInput(preferences?.ExperienceLevel ?? "intermediate")}");
+        if (preferences?.AccessibilityNeeds?.Any() == true)
+        {
+            prompt.AppendLine($"- Accessibility Needs: {string.Join(", ", preferences.AccessibilityNeeds.Select(SanitizeInput))}");
+        }
         prompt.AppendLine();
         
-        prompt.AppendLine("CONTENT ANALYSIS FRAMEWORK:");
-        prompt.AppendLine("1. SOURCE IDENTIFICATION:");
-        prompt.AppendLine("   - Microsoft Learn official documentation");
-        prompt.AppendLine("   - Microsoft Training modules");
-        prompt.AppendLine("   - Microsoft Learn code samples");
-        prompt.AppendLine("   - Community contributions (clearly marked)");
+        prompt.AppendLine("KNOWLEDGE DISCOVERY FRAMEWORK:");
+        prompt.AppendLine("1. CONTENT UNDERSTANDING:");
+        prompt.AppendLine("   - Break down complex concepts into digestible parts");
+        prompt.AppendLine("   - Identify prerequisite knowledge and dependencies");
+        prompt.AppendLine("   - Map learning progression from basic to advanced");
+        prompt.AppendLine("   - Connect concepts to real-world applications");
         prompt.AppendLine();
         
-        prompt.AppendLine("2. CONTENT CLASSIFICATION:");
-        prompt.AppendLine("   - Content Type: [Documentation|Training|Video|Blog|Code Sample]");
-        prompt.AppendLine("   - Difficulty Level: [Beginner 100-150|Intermediate 150-250|Advanced 250-300]");
-        prompt.AppendLine("   - Product Category: [Azure|Microsoft 365|Power Platform|Development Tools]");
+        prompt.AppendLine("2. CULTURAL ADAPTATION:");
+        prompt.AppendLine($"   - Adapt examples for {culturalContext} context");
+        prompt.AppendLine("   - Consider regional business practices and compliance");
+        prompt.AppendLine("   - Adjust communication style for cultural preferences");
+        prompt.AppendLine("   - Include relevant local use cases and scenarios");
         prompt.AppendLine();
         
-        prompt.AppendLine("3. ACCESSIBILITY EVALUATION:");
-        prompt.AppendLine("   - WCAG 2.1 Compliance Level: [A|AA|AAA|Unknown]");
-        prompt.AppendLine("   - Available Features: [Captions|Transcripts|Screen Reader|High Contrast]");
-        prompt.AppendLine("   - Accessibility Gaps: [List specific issues if known]");
+        prompt.AppendLine("3. MULTILINGUAL SUPPORT:");
+        prompt.AppendLine($"   - Primary language: {language}");
+        prompt.AppendLine("   - Explain technical terms in accessible language");
+        prompt.AppendLine("   - Provide translations for key concepts if needed");
+        prompt.AppendLine("   - Consider right-to-left reading patterns if applicable");
         prompt.AppendLine();
         
-        prompt.AppendLine("4. QUALITY INDICATORS:");
-        prompt.AppendLine("   - Publication/Update Date: [Use 'PLACEHOLDER:' for examples]");
-        prompt.AppendLine("   - Author Credentials: [Microsoft Employee|MVP|Community|Unknown]");
-        prompt.AppendLine("   - Content Freshness: [Current|Needs Review|Outdated]");
+        prompt.AppendLine("4. LEARNING STYLE ACCOMMODATION:");
+        prompt.AppendLine("   - Visual: Include diagrams, flowcharts, and visual metaphors");
+        prompt.AppendLine("   - Auditory: Suggest discussion points and verbal explanations");
+        prompt.AppendLine("   - Kinesthetic: Recommend hands-on exercises and experiments");
+        prompt.AppendLine("   - Reading/Writing: Provide structured notes and documentation");
         prompt.AppendLine();
         
-        prompt.AppendLine("OUTPUT FORMAT:");
-        prompt.AppendLine("Provide structured JSON with the following schema:");
-        prompt.AppendLine("""
-            {
-              "contentItems": [
-                {
-                  "id": "unique-identifier",
-                  "title": "Content Title",
-                  "url": "PLACEHOLDER:https://learn.microsoft.com/...",
-                  "contentType": "Documentation|Training|Video|Blog|Code",
-                  "difficultyLevel": 100-300,
-                  "productCategory": "Azure|M365|PowerPlatform|DevTools",
-                  "accessibilityCompliance": "A|AA|AAA|Unknown",
-                  "availableLanguages": ["en", "es", "fr"],
-                  "lastVerified": "Information requires verification",
-                  "summary": "Brief description focusing on factual content"
-                }
-              ],
-              "searchStrategy": "Description of recommended search approach",
-              "confidenceLevel": "High|Medium|Low based on available information"
-            }
-            """);
+        prompt.AppendLine("5. ACCESSIBILITY INTEGRATION:");
+        prompt.AppendLine("   - Use clear, simple language avoiding jargon");
+        prompt.AppendLine("   - Structure information with clear headings and lists");
+        prompt.AppendLine("   - Provide alternative explanations for complex concepts");
+        prompt.AppendLine("   - Include step-by-step guidance with checkpoints");
+        prompt.AppendLine();
+        
+        prompt.AppendLine("RESPONSE FORMAT:");
+        prompt.AppendLine("Provide a comprehensive explanation that:");
+        prompt.AppendLine("1. Explains the concept clearly in accessible language");
+        prompt.AppendLine("2. Breaks down complex ideas into understandable parts");
+        prompt.AppendLine("3. Provides relevant examples for the cultural context");
+        prompt.AppendLine("4. Suggests learning resources from Microsoft Learn");
+        prompt.AppendLine("5. Includes practical next steps and exercises");
+        prompt.AppendLine();
+        
+        prompt.AppendLine("Format your response as a conversational explanation that:");
+        prompt.AppendLine("- Uses clear, jargon-free language");
+        prompt.AppendLine("- Includes cultural context and relevant examples");
+        prompt.AppendLine("- Provides a logical learning progression");
+        prompt.AppendLine("- Suggests hands-on activities when appropriate");
+        prompt.AppendLine("- Mentions accessibility considerations");
+        prompt.AppendLine("- References official Microsoft Learn resources");
+        prompt.AppendLine();
         
         prompt.AppendLine(AntiHallucinationFooter);
         
