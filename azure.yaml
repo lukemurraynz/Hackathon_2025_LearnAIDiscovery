@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: microsoft-learn-ai-discovery
+metadata:
+  template: microsoft-learn-ai-discovery@0.0.1-beta
+
+services:
+  # .NET Semantic Kernel API Backend
+  api:
+    project: ./src/semantic-kernel-dotnet
+    host: containerapp
+    language: dotnet
+    docker:
+      path: ./Dockerfile
+      context: ./src/semantic-kernel-dotnet
+
+  # React Frontend Web Application  
+  web:
+    project: ./src/frontend
+    host: staticwebapp
+    language: ts
+    dist: ./dist
+
+# Azure resource configuration
+infra:
+  provider: bicep
+  path: infra
+
+# Hooks for custom deployment logic
+hooks:
+  predeploy:
+    shell: sh
+    run: |
+      echo "Preparing deployment..."
+      echo "Building .NET backend..."
+      cd src/semantic-kernel-dotnet && dotnet publish -c Release -o ../../dist/api
+      echo "Building React frontend..."
+      cd src/frontend && npm ci && npm run build
+    continueOnError: false
+    
+  postdeploy:
+    shell: sh
+    run: |
+      echo "Deployment completed successfully!"
+      echo "Frontend URL: $WEB_URI"
+      echo "API URL: $API_URI"
+      echo "Health Check: $API_URI/health"
+    continueOnError: true

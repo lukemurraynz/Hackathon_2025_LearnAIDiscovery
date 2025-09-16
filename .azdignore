@@ -1,0 +1,18 @@
+# Azure Developer CLI environments
+.azure/
+
+# Environment-specific files
+.env
+.env.local
+.env.*.local
+
+# Deployment outputs
+dist/
+build/
+
+# Azure deployment artifacts
+*.deployment
+deployments/
+
+# Container build contexts
+**/.docker/
