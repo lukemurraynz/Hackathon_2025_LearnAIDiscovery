@@ -93,7 +93,6 @@ frontend          # Navigate to frontend directory
 
 ## Project Structure
 
-- `/src/copilot-prompts/` - M365 Copilot prompt templates
 - `/src/semantic-kernel-dotnet/` - C# Semantic Kernel backend with ASP.NET Core API
 - `/src/browser-extension/` - Chrome/Edge extension with AI features
 - `/src/frontend/` - React web application
