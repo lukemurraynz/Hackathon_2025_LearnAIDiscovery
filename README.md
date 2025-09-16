@@ -2,6 +2,79 @@
 
 An AI-powered system for discovering, aggregating, and providing personalized learning journeys for Microsoft Learn content across multiple sources, languages, and learning styles.
 
+## 🚀 Quick Deploy with Azure Developer CLI
+
+### Prerequisites
+
+- [Azure Developer CLI (azd)](https://aka.ms/azd-install)
+- [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
+- Azure subscription with Contributor access
+- OpenAI API key
+
+### One-Command Deployment
+
+```bash
+# Clone and deploy
+git clone https://github.com/lukemurraynz/temp.git
+cd temp
+azd up
+```
+
+The deployment will prompt you for:
+- Environment name (e.g., `dev`, `prod`)
+- Azure location (e.g., `eastus2`)
+- Azure subscription
+- OpenAI API key
+
+## 📋 Manual Setup
+
+### 1. Environment Configuration
+
+```bash
+# Create a new environment
+azd env new <environment-name>
+
+# Set required configuration
+azd env set AZURE_LOCATION "eastus2"
+azd env set OPENAI_API_KEY "<your-openai-api-key>"
+```
+
+### 2. Deploy Infrastructure and Applications
+
+```bash
+# Deploy everything
+azd up
+
+# Or deploy individually
+azd provision  # Deploy infrastructure only
+azd deploy     # Deploy applications only
+```
+
+### 3. Verify Deployment
+
+```bash
+# Check deployment status
+azd show
+
+# Get service URLs
+azd env get-values
+```
+
+## 🏗️ Architecture
+
+The Azure deployment includes:
+
+### Core Services
+- **Azure Container Apps**: Hosts the .NET Semantic Kernel API
+- **Azure Static Web Apps**: Hosts the React frontend
+- **Azure Container Registry**: Stores container images
+- **Azure Key Vault**: Manages secrets securely
+
+### Supporting Services
+- **Log Analytics Workspace**: Centralized logging
+- **Application Insights**: Application performance monitoring
+- **Managed Identities**: Secure service-to-service authentication
+
 ## Overview
 
 This system addresses the challenge of Microsoft Learn content being spread across various platforms (YouTube, Microsoft Learn documentation, blog sites) and provides an intelligent aggregation and discovery solution with accessibility and multilingual support.
@@ -38,20 +111,15 @@ This system addresses the challenge of Microsoft Learn content being spread acro
 └───────┘  └─────────┘  └─────────────────┘  └───────┘  └───────────┘
 ```
 
-## 🚀 Quick Start
+## 🛠️ Development Environment
 
 ### Option 1: GitHub Codespaces (Recommended)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/lukemurraynz/temp?quickstart=1)
-
-1. Click the Codespaces badge above
-2. Wait 3-5 minutes for the environment to initialize
-3. Start developing immediately with all tools pre-configured!
 
 ### Option 2: VS Code Dev Containers
 1. Install [VS Code](https://code.visualstudio.com/) and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 2. Clone this repository
 3. Open in VS Code and press `F1` → "Dev Containers: Reopen in Container"
-4. Wait for the container to build (first time only)
 
 ### Option 3: Local Development
 Requires: .NET 8.0 SDK, Node.js 20+, Git
@@ -65,44 +133,68 @@ cd temp
 npm run dev
 ```
 
-## 🛠️ Development Environment
-
-The project includes a comprehensive development container with:
-
-- **.NET 8.0 SDK** with Semantic Kernel support
-- **Node.js 20** with npm, yarn, and pnpm
-- **TypeScript, ESLint, Prettier** for code quality
-- **VS Code extensions** for optimal development experience
-- **Accessibility tools** and WCAG 2.1 AA compliance checking
-- **Azure CLI & GitHub CLI** for deployment and integration
-- **Docker-in-Docker** for container builds
-
-### Available Commands
-```bash
-# Start individual services
-start-api         # Start .NET Semantic Kernel backend
-start-frontend    # Start React development server
-start-extension   # Start browser extension development
-
-# Development tasks
-build-all         # Build all projects
-test-all          # Run all tests
-api               # Navigate to backend directory
-frontend          # Navigate to frontend directory
-```
-
 ## Project Structure
 
 - `/src/semantic-kernel-dotnet/` - C# Semantic Kernel backend with ASP.NET Core API
 - `/src/browser-extension/` - Chrome/Edge extension with AI features
 - `/src/frontend/` - React web application
+- `/infra/` - Azure infrastructure as code (Bicep)
 - `/docs/` - Documentation and guides
 - `/.devcontainer/` - Development container configuration
 
-## Getting Started
+## 💡 Development Workflow
 
-See individual component READMEs for setup instructions.
+### Local Development
+```bash
+# Start backend
+cd src/semantic-kernel-dotnet && dotnet run
 
-## Contributing
+# Start frontend (in another terminal)
+cd src/frontend && npm run dev
+```
 
-Please read our contributing guidelines before submitting pull requests.
+### Deploy Changes
+```bash
+# Deploy all changes
+azd deploy
+
+# Deploy specific service
+azd deploy api
+azd deploy web
+```
+
+## 📚 Documentation
+
+- [Azure Deployment Guide](./docs/AZURE_DEPLOYMENT.md) - Comprehensive deployment instructions
+- [Infrastructure Overview](./infra/README.md) - Infrastructure architecture and configuration
+- [Accessibility Guide](./docs/ACCESSIBILITY.md) - Accessibility features and compliance
+
+## 🔧 Configuration
+
+### Environment Variables
+- `OPENAI_API_KEY` - Required for AI functionality
+- `AZURE_LOCATION` - Azure region for deployment
+- `AZURE_ENV_NAME` - Environment name (dev, prod)
+
+### Monitoring
+- Application Insights for telemetry
+- Log Analytics for centralized logging
+- Health checks at `/health` endpoint
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test locally with `azd deploy`
+5. Submit a pull request
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) file for details
+
+## 🆘 Support
+
+- [Azure Developer CLI Documentation](https://docs.microsoft.com/en-us/azure/developer/azure-developer-cli/)
+- [Azure Container Apps Documentation](https://docs.microsoft.com/en-us/azure/container-apps/)
+- [GitHub Issues](https://github.com/lukemurraynz/temp/issues)

@@ -1,4 +1,5 @@
 using System.Text;
+using SemanticKernel.ContentDiscovery.Models;
 
 namespace SemanticKernel.ContentDiscovery.Services;
 

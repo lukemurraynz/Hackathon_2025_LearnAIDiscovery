@@ -1,0 +1,210 @@
+// main.bicep - Root orchestration for Microsoft Learn AI Discovery System
+targetScope = 'resourceGroup'
+
+@minLength(1)
+@maxLength(64)
+@description('Name of the environment for resource naming (e.g., dev, prod)')
+param environmentName string
+
+@minLength(1)
+@description('Primary location for all resources')
+param location string
+
+@description('Id of the principal to assign roles to')
+param principalId string = ''
+
+@description('OpenAI API key for the Semantic Kernel service')
+@secure()
+param openAiApiKey string
+
+@description('OpenAI model ID to use (default: gpt-4)')
+param openAiModelId string = 'gpt-4'
+
+@description('Indicates whether to enable public network access to the container app')
+param containerAppPublicNetworkAccess bool = true
+
+var abbrs = loadJsonContent('./abbreviations.json')
+var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
+var prefix = '${abbrs.resourceGroup}${environmentName}'
+
+// Log Analytics workspace for monitoring
+module logAnalytics 'br/public:avm/res/operational-insights/workspace:0.7.0' = {
+  name: 'logAnalytics'
+  params: {
+    name: '${abbrs.operationalInsightsWorkspaces}${environmentName}-${resourceToken}'
+    location: location
+    dataRetention: environmentName == 'prod' ? 90 : 30
+    enableTelemetry: false
+  }
+}
+
+// Application Insights for telemetry
+module applicationInsights 'br/public:avm/res/insights/component:0.4.1' = {
+  name: 'applicationInsights'
+  params: {
+    name: '${abbrs.insightsComponents}${environmentName}-${resourceToken}'
+    location: location
+    workspaceResourceId: logAnalytics.outputs.resourceId
+    kind: 'web'
+    applicationType: 'web'
+    enableTelemetry: false
+  }
+}
+
+// Azure Container Registry for storing container images
+module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' = {
+  name: 'containerRegistry'
+  params: {
+    name: '${abbrs.containerRegistryRegistries}${environmentName}${resourceToken}'
+    location: location
+    acrSku: 'Basic'
+    acrAdminUserEnabled: true
+    enableTelemetry: false
+  }
+}
+
+// Key Vault for storing secrets
+module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
+  name: 'keyVault'
+  params: {
+    name: '${abbrs.keyVaultVaults}${environmentName}-${resourceToken}'
+    location: location
+    sku: 'standard'
+    enableVaultForDeployment: true
+    enableVaultForTemplateDeployment: true
+    enableVaultForDiskEncryption: true
+    enableRbacAuthorization: true
+    enableSoftDelete: true
+    softDeleteRetentionInDays: environmentName == 'prod' ? 90 : 7
+    enableTelemetry: false
+    secrets: [
+      {
+        name: 'openai-api-key'
+        value: openAiApiKey
+        contentType: 'text/plain'
+      }
+      {
+        name: 'openai-model-id'
+        value: openAiModelId
+        contentType: 'text/plain'
+      }
+      {
+        name: 'applicationinsights-connection-string'
+        value: applicationInsights.outputs.connectionString
+        contentType: 'text/plain'
+      }
+    ]
+  }
+}
+
+// Container Apps Environment
+resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-02-02-preview' = {
+  name: '${abbrs.appManagedEnvironments}${environmentName}-${resourceToken}'
+  location: location
+  properties: {
+    appLogsConfiguration: {
+      destination: 'log-analytics'
+      logAnalyticsConfiguration: {
+        customerId: logAnalytics.outputs.logAnalyticsWorkspaceId
+      }
+    }
+    daprAIConnectionString: applicationInsights.outputs.connectionString
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
+  }
+}
+
+// Container App for the .NET API
+module containerApp './modules/containerApp.bicep' = {
+  name: 'containerApp'
+  params: {
+    name: '${abbrs.appContainerApps}api-${environmentName}-${resourceToken}'
+    location: location
+    managedEnvironmentResourceId: containerAppsEnvironment.id
+    keyVaultName: keyVault.outputs.name
+    containerRegistryName: containerRegistry.outputs.name
+    containerImage: 'mcr.microsoft.com/dotnet/aspnet:8.0' // Placeholder image
+    containerPort: 8080
+    enableIngress: true
+    publicNetworkAccess: containerAppPublicNetworkAccess
+    secrets: [
+      {
+        name: 'openai-api-key'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/openai-api-key'
+        identity: 'system'
+      }
+      {
+        name: 'openai-model-id'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/openai-model-id'
+        identity: 'system'
+      }
+      {
+        name: 'applicationinsights-connection-string'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/applicationinsights-connection-string'
+        identity: 'system'
+      }
+    ]
+    environmentVariables: [
+      {
+        name: 'ASPNETCORE_ENVIRONMENT'
+        value: environmentName == 'prod' ? 'Production' : 'Development'
+      }
+      {
+        name: 'ASPNETCORE_URLS'
+        value: 'http://+:8080'
+      }
+      {
+        name: 'OpenAI__ApiKey'
+        secretRef: 'openai-api-key'
+      }
+      {
+        name: 'OpenAI__ModelId'
+        secretRef: 'openai-model-id'
+      }
+      {
+        name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+        secretRef: 'applicationinsights-connection-string'
+      }
+    ]
+    scaleMinReplicas: environmentName == 'prod' ? 1 : 0
+    scaleMaxReplicas: environmentName == 'prod' ? 10 : 3
+  }
+}
+
+// Static Web App for the React frontend
+resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
+  name: '${abbrs.webStaticSites}${environmentName}-${resourceToken}'
+  location: 'Central US' // Static Web Apps has limited region availability
+  sku: {
+    name: environmentName == 'prod' ? 'Standard' : 'Free'
+    tier: environmentName == 'prod' ? 'Standard' : 'Free'
+  }
+  properties: {
+    stagingEnvironmentPolicy: 'Enabled'
+    allowConfigFileUpdates: true
+    provider: 'DevOps'
+    enterpriseGradeCdnStatus: 'Disabled'
+  }
+}
+
+// Outputs for azd and pipeline usage
+output AZURE_LOCATION string = location
+output AZURE_TENANT_ID string = tenant().tenantId
+output AZURE_RESOURCE_GROUP_NAME string = resourceGroup().name
+
+output API_URI string = containerApp.outputs.uri
+output API_FQDN string = containerApp.outputs.fqdn
+output WEB_URI string = 'https://${staticWebApp.properties.defaultHostname}'
+
+output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
+output AZURE_CONTAINER_REGISTRY_NAME string = containerRegistry.outputs.name
+
+output AZURE_KEY_VAULT_NAME string = keyVault.outputs.name
+output AZURE_KEY_VAULT_ENDPOINT string = keyVault.outputs.uri
+
+output APPLICATIONINSIGHTS_CONNECTION_STRING string = applicationInsights.outputs.connectionString
+output AZURE_LOG_ANALYTICS_WORKSPACE_ID string = logAnalytics.outputs.logAnalyticsWorkspaceId
