@@ -39,6 +39,13 @@ var abbrs = loadJsonContent('./abbreviations.json')
 var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
 var shortToken = substring(resourceToken, 0, 8)
 var primaryDeploymentName = azureOpenAiDeployments[0].name
+// Safe truncated naming helpers
+var rawOpenAIBaseName = toLower('ao${environmentName}${shortToken}')
+// Guarantee max 30 chars (well under 64)
+var openAIAccountName = substring(rawOpenAIBaseName, 0, min(length(rawOpenAIBaseName), 30))
+var rawAcrName = toLower('${abbrs.containerRegistryRegistries}${environmentName}${shortToken}')
+// Guarantee max 40 chars (under 50)
+var acrName = substring(rawAcrName, 0, min(length(rawAcrName), 40))
 
 // Log Analytics workspace for monitoring
 module logAnalytics 'br/public:avm/res/operational-insights/workspace:0.7.0' = {
@@ -68,8 +75,7 @@ module applicationInsights 'br/public:avm/res/insights/component:0.4.1' = {
 module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' = {
   name: 'containerRegistry'
   params: {
-    // ACR name max 50 chars, ensure truncation
-    name: toLower(substring('${abbrs.containerRegistryRegistries}${environmentName}${shortToken}', 0, 48))
+    name: acrName
     location: location
     acrSku: 'Basic'
     acrAdminUserEnabled: true
@@ -79,14 +85,14 @@ module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' =
 
 // Azure OpenAI service for AI functionality with managed identity
 resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
-  name: toLower(substring('aoai-${environmentName}-${shortToken}', 0, 63))
+  name: openAIAccountName
   location: location
   kind: 'OpenAI'
   sku: {
     name: 'S0'
   }
   properties: {
-    customSubDomainName: toLower(substring('aoai-${environmentName}-${shortToken}', 0, 63))
+  customSubDomainName: openAIAccountName
     publicNetworkAccess: 'Enabled'
   }
 }
