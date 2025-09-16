@@ -9,7 +9,7 @@ An AI-powered system for discovering, aggregating, and providing personalized le
 - [Azure Developer CLI (azd)](https://aka.ms/azd-install)
 - [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
 - Azure subscription with Contributor access
-- OpenAI API key
+- Azure OpenAI access (preferred) or OpenAI API key (fallback)
 
 ### One-Command Deployment
 
@@ -24,7 +24,8 @@ The deployment will prompt you for:
 - Environment name (e.g., `dev`, `prod`)
 - Azure location (e.g., `eastus2`)
 - Azure subscription
-- OpenAI API key
+
+> **Note**: This system now uses Azure OpenAI with Managed Identity authentication by default for enhanced security. No API keys are required for the primary authentication method.
 
 ## 📋 Manual Setup
 
@@ -36,7 +37,9 @@ azd env new <environment-name>
 
 # Set required configuration
 azd env set AZURE_LOCATION "eastus2"
-azd env set OPENAI_API_KEY "<your-openai-api-key>"
+
+# Optional: Set OpenAI API key for fallback (if not using Azure OpenAI)
+# azd env set OPENAI_API_KEY "<your-openai-api-key>"
 ```
 
 ### 2. Deploy Infrastructure and Applications
@@ -66,14 +69,26 @@ The Azure deployment includes:
 
 ### Core Services
 - **Azure Container Apps**: Hosts the .NET Semantic Kernel API
+- **Azure OpenAI Service**: AI language model with managed identity authentication
 - **Azure Static Web Apps**: Hosts the React frontend
 - **Azure Container Registry**: Stores container images
-- **Azure Key Vault**: Manages secrets securely
+- **Azure Key Vault**: Manages configuration and secrets securely
 
 ### Supporting Services
 - **Log Analytics Workspace**: Centralized logging
 - **Application Insights**: Application performance monitoring
 - **Managed Identities**: Secure service-to-service authentication
+
+## 🔐 Authentication & Security
+
+The system uses **Azure OpenAI with Managed Identity** as the primary authentication method for enhanced security:
+
+- **Primary**: Azure OpenAI with system-assigned managed identity (no API keys required)
+- **Fallback**: OpenAI with API key (for development/testing)
+- **RBAC**: Container App has "Cognitive Services OpenAI User" role assignment
+- **Zero Trust**: All authentication through Azure AD identity
+
+> For detailed authentication documentation, see [docs/MANAGED_IDENTITY_AUTHENTICATION.md](docs/MANAGED_IDENTITY_AUTHENTICATION.md)
 
 ## Overview
 
