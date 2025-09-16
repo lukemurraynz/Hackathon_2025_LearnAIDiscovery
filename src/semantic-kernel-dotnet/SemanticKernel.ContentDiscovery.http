@@ -1,0 +1,6 @@
+@SemanticKernel.ContentDiscovery_HostAddress = http://localhost:5240
+
+GET {{SemanticKernel.ContentDiscovery_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

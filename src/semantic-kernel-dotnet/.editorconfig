@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "title": "Microsoft Learn Content Discovery - ISE Playbook Compliant",
+    "description": "Development environment configuration following Microsoft ISE Playbook standards",
+    "lastUpdated": "2024-12-19",
+    "compliance": {
+      "isePlaybook": "https://microsoft.github.io/code-with-engineering-playbook/",
+      "codeAnalysis": "Enabled with Microsoft.CodeAnalysis.NetAnalyzers",
+      "security": "Security rules enforced via CodeAnalysis.ruleset",
+      "accessibility": "WCAG 2.1 AA compliance built into all components"
+    }
+  },
+  "development": {
+    "prerequisites": {
+      "dotnet": "8.0 or later",
+      "ide": "Visual Studio 2022 or VS Code with C# extension",
+      "tools": [
+        "Git",
+        "Node.js (for frontend development)",
+        "Docker (optional, for containerized deployment)"
+      ]
+    },
+    "environment": {
+      "variables": {
+        "OPENAI_API_KEY": "Required for AI functionality",
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7000;http://localhost:5000"
+      },
+      "settings": {
+        "codeAnalysis": "Enabled",
+        "treatWarningsAsErrors": true,
+        "nullableContext": "enable"
+      }
+    },
+    "codeQuality": {
+      "analyzers": [
+        "Microsoft.CodeAnalysis.NetAnalyzers",
+        "Microsoft.CodeAnalysis.Analyzers"
+      ],
+      "rules": "CodeAnalysis.ruleset",
+      "standards": [
+        "ISE Playbook coding standards",
+        "C# coding conventions",
+        "Security best practices",
+        "Accessibility guidelines (WCAG 2.1 AA)"
+      ]
+    }
+  },
+  "testing": {
+    "framework": "xUnit",
+    "coverage": {
+      "target": "80%",
+      "tools": ["coverlet", "ReportGenerator"]
+    },
+    "accessibility": {
+      "tools": ["axe-core", "Lighthouse CI"],
+      "standards": "WCAG 2.1 AA"
+    }
+  },
+  "security": {
+    "dependencyScanning": "GitHub Dependabot",
+    "secretScanning": "GitHub Advanced Security",
+    "codeScanning": "GitHub CodeQL",
+    "compliance": [
+      "Input validation on all public APIs",
+      "Secure by default configuration",
+      "No hardcoded secrets",
+      "HTTPS enforcement"
+    ]
+  },
+  "deployment": {
+    "platforms": ["Azure App Service", "Azure Container Instances", "Docker"],
+    "configuration": {
+      "healthChecks": "Enabled",
+      "monitoring": "Application Insights integration ready",
+      "logging": "Structured logging with Serilog support"
+    }
+  },
+  "documentation": {
+    "api": "Swagger/OpenAPI 3.0",
+    "architecture": "C4 model diagrams",
+    "accessibility": "WCAG 2.1 AA compliance documentation",
+    "deployment": "Azure deployment guides"
+  }
+}

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Learn AI Discovery</title>
+    <link rel="stylesheet" href="popup.css">
+    <style>
+        body {
+            width: 400px;
+            min-height: 500px;
+            margin: 0;
+            padding: 16px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .mascot-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .mascot-mini {
+            width: 40px;
+            height: 40px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mascot-mini:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .mascot-robot {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Main body - clean white rounded rectangle */
+        .robot-body {
+            position: absolute;
+            left: 25%;
+            top: 35%;
+            width: 50%;
+            height: 45%;
+            background: linear-gradient(145deg, #ffffff, #f5f5f5);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e8e8e8;
+            z-index: 2;
+        }
+        
+        /* Arms - gray simple lines */
+        .robot-arm-left {
+            position: absolute;
+            left: 8%;
+            top: 50%;
+            width: 15%;
+            height: 2px;
+            background: linear-gradient(to right, #666666, #888888);
+            border-radius: 1px;
+            transform: rotate(-20deg);
+            transform-origin: right center;
+            z-index: 1;
+        }
+        
+        .robot-arm-right {
+            position: absolute;
+            right: 8%;
+            top: 50%;
+            width: 15%;
+            height: 2px;
+            background: linear-gradient(to left, #666666, #888888);
+            border-radius: 1px;
+            transform: rotate(20deg);
+            transform-origin: left center;
+            z-index: 1;
+        }
+
+        /* Legs - simple gray sticks */
+        .robot-leg-left {
+            position: absolute;
+            left: 35%;
+            top: 77%;
+            width: 2px;
+            height: 10%;
+            background: linear-gradient(to bottom, #666666, #888888);
+            border-radius: 1px;
+            z-index: 1;
+        }
+        
+        .robot-leg-right {
+            position: absolute;
+            right: 35%;
+            top: 77%;
+            width: 2px;
+            height: 10%;
+            background: linear-gradient(to bottom, #666666, #888888);
+            border-radius: 1px;
+            z-index: 1;
+        }
+
+        /* Feet - small blue/teal blocks */
+        .robot-foot-left {
+            position: absolute;
+            left: 30%;
+            bottom: 8%;
+            width: 6%;
+            height: 4%;
+            background: linear-gradient(135deg, #00BCF2, #0078d4);
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        
+        .robot-foot-right {
+            position: absolute;
+            right: 30%;
+            bottom: 8%;
+            width: 6%;
+            height: 4%;
+            background: linear-gradient(135deg, #00BCF2, #0078d4);
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        /* Messenger bag/satchel - brown/tan */
+        .robot-bag {
+            position: absolute;
+            left: 55%;
+            top: 42%;
+            width: 15%;
+            height: 20%;
+            background: linear-gradient(135deg, #D2B48C, #CD853F);
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            border: 1px solid #B8860B;
+            z-index: 3;
+        }
+        
+        /* Bag strap */
+        .robot-bag-strap {
+            position: absolute;
+            left: 45%;
+            top: 35%;
+            width: 1px;
+            height: 20%;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            border-radius: 1px;
+            transform: rotate(25deg);
+            transform-origin: top center;
+            z-index: 2;
+        }
+        
+        /* Round glasses - key feature of the new design */
+        .mascot-glasses {
+            position: absolute;
+            top: 15%;
+            left: 25%;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 10;
+        }
+        
+        .glasses-lens {
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border: 2px solid #00A86B;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .glasses-lens .eye {
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle at 30% 30%, #1a1a1a, #000000);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: none;
+            box-shadow: none;
+        }
+        
+        .glasses-lens .eye::before {
+            content: '';
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: white;
+            border-radius: 50%;
+            top: 20%;
+            left: 30%;
+            opacity: 0.9;
+        }
+        
+        .glasses-lens .eye::after {
+            display: none;
+        }
+        
+        .glasses-bridge {
+            width: 3px;
+            height: 1px;
+            background: #00A86B;
+            border-radius: 1px;
+        }
+
+        /* Simple smile */
+        .robot-smile {
+            position: absolute;
+            top: 55%;
+            left: 47%;
+            width: 6px;
+            height: 2px;
+            border: 1px solid #666666;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            z-index: 5;
+        }
+        
+        .header-text {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .header-text h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header-text p {
+            margin: 2px 0 0 0;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        
+        .mascot-speech {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            color: #0078d4;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 10px;
+            max-width: 200px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideDown 0.3s ease-out;
+            z-index: 1000;
+        }
+        
+        .speech-content {
+            text-align: center;
+            line-height: 1.3;
+        }
+        
+        .speech-arrow {
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(255, 255, 255, 0.95);
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.15) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
+        }
+        
+        .mascot-animate {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        .search-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .search-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background: #ffffff;
+            color: #0078d4;
+        }
+        
+        .btn-primary:hover {
+            background: #f3f2f1;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .results-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .results-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+        
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .result-meta {
+            opacity: 0.8;
+            font-size: 10px;
+        }
+        
+        .accessibility-score {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .score-high {
+            background: #107c10;
+            color: white;
+        }
+        
+        .score-medium {
+            background: #ffb900;
+            color: black;
+        }
+        
+        .score-low {
+            background: #d13438;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.8;
+        }
+        
+        .error {
+            background: rgba(209, 52, 56, 0.2);
+            border: 1px solid #d13438;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .btn {
+                transition: none;
+            }
+        }
+        
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            body {
+                background: #000000;
+                color: #ffffff;
+            }
+            
+            .search-section,
+            .results-section {
+                background: #333333;
+                border: 2px solid #ffffff;
+            }
+            
+            .btn-primary {
+                background: #ffffff;
+                color: #000000;
+                border: 2px solid #000000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <!-- Microsoft Learn Mascot Integration -->
+        <div class="mascot-header">
+            <div class="mascot-mini" id="mascotMini">
+                <div class="mascot-robot">
+                    <!-- Microsoft Learn Mascot body structure -->
+                    <div class="robot-body"></div>
+                    <div class="robot-arm-left"></div>
+                    <div class="robot-arm-right"></div>
+                    <div class="robot-leg-left"></div>
+                    <div class="robot-leg-right"></div>
+                    <div class="robot-foot-left"></div>
+                    <div class="robot-foot-right"></div>
+                    <div class="robot-bag"></div>
+                    <div class="robot-bag-strap"></div>
+                    <div class="robot-smile"></div>
+                </div>
+                
+                <!-- Round glasses with eyes -->
+                <div class="mascot-glasses">
+                    <div class="glasses-lens">
+                        <div class="eye"></div>
+                    </div>
+                    <div class="glasses-bridge"></div>
+                    <div class="glasses-lens">
+                        <div class="eye"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-text">
+                <h1>🔍 Microsoft Learn AI Discovery</h1>
+                <p>Intelligent content discovery with accessibility support</p>
+            </div>
+        </div>
+        
+        <!-- Learn Mascot speech bubble -->
+        <div class="mascot-speech" id="mascotSpeech" style="display: none;">
+            <div class="speech-content" id="speechContent">
+                Hi! I'm here to help you discover accessible Microsoft Learn content!
+            </div>
+            <div class="speech-arrow"></div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <h3>🎯 Content Discovery</h3>
+        
+        <div class="form-group">
+            <label for="mvpName">MVP/Author Name:</label>
+            <input type="text" id="mvpName" placeholder="e.g., Luke Murray">
+        </div>
+        
+        <div class="form-group">
+            <label for="productFilter">Product Focus:</label>
+            <select id="productFilter">
+                <option value="">All Products</option>
+                <option value="Azure">Azure</option>
+                <option value="Microsoft 365">Microsoft 365</option>
+                <option value="Power Platform">Power Platform</option>
+                <option value="Visual Studio">Visual Studio</option>
+                <option value="Teams">Teams</option>
+                <option value="SharePoint">SharePoint</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="language">Language Preference:</label>
+            <select id="language">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="ja">Japanese</option>
+                <option value="pt">Portuguese</option>
+                <option value="zh">Chinese (Simplified)</option>
+                <option value="hi">Hindi</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Accessibility Needs:</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="captions" name="accessibility" value="captions">
+                    <label for="captions">Captions</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="transcripts" name="accessibility" value="transcripts">
+                    <label for="transcripts">Transcripts</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="screenReader" name="accessibility" value="screenReader">
+                    <label for="screenReader">Screen Reader</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="highContrast" name="accessibility" value="highContrast">
+                    <label for="highContrast">High Contrast</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-primary" id="discoverBtn">🔍 Discover Content</button>
+            <button class="btn btn-secondary" id="accessibilityCheckBtn">♿ Check Page</button>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <h3>🗺️ Learning Journey</h3>
+        
+        <div class="form-group">
+            <label for="topic">Learning Topic:</label>
+            <input type="text" id="topic" placeholder="e.g., Azure DevOps">
+        </div>
+        
+        <div class="form-group">
+            <label for="currentLevel">Current Level:</label>
+            <select id="currentLevel">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="learningStyle">Learning Style:</label>
+            <select id="learningStyle">
+                <option value="mixed">Mixed</option>
+                <option value="visual">Visual</option>
+                <option value="auditory">Auditory</option>
+                <option value="kinesthetic">Hands-on</option>
+                <option value="reading">Reading/Writing</option>
+            </select>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-primary" id="createJourneyBtn">🗺️ Create Journey</button>
+        </div>
+    </div>
+
+    <div id="resultsSection" class="results-section" style="display: none;">
+        <h3>📊 Results</h3>
+        <div id="resultsContent"></div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
