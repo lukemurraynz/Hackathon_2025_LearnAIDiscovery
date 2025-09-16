@@ -21,7 +21,7 @@
     "i18next": "^25.5.2",
     "react-i18next": "^15.7.3",
     "framer-motion": "^12.23.12",
-    "@microsoft/mgt-react": "^3.0.0",
+    "@microsoft/mgt-react": "^4.6.0",
     "react-query": "^3.39.0"
   },
   "devDependencies": {
