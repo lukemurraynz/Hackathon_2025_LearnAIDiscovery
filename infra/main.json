@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.37.4.10188",
-      "templateHash": "4550393842471279295"
+      "templateHash": "12118951044113209327"
     }
   },
   "parameters": {
@@ -26,9 +26,23 @@
     },
     "azureOpenAiDeploymentName": {
       "type": "string",
-      "defaultValue": "gpt-4",
+      "defaultValue": "gpt-4o",
       "metadata": {
-        "description": "Azure OpenAI model deployment name (default: gpt-4)"
+        "description": "Azure OpenAI model deployment (deployment resource) name (default: gpt-4o)"
+      }
+    },
+    "azureOpenAiModelName": {
+      "type": "string",
+      "defaultValue": "gpt-4o",
+      "metadata": {
+        "description": "Azure OpenAI model name (e.g., gpt-4o, gpt-4o-mini, o3-mini). Default gpt-4o"
+      }
+    },
+    "azureOpenAiModelVersion": {
+      "type": "string",
+      "defaultValue": "2024-05-13",
+      "metadata": {
+        "description": "Azure OpenAI model version. Ensure the version is supported in the chosen region. Default 2024-05-13 for gpt-4o"
       }
     },
     "containerAppPublicNetworkAccess": {
@@ -186,7 +200,8 @@
       "webStaticSites": "stapp-"
     },
     "abbrs": "[variables('$fxv#0')]",
-    "resourceToken": "[toLower(uniqueString(resourceGroup().id, parameters('environmentName'), parameters('location')))]"
+    "resourceToken": "[toLower(uniqueString(resourceGroup().id, parameters('environmentName'), parameters('location')))]",
+    "logAnalyticsWorkspaceId": "[resourceId('Microsoft.OperationalInsights/workspaces', 'logAnalytics')]"
   },
   "resources": [
     {
@@ -210,13 +225,13 @@
       "properties": {
         "model": {
           "format": "OpenAI",
-          "name": "gpt-4",
-          "version": "0613"
+          "name": "[parameters('azureOpenAiModelName')]",
+          "version": "[parameters('azureOpenAiModelVersion')]"
         }
       },
       "sku": {
         "name": "Standard",
-        "capacity": 20
+        "capacity": 5
       },
       "dependsOn": [
         "[resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')))]"
@@ -231,7 +246,8 @@
         "appLogsConfiguration": {
           "destination": "log-analytics",
           "logAnalyticsConfiguration": {
-            "customerId": "[reference(resourceId('Microsoft.Resources/deployments', 'logAnalytics'), '2022-09-01').outputs.logAnalyticsWorkspaceId.value]"
+            "customerId": "[reference(resourceId('Microsoft.Resources/deployments', 'logAnalytics'), '2022-09-01').outputs.logAnalyticsWorkspaceId.value]",
+            "sharedKey": "[listKeys(variables('logAnalyticsWorkspaceId'), '2020-08-01').primarySharedKey]"
           }
         },
         "daprAIConnectionString": "[reference(resourceId('Microsoft.Resources/deployments', 'applicationInsights'), '2022-09-01').outputs.connectionString.value]",

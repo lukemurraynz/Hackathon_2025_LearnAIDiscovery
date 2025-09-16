@@ -40,12 +40,12 @@ var azureOpenAIEndpoint = builder.Configuration["AzureOpenAI:Endpoint"] ??
 
 var azureOpenAIModelId = builder.Configuration["AzureOpenAI:ModelId"] ?? 
                         Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? 
-                        "gpt-4";
+                        "gpt-35-turbo";
 
 var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ?? 
                   Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
-var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-4";
+var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-35-turbo";
 
 // Try Azure OpenAI with Managed Identity first
 if (!string.IsNullOrEmpty(azureOpenAIEndpoint))

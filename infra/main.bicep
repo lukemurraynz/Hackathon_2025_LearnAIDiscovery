@@ -10,20 +10,41 @@ param environmentName string
 @description('Primary location for all resources')
 param location string
 
-@description('Azure OpenAI model deployment name (default: gpt-4)')
-param azureOpenAiDeploymentName string = 'gpt-4'
+@description('Array of Azure OpenAI model deployments to create (multi-model support). First entry treated as primary chat model.')
+param azureOpenAiDeployments array = [
+  {
+    name: 'gpt4o'
+    modelName: 'gpt-4o'
+    modelVersion: '2024-11-20'
+    capacity: 5
+  }
+  {
+    name: 'gpt35'
+    modelName: 'gpt-35-turbo'
+    modelVersion: '0125'
+    capacity: 5
+  }
+  {
+    name: 'embedsmall'
+    modelName: 'text-embedding-3-small'
+    modelVersion: '1'
+    capacity: 30
+  }
+]
 
 @description('Indicates whether to enable public network access to the container app')
 param containerAppPublicNetworkAccess bool = true
 
 var abbrs = loadJsonContent('./abbreviations.json')
 var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
+var shortToken = substring(resourceToken, 0, 8)
+var primaryDeploymentName = azureOpenAiDeployments[0].name
 
 // Log Analytics workspace for monitoring
 module logAnalytics 'br/public:avm/res/operational-insights/workspace:0.7.0' = {
   name: 'logAnalytics'
   params: {
-    name: 'law-${environmentName}-${resourceToken}'
+    name: 'law-${environmentName}-${shortToken}'
     location: location
     dataRetention: environmentName == 'prod' ? 90 : 30
     enableTelemetry: false
@@ -34,7 +55,7 @@ module logAnalytics 'br/public:avm/res/operational-insights/workspace:0.7.0' = {
 module applicationInsights 'br/public:avm/res/insights/component:0.4.1' = {
   name: 'applicationInsights'
   params: {
-    name: '${abbrs.insightsComponents}${environmentName}-${resourceToken}'
+    name: '${abbrs.insightsComponents}${environmentName}-${shortToken}'
     location: location
     workspaceResourceId: logAnalytics.outputs.resourceId
     kind: 'web'
@@ -47,7 +68,8 @@ module applicationInsights 'br/public:avm/res/insights/component:0.4.1' = {
 module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' = {
   name: 'containerRegistry'
   params: {
-    name: '${abbrs.containerRegistryRegistries}${environmentName}${resourceToken}'
+    // ACR name max 50 chars, ensure truncation
+    name: toLower(substring('${abbrs.containerRegistryRegistries}${environmentName}${shortToken}', 0, 48))
     location: location
     acrSku: 'Basic'
     acrAdminUserEnabled: true
@@ -57,40 +79,44 @@ module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' =
 
 // Azure OpenAI service for AI functionality with managed identity
 resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
-  name: 'aoai-${environmentName}-${resourceToken}'
+  name: toLower(substring('aoai-${environmentName}-${shortToken}', 0, 63))
   location: location
   kind: 'OpenAI'
   sku: {
     name: 'S0'
   }
   properties: {
-    customSubDomainName: 'aoai-${environmentName}-${resourceToken}'
+    customSubDomainName: toLower(substring('aoai-${environmentName}-${shortToken}', 0, 63))
     publicNetworkAccess: 'Enabled'
   }
 }
 
 // Azure OpenAI model deployment
-resource azureOpenAIDeployment 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = {
+// Multi-model deployments
+@batchSize(1)
+resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = [for d in azureOpenAiDeployments: {
   parent: azureOpenAI
-  name: azureOpenAiDeploymentName
+  name: d.name
   properties: {
     model: {
       format: 'OpenAI'
-      name: 'gpt-4'
-      version: '0613'
+      name: d.modelName
+      version: d.modelVersion
     }
   }
   sku: {
     name: 'Standard'
-    capacity: 20
+    capacity: int(d.capacity)
   }
-}
+}]
 
 // Key Vault for storing secrets (reduced scope - no longer storing OpenAI API key)
+var keyVaultName = 'kv${take(environmentName, 8)}${shortToken}'
+
 module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
   name: 'keyVault'
   params: {
-    name: 'kv-${environmentName}-${resourceToken}'
+    name: keyVaultName
     location: location
     sku: 'standard'
     enableVaultForDeployment: true
@@ -108,7 +134,7 @@ module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
       }
       {
         name: 'azure-openai-model-id'
-        value: azureOpenAiDeploymentName
+        value: primaryDeploymentName
         contentType: 'text/plain'
       }
       {
@@ -125,12 +151,6 @@ resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-02-02-
   name: '${abbrs.appManagedEnvironments}${environmentName}-${resourceToken}'
   location: location
   properties: {
-    appLogsConfiguration: {
-      destination: 'log-analytics'
-      logAnalyticsConfiguration: {
-        customerId: logAnalytics.outputs.logAnalyticsWorkspaceId
-      }
-    }
     daprAIConnectionString: applicationInsights.outputs.connectionString
     workloadProfiles: [
       {
@@ -164,6 +184,11 @@ module containerApp './modules/containerApp.bicep' = {
       {
         name: 'azure-openai-model-id'
         keyVaultUrl: '${keyVault.outputs.uri}secrets/azure-openai-model-id'
+        identity: 'system'
+      }
+      {
+        name: 'azure-openai-deployments'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/azure-openai-deployments'
         identity: 'system'
       }
       {
@@ -226,7 +251,8 @@ output WEB_URI string = 'https://${staticWebApp.properties.defaultHostname}'
 
 output AZURE_OPENAI_ENDPOINT string = azureOpenAI.properties.endpoint
 output AZURE_OPENAI_NAME string = azureOpenAI.name
-output AZURE_OPENAI_MODEL_ID string = azureOpenAiDeploymentName
+output AZURE_OPENAI_MODEL_ID string = primaryDeploymentName
+output AZURE_OPENAI_DEPLOYMENTS array = azureOpenAiDeployments
 
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
 output AZURE_CONTAINER_REGISTRY_NAME string = containerRegistry.outputs.name

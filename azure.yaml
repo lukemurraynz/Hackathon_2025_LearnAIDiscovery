@@ -17,7 +17,7 @@ services:
       path: ./Dockerfile
       context: .
 
-  # React Frontend Web Application  
+  # React Frontend Web Application
   web:
     project: ./src/frontend
     host: staticwebapp
@@ -40,7 +40,7 @@ hooks:
       echo "Building React frontend..."
       cd src/frontend && npm ci && npm run build
     continueOnError: false
-    
+
   postdeploy:
     shell: sh
     run: |
