@@ -175,7 +175,10 @@ module containerApp './modules/containerApp.bicep' = {
     keyVaultName: keyVault.outputs.name
     containerRegistryName: containerRegistry.outputs.name
     azureOpenAIResourceId: azureOpenAI.id
-    containerImage: 'mcr.microsoft.com/dotnet/aspnet:8.0'
+    // Use the application image pushed to ACR (tag 'latest').
+    // azd build step/tag pattern: <repoName>/api-<envName>:<tag>. We standardize to repository 'microsoft-learn-ai-discovery/api'.
+    // If CI publishes with a different tag add a parameter later; for now latest is acceptable for dev.
+    containerImage: '${containerRegistry.outputs.loginServer}/microsoft-learn-ai-discovery/api:latest'
     containerPort: 8080
     enableIngress: true
     publicNetworkAccess: containerAppPublicNetworkAccess

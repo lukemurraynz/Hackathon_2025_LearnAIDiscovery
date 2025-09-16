@@ -52,7 +52,7 @@ var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-35-turbo";
 
 // Multi-model deployments (optional)
 var deploymentsJson = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENTS");
-List<(string name,string model,string version)> deploymentList = new();
+List<(string name, string model, string version)> deploymentList = new();
 if (!string.IsNullOrWhiteSpace(deploymentsJson))
 {
     try
