@@ -94,21 +94,23 @@ resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
 // Azure OpenAI model deployment
 // Multi-model deployments
 @batchSize(1)
-resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = [for d in azureOpenAiDeployments: {
-  parent: azureOpenAI
-  name: d.name
-  properties: {
-    model: {
-      format: 'OpenAI'
-      name: d.modelName
-      version: d.modelVersion
+resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = [
+  for d in azureOpenAiDeployments: {
+    parent: azureOpenAI
+    name: d.name
+    properties: {
+      model: {
+        format: 'OpenAI'
+        name: d.modelName
+        version: d.modelVersion
+      }
+    }
+    sku: {
+      name: 'Standard'
+      capacity: int(d.capacity)
     }
   }
-  sku: {
-    name: 'Standard'
-    capacity: int(d.capacity)
-  }
-}]
+]
 
 // Key Vault for storing secrets (reduced scope - no longer storing OpenAI API key)
 var keyVaultName = 'kv${take(environmentName, 8)}${shortToken}'

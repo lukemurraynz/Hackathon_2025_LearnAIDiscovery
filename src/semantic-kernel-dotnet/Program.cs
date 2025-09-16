@@ -10,8 +10,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { 
-        Title = "Microsoft Learn Content Discovery API", 
+    c.SwaggerDoc("v1", new()
+    {
+        Title = "Microsoft Learn Content Discovery API",
         Version = "v1",
         Description = "AI-powered content discovery system using Semantic Kernel C#"
     });
@@ -35,14 +36,14 @@ builder.Services.AddKernel();
 builder.Logging.AddConsole().AddDebug();
 
 // Configure AI service with priority: Azure OpenAI (Managed Identity) > OpenAI (API Key)
-var azureOpenAIEndpoint = builder.Configuration["AzureOpenAI:Endpoint"] ?? 
+var azureOpenAIEndpoint = builder.Configuration["AzureOpenAI:Endpoint"] ??
                          Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
 
-var azureOpenAIModelId = builder.Configuration["AzureOpenAI:ModelId"] ?? 
-                        Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? 
+var azureOpenAIModelId = builder.Configuration["AzureOpenAI:ModelId"] ??
+                        Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ??
                         "gpt-35-turbo";
 
-var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ?? 
+var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ??
                   Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
 var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-35-turbo";
@@ -56,14 +57,14 @@ if (!string.IsNullOrEmpty(azureOpenAIEndpoint))
             azureOpenAIModelId,
             azureOpenAIEndpoint,
             new DefaultAzureCredential());
-        
+
         Console.WriteLine("Configured Azure OpenAI with Managed Identity authentication");
     }
     catch (Exception ex)
     {
         Console.WriteLine($"Failed to configure Azure OpenAI with Managed Identity: {ex.Message}");
         Console.WriteLine("Falling back to OpenAI API key...");
-        
+
         // Fallback to OpenAI with API key
         if (!string.IsNullOrEmpty(openAIApiKey) && openAIApiKey != "your-openai-api-key-here")
         {
@@ -114,7 +115,7 @@ using (var scope = app.Services.CreateScope())
     var contentPlugin = scope.ServiceProvider.GetRequiredService<ContentDiscoveryPlugin>();
     var journeyPlugin = scope.ServiceProvider.GetRequiredService<LearningJourneyPlugin>();
     var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
-    
+
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
     kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
@@ -138,18 +139,19 @@ app.UseRouting();
 app.MapControllers();
 
 // Health check endpoint
-app.MapGet("/health", (IServiceProvider serviceProvider) => 
+app.MapGet("/health", (IServiceProvider serviceProvider) =>
 {
     var config = serviceProvider.GetRequiredService<IConfiguration>();
     var azureEndpoint = config["AzureOpenAI:Endpoint"] ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
     var openAIKey = config["OpenAI:ApiKey"] ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    
-    var aiServiceType = !string.IsNullOrEmpty(azureEndpoint) ? "Azure OpenAI (Managed Identity)" : 
-                       (!string.IsNullOrEmpty(openAIKey) && openAIKey != "your-openai-api-key-here") ? "OpenAI (API Key)" : 
+
+    var aiServiceType = !string.IsNullOrEmpty(azureEndpoint) ? "Azure OpenAI (Managed Identity)" :
+                       (!string.IsNullOrEmpty(openAIKey) && openAIKey != "your-openai-api-key-here") ? "OpenAI (API Key)" :
                        "Not Configured";
-    
-    return new { 
-        status = "healthy", 
+
+    return new
+    {
+        status = "healthy",
         timestamp = DateTime.UtcNow,
         service = "Microsoft Learn Content Discovery - Semantic Kernel C#",
         version = "1.0.0",
