@@ -92,7 +92,7 @@ resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
     name: 'S0'
   }
   properties: {
-  customSubDomainName: openAIAccountName
+    customSubDomainName: openAIAccountName
     publicNetworkAccess: 'Enabled'
   }
 }
