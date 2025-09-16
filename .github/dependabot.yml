@@ -1,0 +1,165 @@
+# Dependabot configuration for Microsoft Learn AI Discovery System
+# Automated dependency updates for security, performance, and feature improvements
+
+version: 2
+updates:
+  # Root npm workspace - Main package.json and workspace coordination
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "javascript"
+      - "root-workspace"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+
+  # React Frontend - Modern web application dependencies
+  - package-ecosystem: "npm"
+    directory: "/src/frontend"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps(frontend)"
+      prefix-development: "deps-dev(frontend)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "frontend"
+      - "react"
+      - "typescript"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+    # Accessibility and React-specific ignores for stability
+    ignore:
+      # Major React version updates require manual review
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+
+  # Browser Extension - Lightweight extension dependencies
+  - package-ecosystem: "npm"
+    directory: "/src/browser-extension"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(extension)"
+      prefix-development: "deps-dev(extension)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "browser-extension"
+      - "typescript"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+
+  # C# .NET Backend - Semantic Kernel and enterprise dependencies
+  - package-ecosystem: "nuget"
+    directory: "/src/semantic-kernel-dotnet"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps(backend)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "dotnet"
+      - "semantic-kernel"
+      - "backend"
+      - "csharp"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+    # Critical backend stability - careful with major updates
+    ignore:
+      # Major .NET framework updates require manual planning
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+
+  # Development Container - Docker and DevOps dependencies
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "friday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(devcontainer)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "devcontainer"
+      - "docker"
+      - "development-environment"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+
+  # GitHub Actions - CI/CD workflow dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(actions)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "ci-cd"
+    reviewers:
+      - "lukemurraynz"
+    assignees:
+      - "lukemurraynz"
+    target-branch: "main"
+
+# Security and Quality Notes:
+# - Weekly updates spread across weekdays to avoid overwhelming review capacity
+# - Separate schedules per ecosystem for better tracking and testing
+# - Limited open PRs to maintain manageable review workload
+# - Meaningful labels for automated organization and filtering
+# - Conservative approach for major version updates on critical dependencies
+# - Follows ISE Playbook standards for dependency management and security
+# - Supports accessibility requirements with careful handling of UI framework updates
+# - Enterprise-ready configuration with proper review assignments
