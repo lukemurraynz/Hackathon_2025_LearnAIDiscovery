@@ -20,7 +20,7 @@
     "axios": "^1.0.0",
     "i18next": "^23.0.0",
     "react-i18next": "^13.0.0",
-    "framer-motion": "^10.0.0",
+    "framer-motion": "^12.23.12",
     "@microsoft/mgt-react": "^3.0.0",
     "react-query": "^3.39.0"
   },
