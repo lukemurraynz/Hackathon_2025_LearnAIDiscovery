@@ -98,21 +98,23 @@ resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
 
 // Azure OpenAI Deployments (loop)
 @batchSize(1)
-resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = [for d in azureOpenAiDeployments: {
-  parent: azureOpenAI
-  name: d.name
-  properties: {
-    model: {
-      format: 'OpenAI'
-      name: d.modelName
-      version: d.modelVersion
+resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = [
+  for d in azureOpenAiDeployments: {
+    parent: azureOpenAI
+    name: d.name
+    properties: {
+      model: {
+        format: 'OpenAI'
+        name: d.modelName
+        version: d.modelVersion
+      }
+    }
+    sku: {
+      name: 'Standard'
+      capacity: int(d.capacity)
     }
   }
-  sku: {
-    name: 'Standard'
-    capacity: int(d.capacity)
-  }
-}]
+]
 
 // Key Vault (store reference secrets)
 module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {

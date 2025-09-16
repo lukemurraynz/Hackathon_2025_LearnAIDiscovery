@@ -2,6 +2,8 @@ using Microsoft.SemanticKernel;
 using SemanticKernel.ContentDiscovery.Services;
 using SemanticKernel.ContentDiscovery.Plugins;
 using Azure.Identity;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +50,31 @@ var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ??
 
 var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-35-turbo";
 
+// Multi-model deployments (optional)
+var deploymentsJson = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENTS");
+List<(string name,string model,string version)> deploymentList = new();
+if (!string.IsNullOrWhiteSpace(deploymentsJson))
+{
+    try
+    {
+        using var doc = JsonDocument.Parse(deploymentsJson);
+        foreach (var element in doc.RootElement.EnumerateArray())
+        {
+            var name = element.TryGetProperty("name", out var n) ? n.GetString() ?? string.Empty : string.Empty;
+            var model = element.TryGetProperty("modelName", out var mn) ? mn.GetString() ?? string.Empty : string.Empty;
+            var version = element.TryGetProperty("modelVersion", out var mv) ? mv.GetString() ?? string.Empty : string.Empty;
+            if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(model))
+            {
+                deploymentList.Add((name, model, version));
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Failed to parse AZURE_OPENAI_DEPLOYMENTS: {ex.Message}");
+    }
+}
+
 // Try Azure OpenAI with Managed Identity first
 if (!string.IsNullOrEmpty(azureOpenAIEndpoint))
 {
@@ -59,6 +86,14 @@ if (!string.IsNullOrEmpty(azureOpenAIEndpoint))
             new DefaultAzureCredential());
 
         Console.WriteLine("Configured Azure OpenAI with Managed Identity authentication");
+
+        // Register embedding model if available in deployment list
+        // Placeholder: embedding model available? (Skipping automatic registration due to preview API warning)
+        var embeddingCandidate = deploymentList.FirstOrDefault(d => d.model.Contains("embedding", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(embeddingCandidate.model))
+        {
+            Console.WriteLine($"Embedding deployment detected ('{embeddingCandidate.name}' - {embeddingCandidate.model}); implement registration when stable API available.");
+        }
     }
     catch (Exception ex)
     {
