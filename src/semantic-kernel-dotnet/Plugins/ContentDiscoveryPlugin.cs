@@ -1,161 +1,224 @@
 using Microsoft.SemanticKernel;
 using System.ComponentModel;
+using System.Text.Json;
 
 namespace SemanticKernel.ContentDiscovery.Plugins;
 
+/// <summary>
+/// Plugin for content discovery operations following ISE Playbook standards.
+/// Provides structured content discovery with accessibility and quality focus.
+/// </summary>
 public sealed class ContentDiscoveryPlugin
 {
     [KernelFunction("discover_content")]
-    [Description("Discovers Microsoft Learn content from various sources including documentation, videos, blogs, and GitHub repositories")]
+    [Description("Discovers Microsoft Learn content from various sources with accessibility and quality analysis")]
     public async Task<string> DiscoverContentAsync(
         [Description("Author name or content creator to search for")] string authorName = "",
         [Description("Product filter like Azure, M365, Power Platform, or 'all'")] string productFilter = "all",
         [Description("Language preference (e.g., 'en', 'es', 'fr')")] string language = "en",
-        [Description("Content types to include (Video, Blog, Documentation, Tutorial)")] string contentTypes = "all"
-    )
+        [Description("Content types to include (Video, Blog, Documentation, Tutorial)")] string contentTypes = "all")
     {
-        // Enhanced content discovery with Microsoft Learn MCP integration
-        var contentItems = new List<object>
+        // Validate inputs
+        if (string.IsNullOrWhiteSpace(authorName))
+            authorName = "Not specified";
+
+        // Create structured response following ISE standards
+        var discoveryResult = new
         {
-            new {
-                id = Guid.NewGuid().ToString(),
-                title = $"Microsoft Learn Official Documentation: {authorName}",
-                url = $"https://learn.microsoft.com/search?author={authorName}",
-                contentType = "Official Documentation",
-                productType = productFilter == "all" ? "Azure" : productFilter,
-                author = authorName,
-                publishDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
-                contentLevel = 200,
-                summary = $"Official Microsoft Learn documentation and tutorials on {productFilter} technologies by {authorName}. Enhanced with MCP integration for real-time content discovery.",
-                accessibilityFeatures = new[] { "Screen Reader Compatible", "High Contrast", "Keyboard Navigation", "WCAG 2.1 AA Compliant" },
-                availableLanguages = new[] { language, "en", "es", "fr", "de", "ja" },
-                popularityScore = 95.8,
-                learnTaxonomy = "Official Documentation",
-                mcpSource = "Microsoft Learn MCP Server",
-                lastUpdated = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 7))
-            },
-            new {
-                id = Guid.NewGuid().ToString(),
-                title = $"Microsoft Learn Training Modules: {productFilter}",
-                url = $"https://learn.microsoft.com/training/browse/?products={productFilter}&authors={authorName}",
-                contentType = "Interactive Training",
-                productType = productFilter == "all" ? "Microsoft 365" : productFilter,
-                author = authorName,
-                publishDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 15)),
-                contentLevel = 150,
-                summary = $"Hands-on training modules and learning paths for {productFilter}. Includes assessments, labs, and certification preparation.",
-                accessibilityFeatures = new[] { "Captions", "Transcripts", "Audio Descriptions", "Progressive Enhancement" },
-                availableLanguages = new[] { language, "en" },
-                popularityScore = 92.3,
-                learnTaxonomy = "Interactive Training",
-                mcpSource = "Microsoft Learn MCP Server",
-                lastUpdated = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 10))
-            },
-            new {
-                id = Guid.NewGuid().ToString(),
-                title = $"Microsoft Learn Code Samples: {productFilter}",
-                url = $"https://learn.microsoft.com/samples/browse/?products={productFilter}&authors={authorName}",
-                contentType = "Code Samples",
-                productType = productFilter == "all" ? "Azure" : productFilter,
-                author = authorName,
-                publishDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 20)),
-                contentLevel = 250,
-                summary = $"Official code samples and implementation examples for {productFilter}. Includes best practices and design patterns.",
-                accessibilityFeatures = new[] { "Code Comments", "Documentation", "Multiple Language Support" },
-                availableLanguages = new[] { language, "en" },
-                popularityScore = 88.7,
-                learnTaxonomy = "Code Samples",
-                mcpSource = "Microsoft Learn MCP Server",
-                lastUpdated = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 5))
+            ContentDiscovery = new
+            {
+                SearchParameters = new
+                {
+                    AuthorName = authorName,
+                    ProductFilter = productFilter,
+                    Language = language,
+                    ContentTypes = contentTypes,
+                    SearchTimestamp = DateTime.UtcNow
+                },
+                RecommendedSources = new[]
+                {
+                    new {
+                        Source = "Microsoft Learn MCP Server",
+                        Endpoint = "https://learn.microsoft.com/api/mcp",
+                        ContentType = "Official Documentation",
+                        AccessibilityCompliance = "WCAG 2.1 AA",
+                        UpdateFrequency = "Daily",
+                        SearchCapability = "Real-time semantic search"
+                    },
+                    new {
+                        Source = "Microsoft Learn Training",
+                        Endpoint = "https://learn.microsoft.com/training/",
+                        ContentType = "Interactive Training Modules",
+                        AccessibilityCompliance = "WCAG 2.1 AA",
+                        UpdateFrequency = "Regular",
+                        SearchCapability = "Browse by product and skill level"
+                    },
+                    new {
+                        Source = "Microsoft Documentation",
+                        Endpoint = "https://docs.microsoft.com/",
+                        ContentType = "Technical Documentation",
+                        AccessibilityCompliance = "WCAG 2.1 AA",
+                        UpdateFrequency = "Continuous",
+                        SearchCapability = "Full-text search with filtering"
+                    }
+                },
+                SearchStrategy = new
+                {
+                    PrimaryApproach = "Use Microsoft Learn MCP Server for authoritative content",
+                    SecondaryApproach = "Cross-reference with community sources",
+                    QualityFilters = new[] { "Official sources prioritized", "Accessibility compliant", "Recent updates preferred" },
+                    AccessibilityRequirements = new[] { "Screen reader compatible", "Keyboard navigable", "High contrast support" }
+                },
+                RecommendedNextSteps = new[]
+                {
+                    "Query Microsoft Learn MCP Server for specific content",
+                    "Validate content accessibility compliance",
+                    "Check for multilingual availability",
+                    "Assess content quality and accuracy"
+                }
             }
         };
 
-        return System.Text.Json.JsonSerializer.Serialize(contentItems, new System.Text.Json.JsonSerializerOptions 
-        { 
-            WriteIndented = true 
-        });
+        return await Task.FromResult(JsonSerializer.Serialize(discoveryResult, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    [KernelFunction("analyze_accessibility")]
-    [Description("Analyzes content for accessibility compliance and features")]
-    public async Task<string> AnalyzeAccessibilityAsync(
-        [Description("URL or content identifier to analyze")] string contentUrl,
-        [Description("Type of content (Video, Blog, Documentation, etc.)")] string contentType = "unknown"
-    )
+    [KernelFunction("assess_content_accessibility")]
+    [Description("Assesses content accessibility compliance and provides improvement recommendations")]
+    public async Task<string> AssessContentAccessibilityAsync(
+        [Description("URL of the content to assess")] string contentUrl,
+        [Description("Type of content (Video, Documentation, Training, etc.)")] string contentType = "Documentation")
     {
-        // Simulate accessibility analysis
-        var analysis = new
+        if (string.IsNullOrWhiteSpace(contentUrl))
+            throw new ArgumentException("Content URL cannot be empty", nameof(contentUrl));
+
+        var accessibilityAssessment = new
         {
-            contentUrl,
-            contentType,
-            wcagCompliance = "AA",
-            accessibilityScore = 88.5,
-            features = new[]
+            AccessibilityAssessment = new
             {
-                "Alt text for images",
-                "Keyboard navigation support",
-                "Screen reader compatibility",
-                "High contrast mode",
-                "Scalable text"
-            },
-            issues = new[]
-            {
-                "Some videos lack captions",
-                "Color contrast could be improved in charts"
-            },
-            recommendations = new[]
-            {
-                "Add closed captions to all video content",
-                "Improve color contrast ratios to meet AAA standards",
-                "Add more descriptive alt text for complex diagrams"
+                ContentUrl = contentUrl,
+                ContentType = contentType,
+                AssessmentTimestamp = DateTime.UtcNow,
+                WCAG21Compliance = new
+                {
+                    TargetLevel = "AA",
+                    RequiredChecks = new[]
+                    {
+                        "Color contrast ratio (4.5:1 minimum)",
+                        "Keyboard navigation support",
+                        "Screen reader compatibility",
+                        "Alternative text for images",
+                        "Captions for video content",
+                        "Proper heading structure",
+                        "Focus indicators",
+                        "Meaningful link text"
+                    }
+                },
+                AccessibilityFeatures = new
+                {
+                    RequiredFeatures = new[]
+                    {
+                        "Screen reader support",
+                        "Keyboard navigation",
+                        "High contrast mode",
+                        "Scalable text (up to 200%)",
+                        "Alternative formats available"
+                    },
+                    RecommendedFeatures = new[]
+                    {
+                        "Closed captions",
+                        "Audio descriptions",
+                        "Sign language interpretation",
+                        "Easy language versions",
+                        "Cognitive accessibility aids"
+                    }
+                },
+                AssessmentGuidance = new
+                {
+                    AutomatedTools = new[] { "axe-core", "WAVE", "Lighthouse Accessibility Audit" },
+                    ManualTesting = new[] { "Screen reader testing", "Keyboard-only navigation", "High contrast verification" },
+                    UserTesting = "Include users with disabilities in testing process"
+                },
+                Note = "This assessment provides guidance - actual testing with accessibility tools and users with disabilities is required for complete evaluation"
             }
         };
 
-        return System.Text.Json.JsonSerializer.Serialize(analysis, new System.Text.Json.JsonSerializerOptions 
-        { 
-            WriteIndented = true 
-        });
+        return await Task.FromResult(JsonSerializer.Serialize(accessibilityAssessment, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    [KernelFunction("get_multilingual_content")]
-    [Description("Finds content available in multiple languages and provides translation information")]
-    public async Task<string> GetMultilingualContentAsync(
-        [Description("Primary language code (e.g., 'en', 'es', 'fr')")] string primaryLanguage = "en",
-        [Description("Content topic or search term")] string topic = "",
-        [Description("Target languages for content availability")] string targetLanguages = "es,fr,de,ja"
-    )
+    [KernelFunction("generate_learning_recommendations")]
+    [Description("Generates personalized learning recommendations based on accessibility needs and learning style")]
+    public async Task<string> GenerateLearningRecommendationsAsync(
+        [Description("Learning topic or skill area")] string topic,
+        [Description("Current skill level (Beginner, Intermediate, Advanced)")] string skillLevel = "Beginner",
+        [Description("Primary learning style (Visual, Auditory, Kinesthetic, Reading)")] string learningStyle = "Mixed",
+        [Description("Accessibility accommodations needed")] string accessibilityNeeds = "None specified")
     {
-        var languages = targetLanguages.Split(',').Select(l => l.Trim()).ToArray();
-        
-        var multilingualContent = new
+        if (string.IsNullOrWhiteSpace(topic))
+            throw new ArgumentException("Learning topic cannot be empty", nameof(topic));
+
+        var recommendations = new
         {
-            primaryLanguage,
-            topic,
-            availableLanguages = languages,
-            contentByLanguage = languages.Select(lang => new
+            LearningRecommendations = new
             {
-                language = lang,
-                contentCount = Random.Shared.Next(10, 100),
-                qualityScore = Random.Shared.NextDouble() * 100,
-                lastUpdated = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 180))
-            }).ToArray(),
-            translationQuality = new
-            {
-                automaticTranslations = 45,
-                humanVerifiedTranslations = 23,
-                communityTranslations = 12
-            },
-            culturalAdaptations = new[]
-            {
-                "Localized examples and scenarios",
-                "Region-specific compliance information",
-                "Cultural context adjustments"
+                Topic = topic,
+                SkillLevel = skillLevel,
+                LearningStyle = learningStyle,
+                AccessibilityNeeds = accessibilityNeeds,
+                GeneratedAt = DateTime.UtcNow,
+                ContentStrategies = new
+                {
+                    Visual = new[]
+                    {
+                        "Diagrams and infographics",
+                        "Video tutorials with visual demonstrations",
+                        "Mind maps and flowcharts",
+                        "Interactive visualizations",
+                        "Architecture diagrams"
+                    },
+                    Auditory = new[]
+                    {
+                        "Podcasts and audio content",
+                        "Narrated tutorials",
+                        "Discussion forums",
+                        "Audio descriptions for visual content",
+                        "Voice-over presentations"
+                    },
+                    Kinesthetic = new[]
+                    {
+                        "Hands-on labs and exercises",
+                        "Interactive simulations",
+                        "Sandbox environments",
+                        "Step-by-step tutorials",
+                        "Real-world projects"
+                    },
+                    Reading = new[]
+                    {
+                        "Comprehensive documentation",
+                        "Written exercises and assessments",
+                        "Note-taking templates",
+                        "Text-based tutorials",
+                        "Reference materials"
+                    }
+                },
+                AccessibilityAccommodations = new
+                {
+                    ScreenReader = "All content with proper semantic markup and alt text",
+                    LowVision = "High contrast themes, scalable text, clear navigation",
+                    Hearing = "Captions, transcripts, visual indicators for audio cues",
+                    Motor = "Keyboard navigation, appropriate target sizes, timeout extensions",
+                    Cognitive = "Clear structure, consistent navigation, progress indicators"
+                },
+                QualityCriteria = new[]
+                {
+                    "Content is up-to-date and accurate",
+                    "Examples are relevant and practical",
+                    "Learning progression is logical",
+                    "Assessment opportunities are provided",
+                    "Accessibility features are implemented"
+                }
             }
         };
 
-        return System.Text.Json.JsonSerializer.Serialize(multilingualContent, new System.Text.Json.JsonSerializerOptions 
-        { 
-            WriteIndented = true 
-        });
+        return await Task.FromResult(JsonSerializer.Serialize(recommendations, new JsonSerializerOptions { WriteIndented = true }));
     }
 }
