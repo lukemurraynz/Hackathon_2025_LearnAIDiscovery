@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  workspace:
+    image: mcr.microsoft.com/devcontainers/base:1-jammy
+    container_name: microsoft-learn-ai-discovery-dev
+    
+    # Development environment setup
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace:cached
+      - devcontainer-nuget:/home/vscode/.nuget
+      - devcontainer-npm:/home/vscode/.npm
+      - devcontainer-bashhistory:/home/vscode/.bash_history
+      - devcontainer-zshhistory:/home/vscode/.zsh_history
+      
+    # Network configuration
+    ports:
+      - "3000:3000"   # React Frontend
+      - "5000:5000"   # .NET API (HTTP)
+      - "5001:5001"   # .NET API (HTTPS)
+      - "8080:8080"   # Additional services
+      - "8081:8081"   # Browser extension dev server
+      
+    # Environment variables for development
+    environment:
+      - DOTNET_CLI_TELEMETRY_OPTOUT=1
+      - DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+      - ASPNETCORE_ENVIRONMENT=Development
+      - NODE_ENV=development
+      - NPM_CONFIG_UPDATE_NOTIFIER=false
+      - SUPPRESS_NO_CONFIG_WARNING=true
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      
+    # Keep container running
+    command: sleep infinity
+    
+    # Security settings
+    security_opt:
+      - seccomp:unconfined
+    
+    # Enable Docker-in-Docker for container builds
+    privileged: true
+    
+    # Network mode for better host integration
+    network_mode: "bridge"
+
+  # Optional: Redis for caching (can be enabled when needed)
+  redis:
+    image: redis:7-alpine
+    container_name: microsoft-learn-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    profiles:
+      - cache
+
+  # Optional: PostgreSQL for persistent storage (can be enabled when needed)
+  postgres:
+    image: postgres:15-alpine
+    container_name: microsoft-learn-postgres
+    environment:
+      POSTGRES_DB: microsoft_learn_discovery
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    profiles:
+      - database
+
+volumes:
+  devcontainer-nuget:
+    name: microsoft-learn-devcontainer-nuget
+  devcontainer-npm:
+    name: microsoft-learn-devcontainer-npm
+  devcontainer-bashhistory:
+    name: microsoft-learn-devcontainer-bashhistory
+  devcontainer-zshhistory:
+    name: microsoft-learn-devcontainer-zshhistory
+  redis-data:
+    name: microsoft-learn-redis-data
+  postgres-data:
+    name: microsoft-learn-postgres-data
+
+networks:
+  default:
+    name: microsoft-learn-network
+    driver: bridge

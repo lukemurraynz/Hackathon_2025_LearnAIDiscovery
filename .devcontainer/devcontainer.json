@@ -1,0 +1,270 @@
+{
+  "name": "Microsoft Learn AI Discovery System",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+
+  // Configure tool-specific properties.
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // General settings
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.fixAll": "explicit",
+          "source.organizeImports": "explicit"
+        },
+        "editor.rulers": [80, 120],
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        
+        // .NET / C# settings
+        "dotnet.server.useOmnisharp": false,
+        "omnisharp.enableEditorConfigSupport": true,
+        "omnisharp.enableRoslynAnalyzers": true,
+        "omnisharp.organizeImportsOnFormat": true,
+        "csharp.semanticHighlighting.enabled": true,
+        "csharp.inlayHints.enableInlayHintsForTypes": true,
+        "csharp.inlayHints.enableInlayHintsForParameters": true,
+        
+        // TypeScript/JavaScript settings
+        "typescript.preferences.includePackageJsonAutoImports": "auto",
+        "typescript.suggest.autoImports": true,
+        "typescript.updateImportsOnFileMove.enabled": "always",
+        "javascript.updateImportsOnFileMove.enabled": "always",
+        "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+        "eslint.codeActionsOnSave.mode": "problems",
+        
+        // React settings
+        "emmet.includeLanguages": {
+          "javascript": "javascriptreact",
+          "typescript": "typescriptreact"
+        },
+        
+        // Git settings
+        "git.autofetch": true,
+        "git.enableSmartCommit": true,
+        "git.confirmSync": false,
+        
+        // Terminal settings
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "/bin/bash",
+            "args": ["-l"]
+          }
+        },
+        
+        // File associations
+        "files.associations": {
+          "*.http": "http",
+          "*.rest": "http",
+          "appsettings*.json": "jsonc",
+          "*.csproj": "xml",
+          "*.props": "xml",
+          "*.targets": "xml"
+        },
+        
+        // Explorer settings
+        "explorer.fileNesting.enabled": true,
+        "explorer.fileNesting.patterns": {
+          "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml",
+          "*.csproj": "*.csproj.user",
+          "*.tsx": "$(capture).test.tsx, $(capture).spec.tsx, $(capture).stories.tsx",
+          "*.ts": "$(capture).test.ts, $(capture).spec.ts"
+        },
+        
+        // Accessibility settings
+        "accessibility.signals.sounds.volume": 0.5,
+        "workbench.colorTheme": "Default High Contrast",
+        "editor.accessibilitySupport": "on"
+      },
+      
+      "extensions": [
+        // .NET / C# Development
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.vscode-dotnet-runtime",
+        "ms-dotnettools.vscodeintellicode-csharp",
+        
+        // Web Development
+        "ms-vscode.vscode-typescript-next",
+        "bradlc.vscode-tailwindcss",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-vscode.vscode-json",
+        
+        // React Development
+        "ms-vscode.vscode-react-native",
+        "formulahendry.auto-rename-tag",
+        "christian-kohler.path-intellisense",
+        "wix.vscode-import-cost",
+        
+        // Git & Version Control
+        "github.vscode-pull-request-github",
+        "github.copilot",
+        "github.copilot-chat",
+        "eamodio.gitlens",
+        
+        // Productivity & Testing
+        "ms-vscode.test-adapter-converter",
+        "hbenl.vscode-test-explorer",
+        "ms-playwright.playwright",
+        "bradlc.vscode-tailwindcss",
+        
+        // REST API Development
+        "humao.rest-client",
+        "rangav.vscode-thunder-client",
+        
+        // Containers & Deployment
+        "ms-azuretools.vscode-docker",
+        "ms-vscode-remote.remote-containers",
+        "ms-azuretools.vscode-azureresourcegroups",
+        "ms-azuretools.vscode-azureappservice",
+        
+        // Code Quality & Analysis
+        "ms-vscode.vscode-code-coverage",
+        "sonarsource.sonarlint-vscode",
+        "gruntfuggly.todo-tree",
+        "streetsidesoftware.code-spell-checker",
+        
+        // Accessibility & Inclusive Design
+        "deque-systems.vscode-axe-linter",
+        "ms-vscode.vscode-speech",
+        
+        // AI & Prompt Engineering
+        "ms-semantic-kernel.semantic-kernel",
+        "github.copilot-labs",
+        
+        // Documentation
+        "yzhang.markdown-all-in-one",
+        "davidanson.vscode-markdownlint",
+        "bierner.markdown-mermaid",
+        
+        // Utilities
+        "ms-vscode.hexeditor",
+        "redhat.vscode-yaml",
+        "ms-vscode.powershell",
+        "formulahendry.code-runner"
+      ]
+    }
+  },
+
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  "forwardPorts": [
+    3000,  // React Frontend
+    5000,  // .NET API (HTTP)
+    5001,  // .NET API (HTTPS)
+    8080,  // Additional services
+    8081   // Browser extension dev server
+  ],
+
+  // Port attributes for better development experience
+  "portsAttributes": {
+    "3000": {
+      "label": "React Frontend",
+      "onAutoForward": "notify"
+    },
+    "5000": {
+      "label": ".NET API (HTTP)",
+      "onAutoForward": "notify"
+    },
+    "5001": {
+      "label": ".NET API (HTTPS)",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "Additional Services",
+      "onAutoForward": "silent"
+    },
+    "8081": {
+      "label": "Browser Extension Dev",
+      "onAutoForward": "silent"
+    }
+  },
+
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "upgradePackages": true,
+      "username": "vscode",
+      "userUid": "1000",
+      "userGid": "1000"
+    },
+    "ghcr.io/devcontainers/features/git:1": {
+      "ppa": true,
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "8.0",
+      "additionalVersions": "6.0,7.0",
+      "installUsingApt": true,
+      "installAspNetCore": true
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "nodeGypDependencies": true,
+      "version": "20",
+      "nvmVersion": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "installDirectlyFromGitHubRelease": true,
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "installBicep": true,
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "azureDnsAutoDetection": true,
+      "installDockerBuildx": true,
+      "version": "latest"
+    }
+  },
+
+  // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": ".devcontainer/post-create.sh",
+
+  // Use 'postStartCommand' to run commands after the container starts.
+  "postStartCommand": ".devcontainer/post-start.sh",
+
+  // Configure tool-specific properties for codespaces
+  "codespaces": {
+    "openFiles": [
+      "README.md",
+      "src/semantic-kernel-dotnet/Program.cs",
+      "src/frontend/src/App.tsx"
+    ]
+  },
+
+  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  "remoteUser": "vscode",
+
+  // Environment variables
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "NODE_ENV": "development",
+    "NPM_CONFIG_UPDATE_NOTIFIER": "false",
+    "SUPPRESS_NO_CONFIG_WARNING": "true"
+  },
+
+  // Mount the workspace and enable file watching
+  "mounts": [
+    "source=devcontainer-bashhistory,target=/home/vscode/.bash_history,type=volume",
+    "source=devcontainer-zshhistory,target=/home/vscode/.zsh_history,type=volume",
+    "source=devcontainer-nuget,target=/home/vscode/.nuget,type=volume",
+    "source=devcontainer-npm,target=/home/vscode/.npm,type=volume"
+  ],
+
+  // Additional container runtime arguments
+  "runArgs": [
+    "--init",
+    "--security-opt", "seccomp=unconfined"
+  ]
+}
