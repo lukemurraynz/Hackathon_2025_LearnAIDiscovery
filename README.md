@@ -9,7 +9,6 @@ This system addresses the challenge of Microsoft Learn content being spread acro
 ## Key Features
 
 - **AI-Powered Content Discovery**: Uses Semantic Kernel and MCP agents for intelligent content aggregation
-- **M365 Copilot Integration**: Custom prompts for MVP contribution reporting
 - **Learning Journey Mapping**: Personalized pathways from beginner to advanced
 - **Multi-Language Support**: Content discovery and presentation in multiple languages
 - **Accessibility First**: Design for various learning styles and accessibility needs

@@ -249,7 +249,6 @@ az monitor app-insights component create \
   --resource-group microsoft-learn-discovery
 ```
 
-### Terraform Infrastructure (Optional)
 
 ```hcl
 resource "azurerm_resource_group" "main" {
