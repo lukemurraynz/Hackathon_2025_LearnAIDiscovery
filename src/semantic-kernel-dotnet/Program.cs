@@ -173,6 +173,9 @@ app.UseRouting();
 
 app.MapControllers();
 
+// Root route for liveness/readiness probes
+app.MapGet("/", () => Results.Ok(new { status = "ok" }));
+
 // Health check endpoint
 app.MapGet("/health", (IServiceProvider serviceProvider) =>
 {

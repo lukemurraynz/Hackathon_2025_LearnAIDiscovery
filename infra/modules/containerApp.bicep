@@ -41,6 +41,9 @@ param scaleMinReplicas int = 0
 @description('Maximum number of replicas')
 param scaleMaxReplicas int = 10
 
+@description('Tags to apply to the Container App resource')
+param tags object = {}
+
 // Get existing resources
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -50,10 +53,16 @@ resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-11-01-pr
   name: containerRegistryName
 }
 
+// Existing Azure OpenAI account (used for RBAC scope)
+resource azureOpenAIExisting 'Microsoft.CognitiveServices/accounts@2023-05-01' existing = {
+  name: last(split(azureOpenAIResourceId, '/'))
+}
+
 // Container App
 resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
   name: name
   location: location
+  tags: tags
   identity: {
     type: 'SystemAssigned'
   }
@@ -62,19 +71,22 @@ resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
     workloadProfileName: 'Consumption'
     configuration: {
       activeRevisionsMode: 'Single'
-      ingress: enableIngress ? {
-        external: publicNetworkAccess
-        targetPort: containerPort
-        transport: 'http'
-        allowInsecure: false
-        corsPolicy: {
-          allowedOrigins: ['*']
-          allowedMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-          allowedHeaders: ['*']
-          allowCredentials: false
-        }
-      } : null
+      ingress: enableIngress
+        ? {
+            external: publicNetworkAccess
+            targetPort: containerPort
+            transport: 'http'
+            allowInsecure: false
+            corsPolicy: {
+              allowedOrigins: ['*']
+              allowedMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
+              allowedHeaders: ['*']
+              allowCredentials: false
+            }
+          }
+        : null
       secrets: secrets
+      // Always configure ACR registry with system identity so future image updates can pull
       registries: [
         {
           server: containerRegistry.properties.loginServer
@@ -95,7 +107,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
             {
               type: 'Liveness'
               httpGet: {
-                path: '/health'
+                path: '/'
                 port: containerPort
                 scheme: 'HTTP'
               }
@@ -107,7 +119,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
             {
               type: 'Readiness'
               httpGet: {
-                path: '/health'
+                path: '/'
                 port: containerPort
                 scheme: 'HTTP'
               }
@@ -144,7 +156,10 @@ resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: containerRegistry
   properties: {
     principalId: containerApp.identity.principalId
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d') // AcrPull
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+    ) // AcrPull
     principalType: 'ServicePrincipal'
   }
 }
@@ -152,10 +167,13 @@ resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 // Role assignment for container app to access Azure OpenAI
 resource azureOpenAIUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(containerApp.id, azureOpenAIResourceId, 'CognitiveServicesOpenAIUser')
-  scope: resourceGroup()
+  scope: azureOpenAIExisting
   properties: {
     principalId: containerApp.identity.principalId
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd') // Cognitive Services OpenAI User
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
+    ) // Cognitive Services OpenAI User
     principalType: 'ServicePrincipal'
   }
 }
@@ -166,7 +184,10 @@ resource keyVaultSecretsUserRole 'Microsoft.Authorization/roleAssignments@2022-0
   scope: keyVault
   properties: {
     principalId: containerApp.identity.principalId
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6') // Key Vault Secrets User
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      '4633458b-17de-408a-b874-0445c86b69e6'
+    ) // Key Vault Secrets User
     principalType: 'ServicePrincipal'
   }
 }

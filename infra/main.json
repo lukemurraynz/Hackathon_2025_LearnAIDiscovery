@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.37.4.10188",
-      "templateHash": "11542181428930397805"
+      "templateHash": "13422148511201772521"
     }
   },
   "parameters": {
@@ -8638,7 +8638,7 @@
             "value": "[resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName'))]"
           },
           "containerImage": {
-            "value": "mcr.microsoft.com/dotnet/aspnet:8.0"
+            "value": "[format('{0}/microsoft-learn-ai-discovery/api:latest', reference(resourceId('Microsoft.Resources/deployments', 'containerRegistry'), '2022-09-01').outputs.loginServer.value)]"
           },
           "containerPort": {
             "value": 8080
@@ -8690,7 +8690,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.37.4.10188",
-              "templateHash": "18307805178385373926"
+              "templateHash": "9551189146668628144"
             }
           },
           "parameters": {
@@ -8882,6 +8882,7 @@
             {
               "type": "Microsoft.Authorization/roleAssignments",
               "apiVersion": "2022-04-01",
+              "scope": "[format('Microsoft.CognitiveServices/accounts/{0}', last(split(parameters('azureOpenAIResourceId'), '/')))]",
               "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), parameters('azureOpenAIResourceId'), 'CognitiveServicesOpenAIUser')]",
               "properties": {
                 "principalId": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]",

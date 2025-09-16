@@ -32,20 +32,51 @@ infra:
 # Hooks for custom deployment logic
 hooks:
   predeploy:
-    shell: sh
+    shell: pwsh
     run: |
-      echo "Preparing deployment..."
-      echo "Building .NET backend..."
-      cd src/semantic-kernel-dotnet && dotnet publish -c Release -o ../../dist/api
-      echo "Building React frontend..."
-      cd src/frontend && npm ci && npm run build
+      Write-Host "Preparing deployment..."
+      Write-Host "Building .NET backend..."
+      Push-Location "src/semantic-kernel-dotnet"
+      dotnet publish -c Release -o "../../dist/api"
+      Pop-Location
+
+      Write-Host "Building React frontend..."
+      # Resolve API FQDN from azd env (Bicep output) to wire SWA proxy
+      $API_FQDN = ""
+      try {
+        $val = azd env get-value API_FQDN 2>$null
+        if ($LASTEXITCODE -eq 0 -and $null -ne $val) { $API_FQDN = $val.Trim() }
+      } catch { $API_FQDN = "" }
+
+      Push-Location "src/frontend"
+      npm ci
+
+      # Replace placeholder hostname in staticwebapp.config.json if API_FQDN is set
+      if ($API_FQDN) {
+        Write-Host "Configuring SWA proxy to backend FQDN: $API_FQDN"
+        $configPath = "public/staticwebapp.config.json"
+        if (Test-Path $configPath) {
+          $content = Get-Content -Raw -Path $configPath
+          $pattern = [Regex]::Escape("__API_FQDN__")
+          $replacement = $API_FQDN -replace '\$','$$'
+          $newContent = [Regex]::Replace($content, $pattern, $replacement)
+          Set-Content -Path $configPath -Value $newContent -Encoding UTF8
+        } else {
+          Write-Host "staticwebapp.config.json not found at $configPath"
+        }
+      } else {
+        Write-Host "API_FQDN not found; staticwebapp.config.json will retain placeholder."
+      }
+
+      npm run build
+      Pop-Location
     continueOnError: false
 
   postdeploy:
-    shell: sh
+    shell: pwsh
     run: |
-      echo "Deployment completed successfully!"
-      echo "Frontend URL: $WEB_URI"
-      echo "API URL: $API_URI"
-      echo "Health Check: $API_URI/health"
+      Write-Host "Deployment completed successfully!"
+      Write-Host "Frontend URL: $env:WEB_URI"
+      Write-Host "API URL: $env:API_URI"
+      Write-Host "Health Check: $env:API_URI/health"
     continueOnError: true

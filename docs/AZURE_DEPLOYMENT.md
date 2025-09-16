@@ -19,6 +19,7 @@ azd up
 ```
 
 The deployment will prompt you for:
+
 - Environment name (e.g., `dev`, `prod`)
 - Azure location (e.g., `eastus2`)
 - Azure subscription
@@ -66,17 +67,20 @@ azd env get-values
 The `azd up` command deploys the following Azure resources:
 
 ### Core Services
+
 - **Azure Container Apps**: Hosts the .NET Semantic Kernel API
 - **Azure Static Web Apps**: Hosts the React frontend
 - **Azure Container Registry**: Stores container images
 - **Azure Key Vault**: Manages secrets securely
 
 ### Supporting Services
+
 - **Log Analytics Workspace**: Centralized logging
 - **Application Insights**: Application performance monitoring
 - **Managed Identities**: Secure service-to-service authentication
 
 ### Network & Security
+
 - **HTTPS Only**: All communications encrypted
 - **RBAC**: Minimal required permissions
 - **Private Container Registry**: Secure image storage
@@ -84,7 +88,8 @@ The `azd up` command deploys the following Azure resources:
 ## 🎯 Service Configuration
 
 ### Backend API (Container Apps)
-```
+
+```text
 URL: https://<container-app-name>.<region>.azurecontainerapps.io
 Health Check: /health
 Scaling: 0-10 replicas (auto-scale)
@@ -92,7 +97,8 @@ Port: 8080
 ```
 
 ### Frontend (Static Web Apps)
-```
+
+```text
 URL: https://<static-web-app-name>.<region>.azurestaticapps.net
 Build: React (Vite)
 CDN: Global distribution
@@ -102,6 +108,7 @@ API Integration: Automatic proxy to backend
 ## ⚙️ Environment Management
 
 ### Development Environment
+
 ```bash
 azd env new dev
 azd env set AZURE_LOCATION "eastus2"
@@ -110,6 +117,7 @@ azd up
 ```
 
 ### Production Environment
+
 ```bash
 azd env new prod
 azd env set AZURE_LOCATION "eastus"
@@ -118,6 +126,7 @@ azd up
 ```
 
 ### Switch Environments
+
 ```bash
 # List environments
 azd env list
@@ -175,6 +184,7 @@ customDomains: [
 ## 🛠️ Development Workflow
 
 ### Local Development
+
 ```bash
 # Start local development
 cd src/semantic-kernel-dotnet && dotnet run
@@ -185,6 +195,7 @@ export VITE_API_BASE_URL=http://localhost:5000
 ```
 
 ### Build and Test
+
 ```bash
 # Use the provided script
 ./scripts/deploy.sh build
@@ -196,6 +207,7 @@ cd src/frontend && npm ci && npm run build
 ```
 
 ### Deploy Changes
+
 ```bash
 # Deploy all changes
 azd deploy
@@ -208,6 +220,7 @@ azd deploy web
 ## 📊 Monitoring and Logs
 
 ### Application Insights
+
 ```bash
 # Get Application Insights connection string
 azd env get-value APPLICATIONINSIGHTS_CONNECTION_STRING
@@ -217,6 +230,7 @@ az portal
 ```
 
 ### Container App Logs
+
 ```bash
 # View logs using azd
 azd monitor --live
@@ -229,6 +243,7 @@ az containerapp logs show \
 ```
 
 ### Log Analytics Queries
+
 ```kusto
 // View API health checks
 ContainerAppConsoleLogs_CL
@@ -246,7 +261,81 @@ AppExceptions
 
 ### Common Issues
 
+#### Predeploy hook fails on Windows with '/bin/bash' or temp script path
+
+Symptoms:
+
+- error executing step command 'deploy --all': failed running pre hooks: 'predeploy' hook failed with exit code: '127', No such file or directory
+- References a temporary .sh file under C:\Users\...\AppData\Local\Temp
+
+Cause: The azd hook was configured to run with `shell: sh`, which invokes bash on Windows where path translation can fail.
+
+Fix: Use PowerShell for hooks on Windows.
+
+Example in `azure.yaml`:
+
+```yaml
+hooks:
+  predeploy:
+    shell: pwsh
+    run: |
+      Write-Host "Preparing deployment..."
+      # build backend and frontend, etc.
+```
+
+Also prefer PowerShell-safe file edits (Get-Content/Set-Content) instead of GNU tools (sed) on Windows.
+
+#### azd cannot find service resource (tagging)
+
+Symptom:
+
+```text
+error: resource not found: unable to find a resource tagged with 'azd-service-name: api'
+```
+
+Cause: Bicep templates did not tag deployed resources for azd discovery.
+
+Fix: Ensure your resources include the `azd-service-name` tag matching the service name from `azure.yaml` (e.g., `api`, `web`).
+
+Examples:
+
+```bicep
+// Static Web App
+resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
+  name: '...'
+  tags: {
+    'azd-service-name': 'web'
+  }
+  // ...
+}
+
+// Container App module param
+param tags object
+resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
+  name: name
+  tags: tags
+  // ...
+}
+```
+
+Then pass `tags: { 'azd-service-name': 'api' }` from the caller.
+
+#### Container App cannot pull image from ACR (UNAUTHORIZED)
+
+Symptom: `UNAUTHORIZED: authentication required` when updating the container app image.
+
+Fix: Configure the container app registries section with the ACR login server and use the system-assigned managed identity. For robustness, always include the registry config regardless of initial image.
+
+```bicep
+configuration: {
+  registries: [
+    { server: containerRegistry.properties.loginServer, identity: 'system' }
+  ]
+}
+```
+
 #### 1. Container App Won't Start
+
 ```bash
 # Check container logs
 azd monitor --live
@@ -259,6 +348,7 @@ az containerapp show \
 ```
 
 #### 2. Static Web App Build Fails
+
 ```bash
 # Check build logs in Azure Portal
 # Verify package.json scripts
@@ -266,6 +356,7 @@ az containerapp show \
 ```
 
 #### 3. Key Vault Access Denied
+
 ```bash
 # Verify managed identity permissions
 az role assignment list \
@@ -274,6 +365,7 @@ az role assignment list \
 ```
 
 #### 4. OpenAI API Issues
+
 ```bash
 # Test API key
 curl -H "Authorization: Bearer $OPENAI_API_KEY" \
@@ -284,6 +376,26 @@ az keyvault secret show \
   --vault-name <keyvault-name> \
   --name openai-api-key
 ```
+
+#### 5. Verify Azure OpenAI RBAC
+
+The Container App uses a system-assigned managed identity. The deployment assigns the built-in role "Cognitive Services OpenAI User" on the Azure OpenAI account so the API can call AOAI without keys.
+
+```bash
+# Get the principalId of the container app
+az containerapp show \
+  --name <app-name> \
+  --resource-group <rg-name> \
+  --query identity.principalId -o tsv
+
+# List role assignments at the AOAI scope
+az role assignment list \
+  --assignee <principalId> \
+  --scope <aoai-resource-id> \
+  --query "[].roleDefinitionName"
+```
+
+Expected: `Cognitive Services OpenAI User` is present.
 
 ### Debug Commands
 
@@ -315,12 +427,14 @@ az deployment group show \
 | **Production** | $5 | $30-100 | $10 | **$45-115** |
 
 ### Cost Optimization
+
 - Development environments scale to zero when idle
 - Use Azure Cost Management alerts
 - Review and cleanup unused resources monthly
 - Consider Azure Reserved Instances for production
 
 ### Monitor Costs
+
 ```bash
 # Set up cost alerts
 az consumption budget create \
@@ -335,12 +449,14 @@ az consumption budget create \
 ### GitHub Actions
 
 The included workflow (`.github/workflows/azure-dev.yml`) provides:
+
 - Automated deployment on push to main
 - Environment-specific deployments
 - Federated authentication with Azure
 - Build and test validation
 
 ### Setup CI/CD
+
 ```bash
 # Create service principal
 az ad sp create-for-rbac \
@@ -357,16 +473,19 @@ az ad app federated-credential create \
 ## 📚 Additional Resources
 
 ### Documentation
+
 - [Azure Developer CLI Documentation](https://docs.microsoft.com/en-us/azure/developer/azure-developer-cli/)
 - [Azure Container Apps Documentation](https://docs.microsoft.com/en-us/azure/container-apps/)
 - [Azure Static Web Apps Documentation](https://docs.microsoft.com/en-us/azure/static-web-apps/)
 
 ### Templates and Examples
+
 - [Azure Developer CLI Templates](https://github.com/Azure/awesome-azd)
 - [Bicep Examples](https://github.com/Azure/bicep)
 - [Container Apps Samples](https://github.com/microsoft/container-apps)
 
 ### Support
+
 - [Azure Developer CLI Issues](https://github.com/Azure/azure-dev/issues)
 - [Microsoft Q&A](https://docs.microsoft.com/en-us/answers/topics/azure-developer-cli.html)
 - [Azure Support](https://azure.microsoft.com/en-us/support/options/)

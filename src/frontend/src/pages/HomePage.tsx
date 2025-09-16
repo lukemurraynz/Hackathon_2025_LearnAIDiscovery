@@ -161,7 +161,7 @@ export const HomePage: React.FC = () => {
           .map(([need, _]) => need)
       };
 
-      const response = await fetch('/api/contentdiscovery/chat', {
+      const response = await fetch(`/api/contentdiscovery/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

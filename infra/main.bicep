@@ -178,7 +178,9 @@ module containerApp './modules/containerApp.bicep' = {
     // Use the application image pushed to ACR (tag 'latest').
     // azd build step/tag pattern: <repoName>/api-<envName>:<tag>. We standardize to repository 'microsoft-learn-ai-discovery/api'.
     // If CI publishes with a different tag add a parameter later; for now latest is acceptable for dev.
-    containerImage: '${containerRegistry.outputs.loginServer}/microsoft-learn-ai-discovery/api:latest'
+    // Use a public, lightweight image on port 8080 for initial provision.
+    // azd deploy of the API will update the image to the ACR-hosted build.
+    containerImage: 'registry.k8s.io/echoserver:1.10'
     containerPort: 8080
     enableIngress: true
     publicNetworkAccess: containerAppPublicNetworkAccess
@@ -209,8 +211,13 @@ module containerApp './modules/containerApp.bicep' = {
         value: applicationInsights.outputs.connectionString
       }
     ]
-    scaleMinReplicas: environmentName == 'prod' ? 1 : 0
+    // Ensure at least one replica to complete initial readiness
+    scaleMinReplicas: 1
     scaleMaxReplicas: environmentName == 'prod' ? 10 : 3
+    tags: {
+      'azd-service-name': 'api'
+      'azd-env-name': environmentName
+    }
   }
 }
 
@@ -218,6 +225,10 @@ module containerApp './modules/containerApp.bicep' = {
 resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
   name: '${abbrs.webStaticSites}${environmentName}-${resourceToken}'
   location: 'Central US'
+  tags: {
+    'azd-service-name': 'web'
+    'azd-env-name': environmentName
+  }
   sku: {
     name: environmentName == 'prod' ? 'Standard' : 'Free'
     tier: environmentName == 'prod' ? 'Standard' : 'Free'
