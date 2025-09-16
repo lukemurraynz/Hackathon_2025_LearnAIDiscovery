@@ -8,13 +8,7 @@
     "location": {
       "value": "${AZURE_LOCATION}"
     },
-    "principalId": {
-      "value": "${AZURE_PRINCIPAL_ID=}"
-    },
-    "openAiApiKey": {
-      "value": "${OPENAI_API_KEY}"
-    },
-    "openAiModelId": {
+    "azureOpenAiDeploymentName": {
       "value": "gpt-4"
     },
     "containerAppPublicNetworkAccess": {

@@ -1,6 +1,7 @@
 using Microsoft.SemanticKernel;
 using SemanticKernel.ContentDiscovery.Services;
 using SemanticKernel.ContentDiscovery.Plugins;
+using Azure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,16 +31,60 @@ builder.Services.AddCors(options =>
 // Configure Semantic Kernel
 builder.Services.AddKernel();
 
-// Configure OpenAI (get from configuration or environment variables)
+// Configure logging first
+builder.Logging.AddConsole().AddDebug();
+
+// Configure AI service with priority: Azure OpenAI (Managed Identity) > OpenAI (API Key)
+var azureOpenAIEndpoint = builder.Configuration["AzureOpenAI:Endpoint"] ?? 
+                         Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
+
+var azureOpenAIModelId = builder.Configuration["AzureOpenAI:ModelId"] ?? 
+                        Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? 
+                        "gpt-4";
+
 var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ?? 
-                   Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? 
-                   "your-openai-api-key-here";
+                  Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
 var openAIModelId = builder.Configuration["OpenAI:ModelId"] ?? "gpt-4";
 
-if (openAIApiKey != "your-openai-api-key-here")
+// Try Azure OpenAI with Managed Identity first
+if (!string.IsNullOrEmpty(azureOpenAIEndpoint))
 {
+    try
+    {
+        builder.Services.AddAzureOpenAIChatCompletion(
+            azureOpenAIModelId,
+            azureOpenAIEndpoint,
+            new DefaultAzureCredential());
+        
+        Console.WriteLine("Configured Azure OpenAI with Managed Identity authentication");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Failed to configure Azure OpenAI with Managed Identity: {ex.Message}");
+        Console.WriteLine("Falling back to OpenAI API key...");
+        
+        // Fallback to OpenAI with API key
+        if (!string.IsNullOrEmpty(openAIApiKey) && openAIApiKey != "your-openai-api-key-here")
+        {
+            builder.Services.AddOpenAIChatCompletion(openAIModelId, openAIApiKey);
+            Console.WriteLine("Configured OpenAI with API key authentication as fallback");
+        }
+        else
+        {
+            Console.WriteLine("ERROR: No valid AI service configuration found. Please configure either Azure OpenAI endpoint or OpenAI API key.");
+        }
+    }
+}
+else if (!string.IsNullOrEmpty(openAIApiKey) && openAIApiKey != "your-openai-api-key-here")
+{
+    // Use OpenAI with API key if Azure OpenAI is not configured
     builder.Services.AddOpenAIChatCompletion(openAIModelId, openAIApiKey);
+    Console.WriteLine("Configured OpenAI with API key authentication");
+}
+else
+{
+    Console.WriteLine("WARNING: No AI service configured. Please set either AZURE_OPENAI_ENDPOINT or OPENAI_API_KEY environment variable.");
 }
 
 // Add plugins to the kernel
@@ -93,11 +138,24 @@ app.UseRouting();
 app.MapControllers();
 
 // Health check endpoint
-app.MapGet("/health", () => new { 
-    status = "healthy", 
-    timestamp = DateTime.UtcNow,
-    service = "Microsoft Learn Content Discovery - Semantic Kernel C#",
-    version = "1.0.0"
+app.MapGet("/health", (IServiceProvider serviceProvider) => 
+{
+    var config = serviceProvider.GetRequiredService<IConfiguration>();
+    var azureEndpoint = config["AzureOpenAI:Endpoint"] ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
+    var openAIKey = config["OpenAI:ApiKey"] ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+    
+    var aiServiceType = !string.IsNullOrEmpty(azureEndpoint) ? "Azure OpenAI (Managed Identity)" : 
+                       (!string.IsNullOrEmpty(openAIKey) && openAIKey != "your-openai-api-key-here") ? "OpenAI (API Key)" : 
+                       "Not Configured";
+    
+    return new { 
+        status = "healthy", 
+        timestamp = DateTime.UtcNow,
+        service = "Microsoft Learn Content Discovery - Semantic Kernel C#",
+        version = "1.0.0",
+        aiService = aiServiceType,
+        managedIdentity = !string.IsNullOrEmpty(azureEndpoint)
+    };
 });
 
 app.Run();
