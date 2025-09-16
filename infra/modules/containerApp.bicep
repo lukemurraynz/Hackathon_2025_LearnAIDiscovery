@@ -14,6 +14,9 @@ param keyVaultName string
 @description('The name of the Container Registry')
 param containerRegistryName string
 
+@description('The resource ID of the Azure OpenAI service')
+param azureOpenAIResourceId string
+
 @description('The container image to deploy')
 param containerImage string
 
@@ -142,6 +145,17 @@ resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   properties: {
     principalId: containerApp.identity.principalId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d') // AcrPull
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// Role assignment for container app to access Azure OpenAI
+resource azureOpenAIUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(containerApp.id, azureOpenAIResourceId, 'CognitiveServicesOpenAIUser')
+  scope: resourceGroup()
+  properties: {
+    principalId: containerApp.identity.principalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd') // Cognitive Services OpenAI User
     principalType: 'ServicePrincipal'
   }
 }

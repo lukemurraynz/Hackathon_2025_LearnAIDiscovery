@@ -10,28 +10,20 @@ param environmentName string
 @description('Primary location for all resources')
 param location string
 
-@description('Id of the principal to assign roles to')
-param principalId string = ''
-
-@description('OpenAI API key for the Semantic Kernel service')
-@secure()
-param openAiApiKey string
-
-@description('OpenAI model ID to use (default: gpt-4)')
-param openAiModelId string = 'gpt-4'
+@description('Azure OpenAI model deployment name (default: gpt-4)')
+param azureOpenAiDeploymentName string = 'gpt-4'
 
 @description('Indicates whether to enable public network access to the container app')
 param containerAppPublicNetworkAccess bool = true
 
 var abbrs = loadJsonContent('./abbreviations.json')
 var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
-var prefix = '${abbrs.resourceGroup}${environmentName}'
 
 // Log Analytics workspace for monitoring
 module logAnalytics 'br/public:avm/res/operational-insights/workspace:0.7.0' = {
   name: 'logAnalytics'
   params: {
-    name: '${abbrs.operationalInsightsWorkspaces}${environmentName}-${resourceToken}'
+    name: 'law-${environmentName}-${resourceToken}'
     location: location
     dataRetention: environmentName == 'prod' ? 90 : 30
     enableTelemetry: false
@@ -63,11 +55,42 @@ module containerRegistry 'br/public:avm/res/container-registry/registry:0.5.1' =
   }
 }
 
-// Key Vault for storing secrets
+// Azure OpenAI service for AI functionality with managed identity
+resource azureOpenAI 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
+  name: 'aoai-${environmentName}-${resourceToken}'
+  location: location
+  kind: 'OpenAI'
+  sku: {
+    name: 'S0'
+  }
+  properties: {
+    customSubDomainName: 'aoai-${environmentName}-${resourceToken}'
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+// Azure OpenAI model deployment
+resource azureOpenAIDeployment 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = {
+  parent: azureOpenAI
+  name: azureOpenAiDeploymentName
+  properties: {
+    model: {
+      format: 'OpenAI'
+      name: 'gpt-4'
+      version: '0613'
+    }
+  }
+  sku: {
+    name: 'Standard'
+    capacity: 20
+  }
+}
+
+// Key Vault for storing secrets (reduced scope - no longer storing OpenAI API key)
 module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
   name: 'keyVault'
   params: {
-    name: '${abbrs.keyVaultVaults}${environmentName}-${resourceToken}'
+    name: 'kv-${environmentName}-${resourceToken}'
     location: location
     sku: 'standard'
     enableVaultForDeployment: true
@@ -79,13 +102,13 @@ module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
     enableTelemetry: false
     secrets: [
       {
-        name: 'openai-api-key'
-        value: openAiApiKey
+        name: 'azure-openai-endpoint'
+        value: azureOpenAI.properties.endpoint
         contentType: 'text/plain'
       }
       {
-        name: 'openai-model-id'
-        value: openAiModelId
+        name: 'azure-openai-model-id'
+        value: azureOpenAiDeploymentName
         contentType: 'text/plain'
       }
       {
@@ -127,19 +150,20 @@ module containerApp './modules/containerApp.bicep' = {
     managedEnvironmentResourceId: containerAppsEnvironment.id
     keyVaultName: keyVault.outputs.name
     containerRegistryName: containerRegistry.outputs.name
+    azureOpenAIResourceId: azureOpenAI.id
     containerImage: 'mcr.microsoft.com/dotnet/aspnet:8.0' // Placeholder image
     containerPort: 8080
     enableIngress: true
     publicNetworkAccess: containerAppPublicNetworkAccess
     secrets: [
       {
-        name: 'openai-api-key'
-        keyVaultUrl: '${keyVault.outputs.uri}secrets/openai-api-key'
+        name: 'azure-openai-endpoint'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/azure-openai-endpoint'
         identity: 'system'
       }
       {
-        name: 'openai-model-id'
-        keyVaultUrl: '${keyVault.outputs.uri}secrets/openai-model-id'
+        name: 'azure-openai-model-id'
+        keyVaultUrl: '${keyVault.outputs.uri}secrets/azure-openai-model-id'
         identity: 'system'
       }
       {
@@ -158,12 +182,12 @@ module containerApp './modules/containerApp.bicep' = {
         value: 'http://+:8080'
       }
       {
-        name: 'OpenAI__ApiKey'
-        secretRef: 'openai-api-key'
+        name: 'AZURE_OPENAI_ENDPOINT'
+        secretRef: 'azure-openai-endpoint'
       }
       {
-        name: 'OpenAI__ModelId'
-        secretRef: 'openai-model-id'
+        name: 'AZURE_OPENAI_MODEL_ID'
+        secretRef: 'azure-openai-model-id'
       }
       {
         name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
@@ -199,6 +223,10 @@ output AZURE_RESOURCE_GROUP_NAME string = resourceGroup().name
 output API_URI string = containerApp.outputs.uri
 output API_FQDN string = containerApp.outputs.fqdn
 output WEB_URI string = 'https://${staticWebApp.properties.defaultHostname}'
+
+output AZURE_OPENAI_ENDPOINT string = azureOpenAI.properties.endpoint
+output AZURE_OPENAI_NAME string = azureOpenAI.name
+output AZURE_OPENAI_MODEL_ID string = azureOpenAiDeploymentName
 
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
 output AZURE_CONTAINER_REGISTRY_NAME string = containerRegistry.outputs.name

@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.37.4.10188",
-      "templateHash": "12817303458678810422"
+      "templateHash": "4550393842471279295"
     }
   },
   "parameters": {
@@ -24,24 +24,11 @@
         "description": "Primary location for all resources"
       }
     },
-    "principalId": {
-      "type": "string",
-      "defaultValue": "",
-      "metadata": {
-        "description": "Id of the principal to assign roles to"
-      }
-    },
-    "openAiApiKey": {
-      "type": "securestring",
-      "metadata": {
-        "description": "OpenAI API key for the Semantic Kernel service"
-      }
-    },
-    "openAiModelId": {
+    "azureOpenAiDeploymentName": {
       "type": "string",
       "defaultValue": "gpt-4",
       "metadata": {
-        "description": "OpenAI model ID to use (default: gpt-4)"
+        "description": "Azure OpenAI model deployment name (default: gpt-4)"
       }
     },
     "containerAppPublicNetworkAccess": {
@@ -199,10 +186,42 @@
       "webStaticSites": "stapp-"
     },
     "abbrs": "[variables('$fxv#0')]",
-    "resourceToken": "[toLower(uniqueString(resourceGroup().id, parameters('environmentName'), parameters('location')))]",
-    "prefix": "[format('{0}{1}', variables('abbrs').resourceGroup, parameters('environmentName'))]"
+    "resourceToken": "[toLower(uniqueString(resourceGroup().id, parameters('environmentName'), parameters('location')))]"
   },
   "resources": [
+    {
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2023-05-01",
+      "name": "[format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken'))]",
+      "location": "[parameters('location')]",
+      "kind": "OpenAI",
+      "sku": {
+        "name": "S0"
+      },
+      "properties": {
+        "customSubDomainName": "[format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken'))]",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.CognitiveServices/accounts/deployments",
+      "apiVersion": "2023-05-01",
+      "name": "[format('{0}/{1}', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')), parameters('azureOpenAiDeploymentName'))]",
+      "properties": {
+        "model": {
+          "format": "OpenAI",
+          "name": "gpt-4",
+          "version": "0613"
+        }
+      },
+      "sku": {
+        "name": "Standard",
+        "capacity": 20
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')))]"
+      ]
+    },
     {
       "type": "Microsoft.App/managedEnvironments",
       "apiVersion": "2024-02-02-preview",
@@ -255,7 +274,7 @@
         "mode": "Incremental",
         "parameters": {
           "name": {
-            "value": "[format('{0}{1}-{2}', variables('abbrs').operationalInsightsWorkspaces, parameters('environmentName'), variables('resourceToken'))]"
+            "value": "[format('law-{0}-{1}', parameters('environmentName'), variables('resourceToken'))]"
           },
           "location": {
             "value": "[parameters('location')]"
@@ -5602,7 +5621,7 @@
         "mode": "Incremental",
         "parameters": {
           "name": {
-            "value": "[format('{0}{1}-{2}', variables('abbrs').keyVaultVaults, parameters('environmentName'), variables('resourceToken'))]"
+            "value": "[format('kv-{0}-{1}', parameters('environmentName'), variables('resourceToken'))]"
           },
           "location": {
             "value": "[parameters('location')]"
@@ -5632,13 +5651,13 @@
           "secrets": {
             "value": [
               {
-                "name": "openai-api-key",
-                "value": "[parameters('openAiApiKey')]",
+                "name": "azure-openai-endpoint",
+                "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken'))), '2023-05-01').endpoint]",
                 "contentType": "text/plain"
               },
               {
-                "name": "openai-model-id",
-                "value": "[parameters('openAiModelId')]",
+                "name": "azure-openai-model-id",
+                "value": "[parameters('azureOpenAiDeploymentName')]",
                 "contentType": "text/plain"
               },
               {
@@ -8561,7 +8580,8 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'applicationInsights')]"
+        "[resourceId('Microsoft.Resources/deployments', 'applicationInsights')]",
+        "[resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')))]"
       ]
     },
     {
@@ -8589,6 +8609,9 @@
           "containerRegistryName": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'containerRegistry'), '2022-09-01').outputs.name.value]"
           },
+          "azureOpenAIResourceId": {
+            "value": "[resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')))]"
+          },
           "containerImage": {
             "value": "mcr.microsoft.com/dotnet/aspnet:8.0"
           },
@@ -8604,13 +8627,13 @@
           "secrets": {
             "value": [
               {
-                "name": "openai-api-key",
-                "keyVaultUrl": "[format('{0}secrets/openai-api-key', reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2022-09-01').outputs.uri.value)]",
+                "name": "azure-openai-endpoint",
+                "keyVaultUrl": "[format('{0}secrets/azure-openai-endpoint', reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2022-09-01').outputs.uri.value)]",
                 "identity": "system"
               },
               {
-                "name": "openai-model-id",
-                "keyVaultUrl": "[format('{0}secrets/openai-model-id', reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2022-09-01').outputs.uri.value)]",
+                "name": "azure-openai-model-id",
+                "keyVaultUrl": "[format('{0}secrets/azure-openai-model-id', reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2022-09-01').outputs.uri.value)]",
                 "identity": "system"
               },
               {
@@ -8631,12 +8654,12 @@
                 "value": "http://+:8080"
               },
               {
-                "name": "OpenAI__ApiKey",
-                "secretRef": "openai-api-key"
+                "name": "AZURE_OPENAI_ENDPOINT",
+                "secretRef": "azure-openai-endpoint"
               },
               {
-                "name": "OpenAI__ModelId",
-                "secretRef": "openai-model-id"
+                "name": "AZURE_OPENAI_MODEL_ID",
+                "secretRef": "azure-openai-model-id"
               },
               {
                 "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
@@ -8654,7 +8677,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.37.4.10188",
-              "templateHash": "2831175295896100072"
+              "templateHash": "18307805178385373926"
             }
           },
           "parameters": {
@@ -8687,6 +8710,12 @@
               "type": "string",
               "metadata": {
                 "description": "The name of the Container Registry"
+              }
+            },
+            "azureOpenAIResourceId": {
+              "type": "string",
+              "metadata": {
+                "description": "The resource ID of the Azure OpenAI service"
               }
             },
             "containerImage": {
@@ -8840,6 +8869,19 @@
             {
               "type": "Microsoft.Authorization/roleAssignments",
               "apiVersion": "2022-04-01",
+              "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), parameters('azureOpenAIResourceId'), 'CognitiveServicesOpenAIUser')]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd')]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/containerApps', parameters('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
               "scope": "[format('Microsoft.KeyVault/vaults/{0}', parameters('keyVaultName'))]",
               "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), 'KeyVaultSecretsUser')]",
               "properties": {
@@ -8877,6 +8919,7 @@
         }
       },
       "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken')))]",
         "[resourceId('Microsoft.App/managedEnvironments', format('{0}{1}-{2}', variables('abbrs').appManagedEnvironments, parameters('environmentName'), variables('resourceToken')))]",
         "[resourceId('Microsoft.Resources/deployments', 'containerRegistry')]",
         "[resourceId('Microsoft.Resources/deployments', 'keyVault')]"
@@ -8907,6 +8950,18 @@
     "WEB_URI": {
       "type": "string",
       "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', format('{0}{1}-{2}', variables('abbrs').webStaticSites, parameters('environmentName'), variables('resourceToken'))), '2023-12-01').defaultHostname)]"
+    },
+    "AZURE_OPENAI_ENDPOINT": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken'))), '2023-05-01').endpoint]"
+    },
+    "AZURE_OPENAI_NAME": {
+      "type": "string",
+      "value": "[format('aoai-{0}-{1}', parameters('environmentName'), variables('resourceToken'))]"
+    },
+    "AZURE_OPENAI_MODEL_ID": {
+      "type": "string",
+      "value": "[parameters('azureOpenAiDeploymentName')]"
     },
     "AZURE_CONTAINER_REGISTRY_ENDPOINT": {
       "type": "string",
