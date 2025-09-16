@@ -11,8 +11,11 @@ services:
     host: containerapp
     language: dotnet
     docker:
+      # Dockerfile path is relative to the 'project' directory. Context defaults to the project root.
+      # Previous value set context to ./src/semantic-kernel-dotnet which, when resolved relative to the project directory
+      # during azd packaging, produced a non-existent nested path and caused: unable to prepare context: path not found.
       path: ./Dockerfile
-      context: ./src/semantic-kernel-dotnet
+      context: .
 
   # React Frontend Web Application  
   web:
