@@ -19,8 +19,9 @@ public static class PromptTemplateService
     "",
     "CRITICAL: Never invent URLs, dates, or specific content details.",
     "Use tool calls to retrieve facts:",
-    "1) Prefer Brave Web Search (BraveSearch.web_search / fetch_url) for broad discovery",
-  "2) Use Microsoft Learn (MicrosoftLearnMCP.microsoft_docs_search / microsoft_docs_fetch) for official sources when specifically needed"
+    "1) PRIORITIZE Brave Web Search (BraveSearch.web_search / fetch_url) for community content: MVP blogs, videos, tutorials",
+  "2) Use MVP Directory (MvpDirectory.mvp_lookup_author) to validate community experts",
+  "3) Use Microsoft Learn (MicrosoftLearnMCP.microsoft_docs_search / microsoft_docs_fetch) ONLY when official documentation is specifically needed"
   });
 
   private static readonly string AntiHallucinationFooter = string.Join("\n", new[]
@@ -144,9 +145,10 @@ public static class PromptTemplateService
     var cultural = preferences?.CulturalContext ?? "global";
 
     prompt.AppendLine("TASK: Discover authoritative and community content for the user request.");
-    prompt.AppendLine("- Use Brave Web Search first for discovery (broad reputable sources).");
-    prompt.AppendLine("- When official Microsoft documentation is needed, call Microsoft Learn MCP (search and fetch).");
+    prompt.AppendLine("- PRIORITIZE community content: Use Brave Web Search first for MVP blogs, YouTube videos, and community resources.");
     prompt.AppendLine("- Validate author as MVP when a proper name is present using MVP Directory.");
+    prompt.AppendLine("- Only use Microsoft Learn MCP for official documentation when specifically requested or when community sources are insufficient.");
+    prompt.AppendLine("- Focus on: MVP blogs, community tutorials, video content, GitHub repositories, and hands-on examples.");
     prompt.AppendLine("- Ensure citations include URLs. Prioritize accessibility and multilingual needs.");
     prompt.AppendLine("- Respect accessibility needs, learning style, and language. Translate the final answer as needed.");
     if (preferences?.AccessibilityNeeds?.Any() == true)
@@ -171,11 +173,11 @@ public static class PromptTemplateService
     prompt.AppendLine();
 
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
-    prompt.AppendLine("""
+    prompt.AppendLine($$"""
             {
-              "response": "Final answer in target language (4-8 sentences). Include concise, actionable guidance.",
+              "response": "CRITICAL: Final answer MUST be written in {{language}} language ({{SanitizeInput(cultural)}} cultural context). Provide 4-8 sentences with concise, actionable guidance. If {{language}} is not English, translate all content and use culturally appropriate examples.",
               "sources": [
-                { "title": "...", "url": "https://...", "description": "...", "source": "Microsoft Learn|Brave|MVP", "type": "documentation|community", "relevanceScore": 0 }
+                { "title": "...", "url": "https://...", "description": "...", "source": "Community|Brave|MVP|Microsoft Learn", "type": "community|documentation", "relevanceScore": 0 }
               ],
               "mvp": { "isMvp": true|false|null, "profileUrl": "https://mvp.microsoft.com/..." }
             }

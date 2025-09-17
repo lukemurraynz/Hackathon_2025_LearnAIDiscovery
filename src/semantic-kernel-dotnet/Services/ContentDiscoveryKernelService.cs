@@ -88,6 +88,9 @@ public sealed class ContentDiscoveryKernelService
                 response = TryParseStructuredResponse(result, sources, request.Preferences)
                     ?? ParseAIResponse(result, request.Preferences, sources);
 
+                // Validate and fix multilingual support
+                response = await ValidateAndFixLanguageAsync(response, request.Preferences);
+
                 // If sources are empty, fill using Brave web search directly (MVP behavior: no Learn/Bing failover)
                 if (response.Sources.Count == 0)
                 {
@@ -466,21 +469,52 @@ public sealed class ContentDiscoveryKernelService
 
     private static List<ContentSource> ExtractSourcesFromResponse(string response)
     {
-        // Placeholder implementation - in production this would parse actual sources
-        // from the AI response or track which plugins were invoked
-        return new List<ContentSource>
+        var sources = new List<ContentSource>();
+        
+        if (string.IsNullOrWhiteSpace(response))
+            return sources;
+
+        try
         {
-            new()
+            // Try to extract JSON sources from the AI response
+            var jsonStart = response.IndexOf('{');
+            var jsonEnd = response.LastIndexOf('}');
+            
+            if (jsonStart >= 0 && jsonEnd > jsonStart)
             {
-                Type = "documentation",
-                Title = "Microsoft Learn Documentation",
-                Url = "https://learn.microsoft.com",
-                Description = "Official Microsoft documentation and tutorials",
-                Source = "Microsoft Learn MCP Server",
-                RelevanceScore = 95,
-                AccessibilityFeatures = new List<string> { "Screen reader compatible", "High contrast support", "Keyboard navigation" }
+                var jsonContent = response.Substring(jsonStart, jsonEnd - jsonStart + 1);
+                using var doc = JsonDocument.Parse(jsonContent);
+                
+                if (doc.RootElement.TryGetProperty("sources", out var sourcesElement) && 
+                    sourcesElement.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in sourcesElement.EnumerateArray())
+                    {
+                        var url = item.TryGetProperty("url", out var urlProp) ? urlProp.GetString() : null;
+                        if (!string.IsNullOrWhiteSpace(url) && Uri.IsWellFormedUriString(url, UriKind.Absolute))
+                        {
+                            sources.Add(new ContentSource
+                            {
+                                Type = item.TryGetProperty("type", out var typeProp) ? typeProp.GetString() ?? "documentation" : "documentation",
+                                Title = item.TryGetProperty("title", out var titleProp) ? titleProp.GetString() ?? "Resource" : "Resource",
+                                Url = url,
+                                Description = item.TryGetProperty("description", out var descProp) ? descProp.GetString() ?? "" : "",
+                                Source = item.TryGetProperty("source", out var sourceProp) ? sourceProp.GetString() ?? "AI Response" : "AI Response",
+                                RelevanceScore = item.TryGetProperty("relevanceScore", out var scoreProp) && scoreProp.TryGetInt32(out var score) ? score : 80,
+                                AccessibilityFeatures = new List<string> { "Screen reader compatible", "Keyboard navigation" }
+                            });
+                        }
+                    }
+                }
             }
-        };
+        }
+        catch (Exception)
+        {
+            // If JSON parsing fails, return empty list rather than placeholder content
+        }
+
+        // Only return valid sources with real URLs
+        return sources;
     }
 
     private static CulturalContextInfo? CreateCulturalContext(UserPreferences? preferences)
@@ -606,6 +640,8 @@ public sealed class ContentDiscoveryKernelService
                             var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
                             var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
                             allSources.AddRange(generalSources);
+                            
+                            _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
                         }
                     }
                 }
@@ -1328,22 +1364,79 @@ public sealed class ContentDiscoveryKernelService
     private static List<ContentSource> FilterAndRankByLanguage(List<ContentSource> sources, string language)
     {
         if (language.Equals("en", StringComparison.OrdinalIgnoreCase))
-            return sources; // No filtering needed for English
+            return sources.OrderByDescending(s => s.RelevanceScore).ToList(); // No filtering needed for English
+
+        var languageIndicator = GetLanguageIndicator(language);
+        var locale = ToLocale(language);
 
         foreach (var source in sources)
         {
+            var originalScore = source.RelevanceScore;
+            
             // Boost relevance for sources that likely match the preferred language
             if (source.Url.Contains($"/{language}/", StringComparison.OrdinalIgnoreCase) ||
                 source.Url.Contains($".{language}.", StringComparison.OrdinalIgnoreCase) ||
-                source.Title.Contains(GetLanguageIndicator(language), StringComparison.OrdinalIgnoreCase))
+                source.Url.Contains($"/{locale}/", StringComparison.OrdinalIgnoreCase))
+            {
+                source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
+                source.Description = $"[{language.ToUpper()}] " + source.Description;
+            }
+            else if (!string.IsNullOrEmpty(languageIndicator) && 
+                     (source.Title.Contains(languageIndicator, StringComparison.OrdinalIgnoreCase) ||
+                      source.Description.Contains(languageIndicator, StringComparison.OrdinalIgnoreCase)))
             {
                 source.RelevanceScore = Math.Min(source.RelevanceScore + 20, 100);
                 source.Description = $"[{language.ToUpper()}] " + source.Description;
+            }
+            // Check for language-specific domains
+            else if (IsLanguageSpecificDomain(source.Url, language))
+            {
+                source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 100);
+                source.Description = $"[{language.ToUpper()}] " + source.Description;
+            }
+            // Slightly reduce score for clearly English-only content when non-English is requested
+            else if (IsEnglishOnlyContent(source))
+            {
+                source.RelevanceScore = Math.Max(source.RelevanceScore - 10, 0);
+            }
+
+            // Log language ranking adjustments for debugging
+            if (source.RelevanceScore != originalScore)
+            {
+                Console.WriteLine($"Language ranking adjusted for {source.Title}: {originalScore} -> {source.RelevanceScore}");
             }
         }
 
         // Sort by relevance score (highest first)
         return sources.OrderByDescending(s => s.RelevanceScore).ToList();
+    }
+
+    /// <summary>
+    /// Checks if a URL is from a language-specific domain
+    /// </summary>
+    private static bool IsLanguageSpecificDomain(string url, string language)
+    {
+        var lowerUrl = url.ToLowerInvariant();
+        return language.ToLower() switch
+        {
+            "es" => lowerUrl.Contains(".es") || lowerUrl.Contains("spanish") || lowerUrl.Contains("espanol"),
+            "fr" => lowerUrl.Contains(".fr") || lowerUrl.Contains("french") || lowerUrl.Contains("francais"),
+            "de" => lowerUrl.Contains(".de") || lowerUrl.Contains("german") || lowerUrl.Contains("deutsch"),
+            "ja" => lowerUrl.Contains(".jp") || lowerUrl.Contains("japanese") || lowerUrl.Contains("nihongo"),
+            "zh" => lowerUrl.Contains(".cn") || lowerUrl.Contains(".tw") || lowerUrl.Contains("chinese") || lowerUrl.Contains("zhongwen"),
+            "pt" => lowerUrl.Contains(".pt") || lowerUrl.Contains(".br") || lowerUrl.Contains("portuguese") || lowerUrl.Contains("portugues"),
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Checks if content appears to be English-only
+    /// </summary>
+    private static bool IsEnglishOnlyContent(ContentSource source)
+    {
+        var indicators = new[] { "english only", "en-us only", "english version", "in english" };
+        var content = (source.Title + " " + source.Description).ToLowerInvariant();
+        return indicators.Any(indicator => content.Contains(indicator));
     }
 
     /// <summary>
@@ -1378,6 +1471,99 @@ public sealed class ContentDiscoveryKernelService
             "pt" => "português",
             "hi" => "हिंदी",
             _ => string.Empty
+        };
+    }
+
+    /// <summary>
+    /// Validates that the response is in the correct language and attempts to fix it if not
+    /// </summary>
+    private async Task<ChatResponse> ValidateAndFixLanguageAsync(ChatResponse response, UserPreferences? preferences)
+    {
+        var targetLanguage = preferences?.Language ?? "en";
+        
+        // Skip validation for English or if no chat service available
+        if (targetLanguage == "en" || _chatService == null)
+            return response;
+
+        // Simple language detection heuristic - check if response contains non-ASCII characters for non-English languages
+        var hasTargetLanguageCharacters = targetLanguage switch
+        {
+            "ja" => response.Response.Any(c => c >= 0x3040 && c <= 0x309F) || response.Response.Any(c => c >= 0x30A0 && c <= 0x30FF) || response.Response.Any(c => c >= 0x4E00 && c <= 0x9FAF),
+            "zh" => response.Response.Any(c => c >= 0x4E00 && c <= 0x9FAF),
+            "ar" => response.Response.Any(c => c >= 0x0600 && c <= 0x06FF),
+            "hi" => response.Response.Any(c => c >= 0x0900 && c <= 0x097F),
+            _ => false // For European languages, check if it's predominantly English words
+        };
+
+        // For European languages, check if response seems to be in English
+        if (!hasTargetLanguageCharacters && targetLanguage != "en")
+        {
+            var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn" };
+            var responseWords = response.Response.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word));
+            var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
+
+            // If more than 30% are common English words, likely needs translation
+            if (englishRatio > 0.3)
+            {
+                try
+                {
+                    var translationPrompt = $"""
+                        Please translate the following response to {GetLanguageName(targetLanguage)} while maintaining all technical accuracy and cultural appropriateness:
+
+                        {response.Response}
+
+                        Requirements:
+                        - Translate to native {GetLanguageName(targetLanguage)}
+                        - Maintain technical terminology accuracy
+                        - Use culturally appropriate examples
+                        - Keep the same tone and structure
+                        - Provide ONLY the translated text, no additional commentary
+
+                        Translation:
+                        """;
+
+                    var history = new ChatHistory();
+                    history.AddUserMessage(translationPrompt);
+
+                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, new OpenAIPromptExecutionSettings());
+                    var translatedResponse = chatResponse?.Content?.Trim();
+
+                    if (!string.IsNullOrWhiteSpace(translatedResponse))
+                    {
+                        response.Response = translatedResponse;
+                        _logger.LogInformation("Response translated to {Language}", targetLanguage);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to translate response to {Language}", targetLanguage);
+                }
+            }
+        }
+
+        return response;
+    }
+
+    /// <summary>
+    /// Gets the full language name for a language code
+    /// </summary>
+    private static string GetLanguageName(string languageCode)
+    {
+        return languageCode.ToLower() switch
+        {
+            "es" => "Spanish",
+            "fr" => "French", 
+            "de" => "German",
+            "ja" => "Japanese",
+            "zh" => "Chinese",
+            "ar" => "Arabic",
+            "hi" => "Hindi",
+            "it" => "Italian",
+            "pt" => "Portuguese",
+            "ru" => "Russian",
+            "ko" => "Korean",
+            _ => "English"
         };
     }
 }
