@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 
 interface LearnMascotProps {
   message?: string;
@@ -34,7 +34,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   }, [helpContext, message]);
 
   // Animation for Learn Mascot's appearance
-  const mascotVariants = {
+  const mascotVariants: Variants = {
     hidden: { 
       scale: 0,
       rotate: -180,
@@ -47,9 +47,10 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
+        type: 'spring',
         stiffness: 260,
         damping: 20,
+        // spring transitions don't use duration typically; keep for lenience
         duration: 0.6
       }
     },

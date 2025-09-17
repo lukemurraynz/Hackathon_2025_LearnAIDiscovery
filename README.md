@@ -21,6 +21,7 @@ azd up
 ```
 
 The deployment will prompt you for:
+
 - Environment name (e.g., `dev`, `prod`)
 - Azure location (e.g., `eastus2`)
 - Azure subscription
@@ -40,6 +41,10 @@ azd env set AZURE_LOCATION "eastus2"
 
 # Optional: Set OpenAI API key for fallback (if not using Azure OpenAI)
 # azd env set OPENAI_API_KEY "<your-openai-api-key>"
+
+# Optional: Enable Brave Search community sources
+# Stored securely in Key Vault and injected into the API as BRAVE_SEARCH_API_KEY
+# azd env set BRAVE_SEARCH_API_KEY "<your-brave-search-api-key>"
 ```
 
 ### 2. Deploy Infrastructure and Applications
@@ -68,6 +73,7 @@ azd env get-values
 The Azure deployment includes:
 
 ### Core Services
+
 - **Azure Container Apps**: Hosts the .NET Semantic Kernel API
 - **Azure OpenAI Service**: AI language model with managed identity authentication
 - **Azure Static Web Apps**: Hosts the React frontend
@@ -75,6 +81,7 @@ The Azure deployment includes:
 - **Azure Key Vault**: Manages configuration and secrets securely
 
 ### Supporting Services
+
 - **Log Analytics Workspace**: Centralized logging
 - **Application Insights**: Application performance monitoring
 - **Managed Identities**: Secure service-to-service authentication
@@ -129,14 +136,17 @@ This system addresses the challenge of Microsoft Learn content being spread acro
 ## 🛠️ Development Environment
 
 ### Option 1: GitHub Codespaces (Recommended)
+
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/lukemurraynz/temp?quickstart=1)
 
 ### Option 2: VS Code Dev Containers
+
 1. Install [VS Code](https://code.visualstudio.com/) and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 2. Clone this repository
 3. Open in VS Code and press `F1` → "Dev Containers: Reopen in Container"
 
 ### Option 3: Local Development
+
 Requires: .NET 8.0 SDK, Node.js 20+, Git
 
 ```bash
@@ -160,6 +170,7 @@ npm run dev
 ## 💡 Development Workflow
 
 ### Local Development
+
 ```bash
 # Start backend
 cd src/semantic-kernel-dotnet && dotnet run
@@ -169,6 +180,7 @@ cd src/frontend && npm run dev
 ```
 
 ### Deploy Changes
+
 ```bash
 # Deploy all changes
 azd deploy
@@ -187,11 +199,13 @@ azd deploy web
 ## 🔧 Configuration
 
 ### Environment Variables
+
 - `OPENAI_API_KEY` - Required for AI functionality
 - `AZURE_LOCATION` - Azure region for deployment
 - `AZURE_ENV_NAME` - Environment name (dev, prod)
 
 ### Monitoring
+
 - Application Insights for telemetry
 - Log Analytics for centralized logging
 - Health checks at `/health` endpoint

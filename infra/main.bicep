@@ -35,6 +35,10 @@ param azureOpenAiDeployments array = [
   }
 ]
 
+@description('Optional: Brave Search API key for community search. Leave empty to skip.')
+@secure()
+param braveSearchApiKey string = ''
+
 // Variables
 var abbrs = loadJsonContent('./abbreviations.json')
 var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
@@ -117,6 +121,70 @@ resource azureOpenAIDeployments 'Microsoft.CognitiveServices/accounts/deployment
 ]
 
 // Key Vault (store reference secrets)
+// Compose secrets list with optional Brave search key
+var baseSecrets = [
+  {
+    name: 'azure-openai-endpoint'
+    value: azureOpenAI.properties.endpoint
+    contentType: 'text/plain'
+  }
+  {
+    name: 'azure-openai-model-id'
+    value: primaryDeploymentName
+    contentType: 'text/plain'
+  }
+  {
+    name: 'applicationinsights-connection-string'
+    value: applicationInsights.outputs.connectionString
+    contentType: 'text/plain'
+  }
+]
+var extraSecrets = empty(braveSearchApiKey)
+  ? []
+  : [
+      {
+        name: 'brave-search-api-key'
+        value: braveSearchApiKey
+        contentType: 'text/plain'
+      }
+    ]
+var kvSecrets = concat(baseSecrets, extraSecrets)
+
+// Base environment variables for the API container
+var baseEnvVars = [
+  {
+    name: 'ASPNETCORE_ENVIRONMENT'
+    value: environmentName == 'prod' ? 'Production' : 'Development'
+  }
+  {
+    name: 'ASPNETCORE_URLS'
+    value: 'http://+:8080'
+  }
+  // Hierarchical keys for Program.cs IConfiguration binding
+  {
+    name: 'AzureOpenAI__Endpoint'
+    value: azureOpenAI.properties.endpoint
+  }
+  {
+    name: 'AzureOpenAI__ModelId'
+    value: primaryDeploymentName
+  }
+  {
+    name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+    value: applicationInsights.outputs.connectionString
+  }
+]
+
+// Conditionally include Brave key env var
+var braveEnvVars = empty(braveSearchApiKey)
+  ? []
+  : [
+      {
+        name: 'BRAVE_SEARCH_API_KEY'
+        secretRef: 'brave-search-api-key'
+      }
+    ]
+
 module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
   name: 'keyVault'
   params: {
@@ -130,23 +198,7 @@ module keyVault 'br/public:avm/res/key-vault/vault:0.9.0' = {
     enableSoftDelete: true
     softDeleteRetentionInDays: environmentName == 'prod' ? 90 : 7
     enableTelemetry: false
-    secrets: [
-      {
-        name: 'azure-openai-endpoint'
-        value: azureOpenAI.properties.endpoint
-        contentType: 'text/plain'
-      }
-      {
-        name: 'azure-openai-model-id'
-        value: primaryDeploymentName
-        contentType: 'text/plain'
-      }
-      {
-        name: 'applicationinsights-connection-string'
-        value: applicationInsights.outputs.connectionString
-        contentType: 'text/plain'
-      }
-    ]
+    secrets: kvSecrets
   }
 }
 
@@ -184,33 +236,17 @@ module containerApp './modules/containerApp.bicep' = {
     containerPort: 8080
     enableIngress: true
     publicNetworkAccess: containerAppPublicNetworkAccess
-    secrets: []
-    environmentVariables: [
-      {
-        name: 'ASPNETCORE_ENVIRONMENT'
-        value: environmentName == 'prod' ? 'Production' : 'Development'
-      }
-      {
-        name: 'ASPNETCORE_URLS'
-        value: 'http://+:8080'
-      }
-      {
-        name: 'AZURE_OPENAI_ENDPOINT'
-        value: azureOpenAI.properties.endpoint
-      }
-      {
-        name: 'AZURE_OPENAI_MODEL_ID'
-        value: primaryDeploymentName
-      }
-      {
-        name: 'AZURE_OPENAI_DEPLOYMENTS'
-        value: string(azureOpenAiDeployments)
-      }
-      {
-        name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
-        value: applicationInsights.outputs.connectionString
-      }
-    ]
+    secrets: empty(braveSearchApiKey)
+      ? []
+      : [
+          {
+            name: 'brave-search-api-key'
+            // Key Vault secret reference for Container Apps (system assigned identity used)
+            keyVaultUrl: '${keyVault.outputs.uri}secrets/brave-search-api-key'
+            identity: 'system'
+          }
+        ]
+    environmentVariables: concat(baseEnvVars, braveEnvVars)
     // Ensure at least one replica to complete initial readiness
     scaleMinReplicas: 1
     scaleMaxReplicas: environmentName == 'prod' ? 10 : 3
@@ -230,14 +266,25 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
     'azd-env-name': environmentName
   }
   sku: {
-    name: environmentName == 'prod' ? 'Standard' : 'Free'
-    tier: environmentName == 'prod' ? 'Standard' : 'Free'
+    // Linked backends require the Standard plan
+    name: 'Standard'
+    tier: 'Standard'
   }
   properties: {
     stagingEnvironmentPolicy: 'Enabled'
     allowConfigFileUpdates: true
     provider: 'DevOps'
     enterpriseGradeCdnStatus: 'Disabled'
+  }
+}
+
+// Link the Static Web App to the Container App backend so requests to /api/*
+// are proxied automatically by SWA to the Container App.
+resource swaLinkedBackend 'Microsoft.Web/staticSites/linkedBackends@2023-12-01' = {
+  name: 'containerapp'
+  parent: staticWebApp
+  properties: {
+    backendResourceId: containerApp.outputs.id
   }
 }
 

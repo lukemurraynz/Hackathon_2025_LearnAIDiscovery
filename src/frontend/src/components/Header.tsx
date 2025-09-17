@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Button, 
   Avatar, 
@@ -35,6 +35,7 @@ const Header: React.FC<HeaderProps> = ({
   onThemeToggle 
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navigationItems = [
     { key: 'search', label: 'Content Discovery', icon: Search24Regular, path: '/search' },
@@ -99,11 +100,12 @@ const Header: React.FC<HeaderProps> = ({
             return (
               <ToolbarButton
                 key={item.key}
-                as={Link}
-                to={item.path}
                 appearance={isActive ? 'primary' : 'subtle'}
                 icon={<Icon />}
-                onClick={() => onPageChange(item.key)}
+                onClick={() => {
+                  onPageChange(item.key);
+                  navigate(item.path);
+                }}
                 style={{
                   color: 'white',
                   background: isActive ? 'rgba(255, 255, 255, 0.2)' : 'transparent',

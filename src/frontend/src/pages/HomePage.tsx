@@ -30,7 +30,7 @@ import {
   SendRegular,
   BrainCircuitRegular,
 } from '@fluentui/react-icons';
-import { LearnMascot } from '../components/LearnMascot';
+import LearnMascot from '../components/LearnMascot';
 
 const useStyles = makeStyles({
   container: {
@@ -204,7 +204,6 @@ export const HomePage: React.FC = () => {
         <div className={styles.mascotContainer}>
           <LearnMascot 
             message="Ask me anything about Microsoft technologies! I'll help you find the best learning resources."
-            showSpeechBubble={true}
           />
         </div>
         <Title1 className={styles.heroTitle}>

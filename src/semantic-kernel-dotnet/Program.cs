@@ -4,6 +4,7 @@ using SemanticKernel.ContentDiscovery.Plugins;
 using Azure.Identity;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,16 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod()
               .AllowAnyHeader();
     });
+});
+
+// Behind Azure reverse proxies (SWA -> Container Apps), honor X-Forwarded-* headers
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Accept forwarded headers from any proxy (Container Apps front-ends);
+    // clear KnownNetworks/Proxies so they're not required to match
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 // Configure Semantic Kernel
@@ -127,9 +138,13 @@ else
 builder.Services.AddSingleton<ContentDiscoveryPlugin>();
 builder.Services.AddSingleton<LearningJourneyPlugin>();
 builder.Services.AddSingleton<MicrosoftLearnMCPPlugin>();
+builder.Services.AddSingleton<BraveSearchPlugin>();
+builder.Services.AddSingleton<MvpDirectoryPlugin>();
 
 // Add HttpClient for MCP plugin
 builder.Services.AddHttpClient<MicrosoftLearnMCPPlugin>();
+builder.Services.AddHttpClient<BraveSearchPlugin>();
+builder.Services.AddHttpClient<MvpDirectoryPlugin>();
 
 // Register application services
 builder.Services.AddScoped<ContentDiscoveryKernelService>();
@@ -150,10 +165,14 @@ using (var scope = app.Services.CreateScope())
     var contentPlugin = scope.ServiceProvider.GetRequiredService<ContentDiscoveryPlugin>();
     var journeyPlugin = scope.ServiceProvider.GetRequiredService<LearningJourneyPlugin>();
     var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
+    var bravePlugin = scope.ServiceProvider.GetRequiredService<BraveSearchPlugin>();
+    var mvpPlugin = scope.ServiceProvider.GetRequiredService<MvpDirectoryPlugin>();
 
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
     kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
+    kernel.Plugins.AddFromObject(bravePlugin, "BraveSearch");
+    kernel.Plugins.AddFromObject(mvpPlugin, "MvpDirectory");
 }
 
 // Configure the HTTP request pipeline
@@ -167,6 +186,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// Apply forwarded headers BEFORE redirection & auth
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
 app.UseRouting();

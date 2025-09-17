@@ -41,32 +41,8 @@ hooks:
       Pop-Location
 
       Write-Host "Building React frontend..."
-      # Resolve API FQDN from azd env (Bicep output) to wire SWA proxy
-      $API_FQDN = ""
-      try {
-        $val = azd env get-value API_FQDN 2>$null
-        if ($LASTEXITCODE -eq 0 -and $null -ne $val) { $API_FQDN = $val.Trim() }
-      } catch { $API_FQDN = "" }
-
       Push-Location "src/frontend"
       npm ci
-
-      # Replace placeholder hostname in staticwebapp.config.json if API_FQDN is set
-      if ($API_FQDN) {
-        Write-Host "Configuring SWA proxy to backend FQDN: $API_FQDN"
-        $configPath = "public/staticwebapp.config.json"
-        if (Test-Path $configPath) {
-          $content = Get-Content -Raw -Path $configPath
-          $pattern = [Regex]::Escape("__API_FQDN__")
-          $replacement = $API_FQDN -replace '\$','$$'
-          $newContent = [Regex]::Replace($content, $pattern, $replacement)
-          Set-Content -Path $configPath -Value $newContent -Encoding UTF8
-        } else {
-          Write-Host "staticwebapp.config.json not found at $configPath"
-        }
-      } else {
-        Write-Host "API_FQDN not found; staticwebapp.config.json will retain placeholder."
-      }
 
       npm run build
       Pop-Location

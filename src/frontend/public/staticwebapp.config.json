@@ -1,8 +1,5 @@
 {
-  "routes": [
-    { "route": "/", "allowedRoles": ["anonymous"] },
-    { "route": "/api/*", "rewrite": "https://ca-api-ailearn2-5tllrc5h4db3s.mangobay-ec514ead.australiaeast.azurecontainerapps.io/$1" }
-  ],
+  "routes": [{ "route": "/", "allowedRoles": ["anonymous"] }],
   "navigationFallback": {
     "rewrite": "/index.html",
     "exclude": ["/assets/*", "/images/*", "/icons/*", "/sw.js", "/workbox-*"]
@@ -14,6 +11,3 @@
     "Cache-Control": "no-store"
   }
 }
-
-
-

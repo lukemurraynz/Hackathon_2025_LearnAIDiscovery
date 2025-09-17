@@ -22,6 +22,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
+  const [summary, setSummary] = useState<string>('');
+  const [mvpInfo, setMvpInfo] = useState<{ isMvp?: boolean; profileUrl?: string; name?: string } | null>(null);
   const [filters, setFilters] = useState({
     mvpName: '',
     productFilter: '',
@@ -34,45 +36,102 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   }, [onMascotContextChange]);
 
   const handleSearch = async () => {
-    if (!filters.mvpName.trim()) {
-      return;
-    }
+    if (!filters.mvpName.trim()) return;
 
     setIsLoading(true);
-    
+    setSummary('');
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Mock results
-      const mockResults = [
-        {
-          id: 1,
-          title: `${filters.mvpName}'s Azure Security Best Practices`,
-          type: 'Video',
-          accessibilityScore: 95,
-          language: filters.language,
-          url: 'https://learn.microsoft.com/example1',
-          hasTranscripts: true,
-          hasCaptions: true,
-          description: 'Comprehensive guide to Azure security with hands-on examples'
-        },
-        {
-          id: 2,
-          title: `${filters.mvpName}'s PowerShell Automation Guide`,
-          type: 'Documentation',
-          accessibilityScore: 88,
-          language: filters.language,
-          url: 'https://learn.microsoft.com/example2',
+      // 1) Validate MVP and harvest profile links (blog, GitHub, YouTube, etc.)
+      const authorRes = await fetch(`/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}`);
+      if (!authorRes.ok) throw new Error(`Author lookup failed: ${authorRes.status}`);
+  const authorJson = await authorRes.json();
+  setMvpInfo(authorJson?.mvp || null);
+
+      // Links array with optional PreviewJson containing Title/Description
+      const links = Array.isArray(authorJson?.links) ? authorJson.links : [];
+      const authorMapped = links.map((l: any, idx: number) => {
+        let title = '';
+        let description = '';
+        try {
+          if (typeof l?.PreviewJson === 'string') {
+            const pv = JSON.parse(l.PreviewJson);
+            title = pv?.Title || '';
+            description = pv?.Description || '';
+          }
+        } catch {}
+
+        const resolvedTitle = title || l?.Url || 'Untitled';
+        const typeFromPlatform = (l?.Platform || '').toString();
+        // Normalize type display a bit
+        const type = (l?.Type === 'code' ? 'Code' : l?.Type === 'video' ? 'Video' : l?.Type === 'blog' ? 'Blog' : (typeFromPlatform || 'Community')) as string;
+
+        return {
+          id: idx + 1,
+          title: resolvedTitle,
+          type,
+          accessibilityScore: 70,
+          language: filters.language || 'en',
+          url: l?.Url,
           hasTranscripts: false,
           hasCaptions: false,
-          description: 'Learn automation techniques with PowerShell scripting'
+          description: description || ''
+        };
+      });
+
+      // Informative summary line about MVP
+      if (authorJson?.mvp?.isMvp) {
+        setSummary(`MVP profile validated for ${authorJson?.mvp?.name}. Harvested profile links below.`);
+      } else if (authorJson?.mvp?.isMvp === false) {
+        setSummary(`No MVP profile match returned for ${filters.mvpName}. Showing community links when available.`);
+      } else {
+        setSummary(`Performed MVP directory lookup for ${filters.mvpName}.`);
+      }
+
+      // 2) Also call chat to augment with Learn/community sources discovered by SK
+      const message = `Find high-quality content authored by ${filters.mvpName}${filters.productFilter ? ` about ${filters.productFilter}` : ''}. Prefer official sources and include accessibility considerations.`;
+      const payload = {
+        message,
+        preferences: {
+          language: filters.language || 'en',
+          culturalContext: 'global',
+          accessibilityNeeds: filters.accessibilityNeeds || [],
+          learningStyle: 'mixed',
+          experienceLevel: 'intermediate'
         }
-      ];
-      
-      setResults(mockResults);
+      };
+
+      const res = await fetch(`/api/contentdiscovery/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = res.ok ? await res.json() : null;
+      const sources = Array.isArray(json?.sources) ? json.sources : [];
+      const chatMapped = sources.map((it: any, idx: number) => ({
+        id: authorMapped.length + idx + 1,
+        title: it.title || 'Untitled',
+        type: (it.type || 'Documentation'),
+        accessibilityScore: Array.isArray(it.accessibilityFeatures) ? 90 : 70,
+        language: filters.language || 'en',
+        url: it.url,
+        hasTranscripts: false,
+        hasCaptions: false,
+        description: it.description || ''
+      }));
+
+      // Merge by URL (author links first)
+      const byUrl = new Map<string, any>();
+      for (const item of [...authorMapped, ...chatMapped]) {
+        if (item?.url && !byUrl.has(item.url)) byUrl.set(item.url, item);
+      }
+  setResults(Array.from(byUrl.values()));
+      if (json && typeof json?.response === 'string' && json.response) {
+        setSummary(prev => prev ? `${prev}\n\n${json.response}` : json.response);
+      }
     } catch (error) {
-      console.error('Search error:', error);
+      console.error('Chat error:', error);
+      setResults([]);
+      setSummary('');
     } finally {
       setIsLoading(false);
     }
@@ -119,7 +178,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
             <Field label="Product Focus">
               <Select 
                 value={filters.productFilter}
-                onSelectionChange={(_, data) => setFilters(prev => ({ ...prev, productFilter: data.selectedOptions[0] || '' }))}
+                onChange={(_e, data) => setFilters(prev => ({ ...prev, productFilter: (data as any).value ?? '' }))}
               >
                 <option value="">All Products</option>
                 <option value="Azure">Azure</option>
@@ -134,7 +193,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
             <Field label="Language Preference">
               <Select 
                 value={filters.language}
-                onSelectionChange={(_, data) => setFilters(prev => ({ ...prev, language: data.selectedOptions[0] || 'en' }))}
+                onChange={(_e, data) => setFilters(prev => ({ ...prev, language: (data as any).value ?? 'en' }))}
               >
                 <option value="en">English</option>
                 <option value="es">Spanish</option>
@@ -178,7 +237,35 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         </div>
       </Card>
 
-      {/* Results Section */}
+      {/* MVP Verification */}
+      {mvpInfo && (
+        <Card style={{ marginBottom: '12px', padding: '12px', borderLeft: mvpInfo.isMvp ? '4px solid #107C10' : '4px solid #605e5c' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Badge appearance={mvpInfo.isMvp ? 'filled' : 'outline'} color={mvpInfo.isMvp ? 'success' : 'warning'}>
+              {mvpInfo.isMvp ? 'MVP Verified' : 'MVP Not Found'}
+            </Badge>
+            <Text size={300}>
+              {mvpInfo.name || filters.mvpName}
+            </Text>
+            {mvpInfo.profileUrl && (
+              <a href={mvpInfo.profileUrl} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto' }}>
+                View MVP Profile
+              </a>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {/* Summary Section (from author + LLM) */}
+      {summary && (
+        <Card style={{ marginBottom: '16px', padding: '16px' }}>
+          <Text size={300}>
+            {summary}
+          </Text>
+        </Card>
+      )}
+
+      {/* Results Section (sources) */}
       {results.length > 0 && (
         <div>
           <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>
@@ -194,9 +281,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                         {result.title}
                       </Text>
                       <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                        <Badge appearance="outline">
-                          {result.type}
-                        </Badge>
+                        <Badge appearance="outline">{result.type}</Badge>
                         <Badge appearance="outline">
                           {result.language.toUpperCase()}
                         </Badge>
@@ -212,9 +297,14 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                   }
                   description={
                     <div style={{ marginTop: '12px' }}>
-                      <Text size={300} style={{ color: '#605e5c' }}>
-                        {result.description}
-                      </Text>
+                      <Text size={300} style={{ color: '#605e5c' }}>{result.description}</Text>
+                      {result.url && (
+                        <div style={{ marginTop: '8px' }}>
+                          <a href={result.url} target="_blank" rel="noopener noreferrer">
+                            {result.url.includes('microsoft.com') ? 'Open on Microsoft Learn' : 'Open source'}
+                          </a>
+                        </div>
+                      )}
                       <div style={{ display: 'flex', gap: '12px', marginTop: '8px', fontSize: '12px' }}>
                         {result.hasCaptions && <span>📹 Captions Available</span>}
                         {result.hasTranscripts && <span>📝 Transcripts Available</span>}

@@ -36,6 +36,8 @@ public class UserPreferences
 
     [JsonPropertyName("contentTypes")]
     public List<string> PreferredContentTypes { get; set; } = new();
+
+    // Deprecated: tool selection handled by SK function-calling
 }
 
 /// <summary>
@@ -83,4 +85,45 @@ public class MultilingualOptions
     public List<string> AvailableLanguages { get; set; } = new();
     public Dictionary<string, string> TranslatedSummaries { get; set; } = new();
     public List<string> CulturalAdaptations { get; set; } = new();
+}
+
+/// <summary>
+/// Request to discover content by author with optional product/language/accessibility filters.
+/// </summary>
+public class ContentDiscoveryRequest
+{
+    public string AuthorName { get; set; } = string.Empty;
+    public string ProductFilter { get; set; } = "all"; // e.g., Azure, M365, Power Platform
+    public string Language { get; set; } = "en";
+    public List<string> AccessibilityNeeds { get; set; } = new();
+}
+
+/// <summary>
+/// MVP profile info result
+/// </summary>
+public class AuthorMvpInfo
+{
+    public bool? IsMvp { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string ProfileUrl { get; set; } = string.Empty;
+    public List<ExternalLink> Links { get; set; } = new();
+}
+
+/// <summary>
+/// External link entry from MVP profile
+/// </summary>
+public class ExternalLink
+{
+    public string Platform { get; set; } = string.Empty; // YouTube, Blog, GitHub, Twitter, LinkedIn, Website
+    public string Url { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;     // video, blog, code, social
+}
+
+/// <summary>
+/// Discovery response for author-based lookup
+/// </summary>
+public class ContentDiscoveryResponse
+{
+    public AuthorMvpInfo? Mvp { get; set; }
+    public List<ContentSource> Sources { get; set; } = new();
 }

@@ -1,0 +1,135 @@
+using Microsoft.SemanticKernel;
+using System.ComponentModel;
+using System.Text.Json;
+
+namespace SemanticKernel.ContentDiscovery.Plugins;
+
+/// <summary>
+/// Brave Search plugin for SK function calling.
+/// Requires BRAVE_SEARCH_API_KEY (add later). Endpoint defaults to Brave Search API v1.
+/// </summary>
+public sealed class BraveSearchPlugin
+{
+    private readonly HttpClient _http;
+    private readonly ILogger<BraveSearchPlugin> _logger;
+    private readonly string _apiKey;
+    private readonly string _endpoint;
+
+    public BraveSearchPlugin(HttpClient http, ILogger<BraveSearchPlugin> logger, IConfiguration config)
+    {
+        _http = http ?? throw new ArgumentNullException(nameof(http));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _apiKey = Environment.GetEnvironmentVariable("BRAVE_SEARCH_API_KEY")
+                 ?? config["Brave:ApiKey"]
+                 ?? string.Empty;
+        _endpoint = (Environment.GetEnvironmentVariable("BRAVE_SEARCH_ENDPOINT")
+                 ?? config["Brave:Endpoint"]
+                 ?? "https://api.search.brave.com/res/v1/web/search").TrimEnd('/');
+    }
+
+    [KernelFunction("web_search")]
+    [Description("Searches the web using Brave Search API and returns title, url, and snippet.")]
+    public async Task<string> WebSearchAsync(
+        [Description("Search query")] string query,
+        [Description("Max results (1-10), default 5")] int maxResults = 5,
+        [Description("Country/locale (e.g., us, fr). Default us")] string country = "us",
+        [Description("SafeSearch level: off|moderate|strict (default moderate)")] string safesearch = "moderate")
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            throw new ArgumentException("Query cannot be empty", nameof(query));
+        if (maxResults <= 0 || maxResults > 10) maxResults = 5;
+
+        if (string.IsNullOrWhiteSpace(_apiKey))
+        {
+            _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured; returning empty results.");
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Brave", Warning = "BRAVE_SEARCH_API_KEY not set" }, new JsonSerializerOptions { WriteIndented = true });
+        }
+
+        try
+        {
+            var url = $"{_endpoint}?q={Uri.EscapeDataString(query)}&country={Uri.EscapeDataString(country)}&safesearch={Uri.EscapeDataString(safesearch)}&count={maxResults}";
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Add("X-Subscription-Token", _apiKey);
+            req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
+            using var resp = await _http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+
+            using var stream = await resp.Content.ReadAsStreamAsync();
+            using var doc = await JsonDocument.ParseAsync(stream);
+
+            var items = new List<object>();
+            if (doc.RootElement.TryGetProperty("web", out var web) && web.TryGetProperty("results", out var resultsEl) && resultsEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var r in resultsEl.EnumerateArray())
+                {
+                    var title = r.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                    var urlProp = r.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                    var desc = r.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty;
+                    if (!string.IsNullOrWhiteSpace(urlProp))
+                    {
+                        items.Add(new { Title = title, Url = urlProp, Summary = desc });
+                    }
+                }
+            }
+
+            return JsonSerializer.Serialize(new { Results = items, Source = "Brave" }, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Brave web search failed for query: {Query}", query);
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Brave", Error = "Search failed" }, new JsonSerializerOptions { WriteIndented = true });
+        }
+    }
+
+    [KernelFunction("fetch_url")]
+    [Description("Fetches a web page and returns minimal metadata (title and meta description). Use for quick previews.")]
+    public async Task<string> FetchUrlAsync([Description("Absolute URL to fetch")] string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            throw new ArgumentException("Invalid URL", nameof(url));
+
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+            req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
+            using var resp = await _http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+            var html = await resp.Content.ReadAsStringAsync();
+
+            string title = ExtractBetween(html, "<title>", "</title>")?.Trim() ?? uri.Host;
+            string? meta = ExtractMetaDescription(html);
+
+            var payload = new { Url = url, Title = title, Description = meta };
+            return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FetchUrl failed for {Url}", url);
+            return JsonSerializer.Serialize(new { Url = url, Title = uri.Host, Error = "Fetch failed" }, new JsonSerializerOptions { WriteIndented = true });
+        }
+    }
+
+    private static string? ExtractBetween(string input, string start, string end)
+    {
+        var si = input.IndexOf(start, StringComparison.OrdinalIgnoreCase);
+        if (si < 0) return null;
+        si += start.Length;
+        var ei = input.IndexOf(end, si, StringComparison.OrdinalIgnoreCase);
+        if (ei < 0 || ei <= si) return null;
+        return input.Substring(si, ei - si);
+    }
+
+    private static string? ExtractMetaDescription(string html)
+    {
+        var metaName = "name=\"description\"";
+        var idx = html.IndexOf(metaName, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return null;
+        var contentKey = "content=\"";
+        var cidx = html.IndexOf(contentKey, idx, StringComparison.OrdinalIgnoreCase);
+        if (cidx < 0) return null;
+        cidx += contentKey.Length;
+        var end = html.IndexOf('"', cidx);
+        if (end < 0 || end <= cidx) return null;
+        return html.Substring(cidx, end - cidx);
+    }
+}

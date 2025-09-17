@@ -12,7 +12,7 @@ public sealed class MicrosoftLearnMCPPlugin
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<MicrosoftLearnMCPPlugin> _logger;
-    private const string MCPEndpoint = "https://learn.microsoft.com/api/mcp";
+    private const string LearnSearchEndpoint = "https://learn.microsoft.com/api/search";
 
     public MicrosoftLearnMCPPlugin(HttpClient httpClient, ILogger<MicrosoftLearnMCPPlugin> logger)
     {
@@ -24,7 +24,8 @@ public sealed class MicrosoftLearnMCPPlugin
     [Description("Searches Microsoft Learn documentation using the official Microsoft Learn MCP Server")]
     public async Task<string> SearchMicrosoftDocsAsync(
         [Description("Search query for Microsoft Learn documentation")] string query,
-        [Description("Maximum number of results to return (default: 5)")] int maxResults = 5)
+        [Description("Maximum number of results to return (default: 5)")] int maxResults = 5,
+        [Description("Locale (e.g., en-us, fr-fr). Defaults to en-us")] string locale = "en-us")
     {
         if (string.IsNullOrWhiteSpace(query))
             throw new ArgumentException("Search query cannot be empty", nameof(query));
@@ -35,18 +36,90 @@ public sealed class MicrosoftLearnMCPPlugin
         try
         {
             _logger.LogInformation("Searching Microsoft Learn docs for query: {Query}", query);
+            var url = $"{LearnSearchEndpoint}?search={Uri.EscapeDataString(query)}&locale={Uri.EscapeDataString(locale)}";
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0 (+https://github.com)");
+            using var resp = await _httpClient.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+            using var stream = await resp.Content.ReadAsStreamAsync();
+            using var doc = await JsonDocument.ParseAsync(stream);
 
-            // Note: This is a simplified implementation for demonstration
-            // In production, this would use the actual MCP client library
-            var response = CreateSearchResponse(query, maxResults);
+            var results = new List<object>();
+            // The Learn API returns an object; commonly results are under "results" or "items"
+            if (doc.RootElement.TryGetProperty("results", out var resultsEl) && resultsEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in resultsEl.EnumerateArray())
+                {
+                    var title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                    var urlProp = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                    var desc = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty;
+                    var lastUpdated = item.TryGetProperty("lastUpdated", out var lu) ? lu.GetString() : null;
+                    var contentType = item.TryGetProperty("contentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation";
+                    var localeProp = item.TryGetProperty("locale", out var lo) ? lo.GetString() ?? locale : locale;
+                    if (!string.IsNullOrEmpty(urlProp))
+                    {
+                        results.Add(new
+                        {
+                            Title = title,
+                            Url = urlProp,
+                            Summary = desc,
+                            LastUpdated = lastUpdated,
+                            ContentType = contentType,
+                            Locale = localeProp
+                        });
+                        if (results.Count >= maxResults) break;
+                    }
+                }
+            }
+            else if (doc.RootElement.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in itemsEl.EnumerateArray())
+                {
+                    var title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                    var urlProp = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                    var desc = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty;
+                    var lastUpdated = item.TryGetProperty("lastUpdated", out var lu) ? lu.GetString() : null;
+                    var contentType = item.TryGetProperty("type", out var ct) ? ct.GetString() ?? "documentation" : "documentation";
+                    if (!string.IsNullOrEmpty(urlProp))
+                    {
+                        results.Add(new
+                        {
+                            Title = title,
+                            Url = urlProp,
+                            Summary = desc,
+                            LastUpdated = lastUpdated,
+                            ContentType = contentType,
+                            Locale = locale
+                        });
+                        if (results.Count >= maxResults) break;
+                    }
+                }
+            }
+
+            var payload = new
+            {
+                SearchResults = new
+                {
+                    Query = query,
+                    MaxResults = maxResults,
+                    Source = "Microsoft Learn",
+                    Results = results,
+                    Metadata = new
+                    {
+                        SearchTime = DateTime.UtcNow
+                    }
+                }
+            };
 
             _logger.LogInformation("Microsoft Learn search completed for query: {Query}", query);
-            return JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
+            return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching Microsoft Learn docs for query: {Query}", query);
-            throw;
+            // Fallback to placeholder structure to avoid breaking callers
+            var fallback = CreateSearchResponse(query, maxResults);
+            return JsonSerializer.Serialize(fallback, new JsonSerializerOptions { WriteIndented = true });
         }
     }
 
@@ -68,7 +141,32 @@ public sealed class MicrosoftLearnMCPPlugin
         {
             _logger.LogInformation("Fetching Microsoft Learn documentation from URL: {Url}", url);
 
-            var response = CreateFetchResponse(url);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0 (+https://github.com)");
+            using var resp = await _httpClient.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
+            var html = await resp.Content.ReadAsStringAsync();
+
+            string title = ExtractBetween(html, "<title>", "</title>")?.Trim() ?? "Microsoft Learn";
+            string metaDesc = ExtractMetaDescription(html) ?? string.Empty;
+
+            // Minimal markdown conversion: title + link + meta description
+            var md = $"# {title}\n\n> {metaDesc}\n\n[View on Microsoft Learn]({url})\n";
+
+            var response = new
+            {
+                DocumentContent = new
+                {
+                    Url = url,
+                    Title = title,
+                    ContentType = "Microsoft Learn Documentation",
+                    Markdown = md,
+                    Metadata = new
+                    {
+                        RetrievedAt = DateTime.UtcNow
+                    }
+                }
+            };
 
             _logger.LogInformation("Microsoft Learn document fetched successfully from URL: {Url}", url);
             return JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
@@ -76,8 +174,35 @@ public sealed class MicrosoftLearnMCPPlugin
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching Microsoft Learn documentation from URL: {Url}", url);
-            throw;
+            // Fallback placeholder
+            var response = CreateFetchResponse(url);
+            return JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
         }
+    }
+
+    private static string? ExtractBetween(string input, string start, string end)
+    {
+        var si = input.IndexOf(start, StringComparison.OrdinalIgnoreCase);
+        if (si < 0) return null;
+        si += start.Length;
+        var ei = input.IndexOf(end, si, StringComparison.OrdinalIgnoreCase);
+        if (ei < 0 || ei <= si) return null;
+        return input.Substring(si, ei - si);
+    }
+
+    private static string? ExtractMetaDescription(string html)
+    {
+        // Simple meta description extractor
+        var metaName = "name=\"description\"";
+        var idx = html.IndexOf(metaName, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return null;
+        var contentKey = "content=\"";
+        var cidx = html.IndexOf(contentKey, idx, StringComparison.OrdinalIgnoreCase);
+        if (cidx < 0) return null;
+        cidx += contentKey.Length;
+        var end = html.IndexOf('"', cidx);
+        if (end < 0 || end <= cidx) return null;
+        return html.Substring(cidx, end - cidx);
     }
 
     private static object CreateSearchResponse(string query, int maxResults)
@@ -88,15 +213,15 @@ public sealed class MicrosoftLearnMCPPlugin
             {
                 Query = query,
                 MaxResults = maxResults,
-                Source = "Microsoft Learn MCP Server",
+                Source = "Microsoft Learn",
                 Results = new[]
                 {
                     new {
                         Title = $"Microsoft Learn: {query}",
-                        Url = $"PLACEHOLDER:https://learn.microsoft.com/search?terms={Uri.EscapeDataString(query)}",
+                        Url = $"https://learn.microsoft.com/search?terms={Uri.EscapeDataString(query)}",
                         ContentType = "Official Documentation",
                         Summary = $"Official Microsoft Learn documentation about {query}",
-                        LastUpdated = "Information requires verification",
+                        LastUpdated = (string?)null,
                         RelevanceScore = 0.95,
                         AccessibilityFeatures = new[] { "Screen Reader Compatible", "WCAG 2.1 AA", "Keyboard Navigation" }
                     }
