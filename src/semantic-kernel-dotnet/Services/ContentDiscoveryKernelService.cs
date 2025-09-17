@@ -2010,14 +2010,32 @@ public sealed class ContentDiscoveryKernelService
                 // If JSON parsing fails, continue with regular cleaning
             }
         }
+        
+        // Handle partial JSON structures within the text (e.g., titles that contain JSON)
+        var jsonPattern = @"\{""title"":""([^""]+)"",""content"":""[^""]*""\}";
+        var match = System.Text.RegularExpressions.Regex.Match(cleaned, jsonPattern);
+        if (match.Success)
+        {
+            cleaned = match.Groups[1].Value; // Extract just the title
+        }
+        
+        // Handle other JSON-like patterns that might remain
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\{[^}]*\}", "");
 
         // Remove HTML tags using regex
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "<[^>]*>", string.Empty);
 
-        // Remove markdown formatting
+        // Remove markdown formatting - enhanced patterns
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*\*(.*?)\*\*", "$1"); // Bold
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*(.*?)\*", "$1"); // Italic
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}\s*", ""); // Headers
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}\s*", ""); // Headers with space
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}", ""); // Headers without space
+        
+        // Remove markdown links but keep the text
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\[([^\]]+)\]\([^)]+\)", "$1");
+        
+        // Remove remaining markdown syntax
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_~`]", "");
 
         // Decode common HTML entities
         cleaned = cleaned
@@ -2031,13 +2049,16 @@ public sealed class ContentDiscoveryKernelService
             .Replace("&mdash;", "—")
             .Replace("&ndash;", "–");
 
-        // Clean up escaped characters from JSON
+        // Clean up escaped characters from JSON and raw newlines
         cleaned = cleaned
             .Replace("\\n", " ")
             .Replace("\\r", " ")
             .Replace("\\t", " ")
             .Replace("\\\"", "\"")
-            .Replace("\\'", "'");
+            .Replace("\\'", "'")
+            .Replace("\n", " ")  // Handle actual newline characters
+            .Replace("\r", " ")  // Handle actual carriage returns
+            .Replace("\t", " "); // Handle actual tabs
 
         // Clean up multiple whitespaces and trim
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\\s+", " ").Trim();
