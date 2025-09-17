@@ -1,7 +1,6 @@
 import React from 'react';
 import axios from 'axios';
 import {
-  FluentProvider,
   webLightTheme,
   webDarkTheme,
   makeStyles,
@@ -328,7 +327,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
   const controlSize = hasMotorSupport ? 'large' : 'medium';
 
   return (
-    <FluentProvider theme={webLightTheme}>
+    <>
       {/* Cognitive focus overlay to reduce distractions */}
       {hasCognitiveSupport && <div aria-hidden="true" className={styles.focusOverlay} />}
       <div
@@ -775,7 +774,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
           </div>
         )}
       </div>
-    </FluentProvider>
+    </>
   );
 };
 

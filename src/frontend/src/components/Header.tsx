@@ -39,7 +39,6 @@ const Header: React.FC<HeaderProps> = ({
 
   const navigationItems = [
     { key: 'search', label: 'Content Discovery', icon: Search24Regular, path: '/search' },
-    { key: 'accessibility', label: 'Accessibility Check', icon: Accessibility24Regular, path: '/accessibility' },
     { key: 'journey', label: 'Learning Journey', icon: LearningApp24Regular, path: '/journey' }
   ];
 

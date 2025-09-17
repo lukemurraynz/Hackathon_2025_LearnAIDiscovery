@@ -10,10 +10,60 @@ import {
   CardPreview,
   Text,
   Badge,
-  Spinner
+  Spinner,
+  makeStyles,
+  tokens
 } from '@fluentui/react-components';
-import { Search24Regular, Filter24Regular } from '@fluentui/react-icons';
+import { Search24Regular, Filter24Regular, SpeakerMuteFilled } from '@fluentui/react-icons';
 import ContentSourcesCard, { ContentSourceItem } from '../components/ContentSourcesCard';
+
+const useStyles = makeStyles({
+  container: {
+    padding: tokens.spacingVerticalXXL,
+    maxWidth: '1200px',
+    margin: '0 auto'
+  },
+  // When cognitive support is enabled, we elevate the main content above an overlay
+  focusContainer: {
+    position: 'relative',
+    zIndex: 1001,
+    outline: `3px solid ${tokens.colorBrandStroke1}`,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow16,
+    backgroundColor: tokens.colorNeutralBackground1
+  },
+  // Full-screen dimming overlay to reduce distractions
+  focusOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    zIndex: 1000
+  },
+  searchForm: {
+    marginBottom: tokens.spacingVerticalXL,
+    padding: tokens.spacingVerticalXL
+  },
+  searchFormEnhanced: {
+    marginBottom: tokens.spacingVerticalXL,
+    padding: tokens.spacingVerticalXL,
+    border: `3px solid ${tokens.colorBrandStroke1}`,
+    background: `linear-gradient(145deg, ${tokens.colorNeutralBackground1}, ${tokens.colorNeutralBackground2})`,
+    boxShadow: tokens.shadow16
+  },
+  buttonPrimary: {
+    marginRight: tokens.spacingHorizontalM
+  },
+  buttonPrimaryEnhanced: {
+    marginRight: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXL}`,
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    boxShadow: tokens.shadow8
+  }
+});
 
 interface SearchPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
@@ -32,6 +82,35 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
     language: 'en',
     accessibilityNeeds: [] as string[]
   });
+
+  const styles = useStyles();
+
+  // Derived accessibility flags
+  const hasHearingSupport = filters.accessibilityNeeds.includes('hearing');
+  const hasVisualSupport = filters.accessibilityNeeds.includes('visual');
+  const hasMotorSupport = filters.accessibilityNeeds.includes('motor');
+  const hasCognitiveSupport = filters.accessibilityNeeds.includes('cognitive');
+
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.8;
+      utterance.pitch = 1;
+      speechSynthesis.speak(utterance);
+    }
+  };
+
+  const toggleAccessibility = (need: string) => {
+    setFilters(prev => ({
+      ...prev,
+      accessibilityNeeds: prev.accessibilityNeeds.includes(need) 
+        ? prev.accessibilityNeeds.filter(n => n !== need) 
+        : [...prev.accessibilityNeeds, need]
+    }));
+  };
+
+  // Control sizes for accessibility
+  const controlSize = hasMotorSupport ? 'large' : 'medium';
 
   React.useEffect(() => {
     onMascotContextChange('search');
@@ -151,64 +230,82 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
     }
   };
 
-  const handleAccessibilityChange = (value: string, checked: boolean) => {
-    setFilters(prev => ({
-      ...prev,
-      accessibilityNeeds: checked 
-        ? [...prev.accessibilityNeeds, value]
-        : prev.accessibilityNeeds.filter(need => need !== value)
-    }));
-  };
-
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ marginBottom: '32px' }}>
-        <h2 style={{ 
-          fontSize: '28px', 
-          fontWeight: 600, 
-          color: '#323130',
-          marginBottom: '8px'
-        }}>
-          🎯 Content Discovery
-        </h2>
-        <Text style={{ fontSize: '16px', color: '#605e5c' }}>
-          Find Microsoft Learn content from MVPs and experts with accessibility in mind
-        </Text>
-      </div>
-
-      {/* Search Form */}
-      <Card style={{ marginBottom: '24px', padding: '24px' }}>
-        <div style={{ display: 'grid', gap: '16px' }}>
-          <Field label="MVP/Author Name" required>
-            <Input
-              value={filters.mvpName}
-              onChange={(_, data) => setFilters(prev => ({ ...prev, mvpName: data.value }))}
-              placeholder="e.g., Luke Murray"
-              contentBefore={<Search24Regular />}
-            />
-          </Field>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Field label="Product Focus">
-              <Select 
-                value={filters.productFilter}
-                onChange={(_e, data) => setFilters(prev => ({ ...prev, productFilter: (data as any).value ?? '' }))}
+    <>
+      {/* Cognitive focus overlay to reduce distractions */}
+      {hasCognitiveSupport && <div aria-hidden="true" className={styles.focusOverlay} />}
+      <div
+        className={hasCognitiveSupport ? `${styles.container} ${styles.focusContainer}` : styles.container}
+        style={hasCognitiveSupport ? { fontSize: tokens.fontSizeBase300, lineHeight: '1.6' } : undefined}
+      >
+        <div style={{ marginBottom: tokens.spacingVerticalXL }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ 
+                fontSize: hasVisualSupport ? '32px' : '28px', 
+                fontWeight: 600, 
+                color: hasVisualSupport ? tokens.colorBrandForeground1 : '#323130',
+                marginBottom: '8px'
+              }}>
+                🎯 Content Discovery
+              </h2>
+              <Text style={{ 
+                fontSize: hasVisualSupport ? '18px' : '16px', 
+                color: '#605e5c' 
+              }}>
+                Find Microsoft Learn content from MVPs and experts with accessibility in mind
+              </Text>
+            </div>
+            {hasHearingSupport && (
+              <Button 
+                appearance="subtle"
+                icon={<SpeakerMuteFilled />}
+                onClick={() => speakText('Content Discovery page. Find Microsoft Learn content from MVPs and experts with accessibility in mind.')}
+                size={controlSize as any}
               >
-                <option value="">All Products</option>
-                <option value="Azure">Azure</option>
-                <option value="Microsoft 365">Microsoft 365</option>
-                <option value="Power Platform">Power Platform</option>
-                <option value="Visual Studio">Visual Studio</option>
-                <option value="Teams">Teams</option>
-                <option value="SharePoint">SharePoint</option>
-              </Select>
+                Speak
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Search Form */}
+        <Card className={hasVisualSupport ? styles.searchFormEnhanced : styles.searchForm}>
+          <div style={{ display: 'grid', gap: hasMotorSupport ? tokens.spacingVerticalL : '16px' }}>
+            <Field label="MVP/Author Name" required>
+              <Input
+                value={filters.mvpName}
+                onChange={(_, data) => setFilters(prev => ({ ...prev, mvpName: data.value }))}
+                placeholder="e.g., Luke Murray"
+                contentBefore={<Search24Regular />}
+                size={controlSize as any}
+                style={hasMotorSupport ? { minHeight: 44 } : undefined}
+              />
             </Field>
 
-            <Field label="Language Preference">
-              <Select 
-                value={filters.language}
-                onChange={(_e, data) => setFilters(prev => ({ ...prev, language: (data as any).value ?? 'en' }))}
-              >
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: hasMotorSupport ? tokens.spacingHorizontalL : '16px' }}>
+              <Field label="Product Focus">
+                <Select 
+                  value={filters.productFilter}
+                  onChange={(_e, data) => setFilters(prev => ({ ...prev, productFilter: (data as any).value ?? '' }))}
+                  size={controlSize as any}
+                >
+                  <option value="">All Products</option>
+                  <option value="Azure">Azure</option>
+                  <option value="Microsoft 365">Microsoft 365</option>
+                  <option value="Power Platform">Power Platform</option>
+                  <option value="Visual Studio">Visual Studio</option>
+                  <option value="Teams">Teams</option>
+                  <option value="SharePoint">SharePoint</option>
+                </Select>
+              </Field>
+
+              <Field label="Language Preference">
+                <Select 
+                  value={filters.language}
+                  onChange={(_e, data) => setFilters(prev => ({ ...prev, language: (data as any).value ?? 'en' }))}
+                  size={controlSize as any}
+                >
                 <option value="en">English</option>
                 <option value="es">Spanish</option>
                 <option value="fr">French</option>
@@ -222,34 +319,51 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
           </div>
 
           <Field label="Accessibility Requirements">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
+            <div style={{ 
+              display: 'flex', 
+              flexWrap: 'wrap', 
+              gap: hasMotorSupport ? tokens.spacingHorizontalL : '12px', 
+              marginTop: '8px' 
+            }}>
               {[
-                { value: 'captions', label: 'Captions' },
-                { value: 'transcripts', label: 'Transcripts' },
-                { value: 'screenReader', label: 'Screen Reader Compatible' },
-                { value: 'highContrast', label: 'High Contrast Support' }
+                { value: 'visual', label: 'Visual Support', description: 'High contrast, larger text, visual indicators' },
+                { value: 'hearing', label: 'Hearing Support', description: 'Text-to-speech, captions, transcripts' },
+                { value: 'motor', label: 'Motor Support', description: 'Larger controls, keyboard navigation' },
+                { value: 'cognitive', label: 'Cognitive Support', description: 'Simplified layout, focus mode' }
               ].map(item => (
                 <Checkbox
                   key={item.value}
                   label={item.label}
                   checked={filters.accessibilityNeeds.includes(item.value)}
-                  onChange={(_, data) => handleAccessibilityChange(item.value, !!data.checked)}
+                  onChange={() => toggleAccessibility(item.value)}
+                  style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+                  aria-describedby={`acc-${item.value}-desc`}
                 />
               ))}
             </div>
+            
+            {/* Hidden descriptions for screen readers */}
+            <div style={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>
+              <span id="acc-visual-desc">Adjusts contrast, sizes, and highlights to improve visibility of key elements.</span>
+              <span id="acc-hearing-desc">Enables text-to-speech for summaries and content descriptions.</span>
+              <span id="acc-motor-desc">Increases control sizes and spacing for easier interaction.</span>
+              <span id="acc-cognitive-desc">Simplifies layout, increases font and line-height, and reduces distractions.</span>
+            </div>
           </Field>
 
-          <Button 
-            appearance="primary"
-            onClick={handleSearch}
-            disabled={!filters.mvpName.trim() || isLoading}
-            icon={isLoading ? <Spinner size="tiny" /> : <Search24Regular />}
-            style={{ justifySelf: 'start' }}
-          >
-            {isLoading ? 'Discovering Content...' : 'Discover Content'}
-          </Button>
-        </div>
-      </Card>
+            <Button 
+              appearance="primary"
+              onClick={handleSearch}
+              disabled={!filters.mvpName.trim() || isLoading}
+              icon={isLoading ? <Spinner size="tiny" /> : <Search24Regular />}
+              style={{ justifySelf: 'start' }}
+              className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+              size={controlSize as any}
+            >
+              {isLoading ? 'Discovering Content...' : 'Discover Content'}
+            </Button>
+          </div>
+        </Card>
 
       {/* MVP Verification */}
       {mvpInfo && (
@@ -336,7 +450,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
 
