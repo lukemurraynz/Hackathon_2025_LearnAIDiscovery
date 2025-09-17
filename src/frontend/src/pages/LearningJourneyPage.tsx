@@ -486,11 +486,11 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
       return { ...source, phaseRelevanceScore: relevanceScore };
     });
     
-    // Return top 3 most relevant resources for the phase
+    // Return top 5-7 most relevant resources for the phase (increased from 3)
     return scoredResources
       .filter(s => s.phaseRelevanceScore > 0)
       .sort((a, b) => b.phaseRelevanceScore - a.phaseRelevanceScore)
-      .slice(0, 3);
+      .slice(0, 7); // Increased to show more resources per phase
   };
 
   // Control sizes for accessibility
@@ -855,9 +855,21 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                           </Card>
                         ))}
                         {getPhaseRelevantResources(activePhase).length === 0 && (
-                          <Text style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
-                            No specific resources found for this phase.
-                          </Text>
+                          <Card style={{ padding: tokens.spacingVerticalM, border: `1px dashed ${tokens.colorNeutralStroke2}` }}>
+                            <Text style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
+                              🔍 No specific resources found for this phase. 
+                              <br />
+                              Try adjusting your learning preferences or check back later as we continuously expand our content library.
+                            </Text>
+                          </Card>
+                        )}
+                        {getPhaseRelevantResources(activePhase).length > 0 && getPhaseRelevantResources(activePhase).length < 5 && (
+                          <Card style={{ padding: tokens.spacingVerticalS, background: tokens.colorNeutralBackground2 }}>
+                            <Text size={100} style={{ color: tokens.colorNeutralForeground3 }}>
+                              💡 We're working to provide at least 5 learning resources per phase. 
+                              Current resources ({getPhaseRelevantResources(activePhase).length}) are highly relevant to your selected learning style and phase.
+                            </Text>
+                          </Card>
                         )}
                       </div>
 

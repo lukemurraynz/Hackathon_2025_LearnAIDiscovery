@@ -192,9 +192,9 @@ public class MicrosoftLearnMCPPlugin
         // Enhance query with phase-specific terms for better content targeting
         var phaseTerms = phase.ToLowerInvariant() switch
         {
-            "foundation" => "fundamentals basics introduction getting started",
-            "skill building" => "tutorial guide implementation hands-on practical",
-            "mastery" => "advanced expert best practices optimization troubleshooting",
+            "foundation" => "fundamentals basics introduction getting started overview concepts",
+            "skill building" => "tutorial guide implementation hands-on practical how-to step-by-step",
+            "mastery" => "advanced expert best practices optimization troubleshooting architecture",
             _ => ""
         };
 
@@ -202,6 +202,42 @@ public class MicrosoftLearnMCPPlugin
 
         _logger.LogInformation("Phase-specific search for '{Query}' enhanced to '{EnhancedQuery}' for phase '{Phase}' (English content will be returned)",
             query, enhancedQuery, phase);
+
+        return await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, locale);
+    }
+
+    [KernelFunction("search_microsoft_docs_learning_style")]
+    [Description("Searches Microsoft Learn documentation optimized for specific learning styles")]
+    public async Task<string> SearchMicrosoftDocsLearningStyleAsync(
+        [Description("Search query")] string query,
+        [Description("Learning style (visual, auditory, kinesthetic, reading)")] string learningStyle,
+        [Description("Learning phase (Foundation, Skill Building, Mastery)")] string phase = "",
+        [Description("Max results")] int maxResults = 8,
+        [Description("Language hint (not used by MCP, used by LLM for translation)")] string locale = "en-us")
+    {
+        // Enhance query with learning style-specific terms
+        var styleTerms = learningStyle.ToLowerInvariant() switch
+        {
+            "visual" => "diagram visual chart architecture overview infographic visualization",
+            "auditory" => "video tutorial walkthrough explanation narrated presentation",
+            "kinesthetic" => "hands-on lab exercise quickstart practice step-by-step interactive",
+            "reading" => "documentation guide reference comprehensive detailed complete",
+            _ => "tutorial guide documentation"
+        };
+
+        // Add phase-specific terms if provided
+        var phaseTerms = phase.ToLowerInvariant() switch
+        {
+            "foundation" => "fundamentals basics introduction getting started",
+            "skill building" => "tutorial implementation practical how-to",
+            "mastery" => "advanced expert best practices optimization",
+            _ => ""
+        };
+
+        var enhancedQuery = $"{query} {styleTerms} {phaseTerms}".Trim();
+
+        _logger.LogInformation("Learning style search for '{Query}' enhanced to '{EnhancedQuery}' for style '{LearningStyle}' and phase '{Phase}'",
+            query, enhancedQuery, learningStyle, phase);
 
         return await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, locale);
     }

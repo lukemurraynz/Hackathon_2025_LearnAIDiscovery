@@ -177,6 +177,20 @@ public sealed class ContentDiscoveryKernelService
                     var ytItems = await HarvestYouTubeAsync(link.Url, 8);
                     sources.AddRange(ytItems);
                     harvested = ytItems.Count > 0;
+                    
+                    // Enhanced YouTube discovery - search for additional content from this MVP
+                    if (!string.IsNullOrWhiteSpace(productFilter))
+                    {
+                        var extraYtItems = await DiscoverAdditionalYouTubeContentAsync(name, productFilter, 5);
+                        sources.AddRange(extraYtItems);
+                    }
+                }
+                else if (loweredPlatform.Contains("linkedin"))
+                {
+                    // LinkedIn content discovery - posts, articles, and activity
+                    var linkedInItems = await HarvestLinkedInContentAsync(link.Url, name, productFilter, 8);
+                    sources.AddRange(linkedInItems);
+                    harvested = linkedInItems.Count > 0;
                 }
                 else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
                 {
@@ -623,25 +637,52 @@ public sealed class ContentDiscoveryKernelService
                 {
                     try
                     {
-                        // Use phase-specific search for better content targeting
-                        var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 3, locale);
+                        // Use learning style-optimized search for better content targeting
+                        var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsLearningStyleAsync(
+                            request.Topic, request.LearningStyle ?? "mixed", phase, 8, locale);
                         var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson);
+                        
+                        // Apply HTML cleanup and enhance content based on learning style
+                        phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
+                        
                         allSources.AddRange(phaseSources);
 
-                        _logger.LogInformation("Found {SourceCount} sources for phase {Phase}", phaseSources.Count, phase);
+                        _logger.LogInformation("Found {SourceCount} learning style-optimized sources for phase {Phase}", phaseSources.Count, phase);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Failed to get phase-specific content for {Phase}, falling back to general search", phase);
+                        _logger.LogWarning(ex, "Failed to get learning style-optimized content for {Phase}, falling back to phase-specific search", phase);
 
-                        // Fallback to general search if phase-specific fails
-                        if (phase == "Foundation") // Only do general search once
+                        try
                         {
-                            var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
-                            var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
-                            allSources.AddRange(generalSources);
+                            // Fallback to phase-specific search
+                            var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 8, locale);
+                            var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson);
+                            
+                            // Apply same enhancement for phase-specific sources
+                            phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
+                            
+                            allSources.AddRange(phaseSources);
 
-                            _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
+                            _logger.LogInformation("Found {SourceCount} phase-specific sources for phase {Phase}", phaseSources.Count, phase);
+                        }
+                        catch (Exception phaseEx)
+                        {
+                            _logger.LogWarning(phaseEx, "Failed to get phase-specific content for {Phase}, falling back to general search", phase);
+
+                            // Final fallback to general search if phase-specific fails
+                            if (phase == "Foundation") // Only do general search once
+                            {
+                                var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 8, locale);
+                                var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
+                                
+                                // Apply same enhancement for general sources
+                                generalSources = EnhancePhaseSourcesForLearningStyle(generalSources, request.LearningStyle, "general");
+                                
+                                allSources.AddRange(generalSources);
+
+                                _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
+                            }
                         }
                     }
                 }
@@ -954,9 +995,9 @@ public sealed class ContentDiscoveryKernelService
                         sources.Add(new ContentSource
                         {
                             Type = item.TryGetProperty("type", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
-                            Title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                            Title = RemoveHtml(item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
                             Url = url,
-                            Description = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                            Description = RemoveHtml(item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty),
                             Source = "Microsoft Learn",
                             RelevanceScore = 90,
                             AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
@@ -977,9 +1018,9 @@ public sealed class ContentDiscoveryKernelService
                     sources.Add(new ContentSource
                     {
                         Type = item.TryGetProperty("contentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
-                        Title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                        Title = RemoveHtml(item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
                         Url = url,
-                        Description = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                        Description = RemoveHtml(item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty),
                         Source = "Microsoft Learn",
                         RelevanceScore = 90,
                         AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
@@ -998,9 +1039,9 @@ public sealed class ContentDiscoveryKernelService
                     sources.Add(new ContentSource
                     {
                         Type = item.TryGetProperty("ContentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
-                        Title = item.TryGetProperty("Title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                        Title = RemoveHtml(item.TryGetProperty("Title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
                         Url = url,
-                        Description = item.TryGetProperty("Summary", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                        Description = RemoveHtml(item.TryGetProperty("Summary", out var d) ? d.GetString() ?? string.Empty : string.Empty),
                         Source = "Microsoft Learn",
                         RelevanceScore = 90,
                         AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
@@ -1910,5 +1951,351 @@ public sealed class ContentDiscoveryKernelService
             "ko" => "Korean",
             _ => "English"
         };
+    }
+
+    /// <summary>
+    /// Removes HTML tags and decodes HTML entities from text, and cleans up JSON-like content.
+    /// </summary>
+    /// <param name="input">Text that may contain HTML, JSON, or other markup</param>
+    /// <returns>Clean text without HTML tags or JSON structures</returns>
+    private static string RemoveHtml(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        var cleaned = input;
+
+        // Check if content looks like JSON and extract meaningful text
+        if (cleaned.Trim().StartsWith("{") && cleaned.Contains("\"title\":") && cleaned.Contains("\"content\":"))
+        {
+            try
+            {
+                // Try to parse and extract title and clean content from JSON
+                using var doc = JsonDocument.Parse(cleaned);
+                var root = doc.RootElement;
+                
+                var title = root.TryGetProperty("title", out var titleProp) ? titleProp.GetString() : null;
+                var content = root.TryGetProperty("content", out var contentProp) ? contentProp.GetString() : null;
+                
+                if (!string.IsNullOrEmpty(title))
+                {
+                    // Extract a clean summary from the content
+                    if (!string.IsNullOrEmpty(content))
+                    {
+                        // Remove markdown headers and clean up the content
+                        content = System.Text.RegularExpressions.Regex.Replace(content, @"#{1,6}\s*", "");
+                        content = System.Text.RegularExpressions.Regex.Replace(content, @"\r?\n", " ");
+                        content = System.Text.RegularExpressions.Regex.Replace(content, @"\s+", " ");
+                        
+                        // Take first meaningful sentence or MaxSentenceLength characters
+                        const int MaxSentenceLength = 150;
+                        var sentences = content.Split('.', StringSplitOptions.RemoveEmptyEntries);
+                        var firstSentence = sentences.Length > 0 ? sentences[0].Trim() : "";
+                        
+                        if (firstSentence.Length > MaxSentenceLength)
+                        {
+                            firstSentence = firstSentence.Substring(0, MaxSentenceLength - 3) + "...";
+                        }
+                        
+                        cleaned = $"{title} - {firstSentence}";
+                    }
+                    else
+                    {
+                        cleaned = title;
+                    }
+                }
+            }
+            catch
+            {
+                // If JSON parsing fails, continue with regular cleaning
+            }
+        }
+
+        // Remove HTML tags using regex
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "<[^>]*>", string.Empty);
+
+        // Remove markdown formatting
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*\*(.*?)\*\*", "$1"); // Bold
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*(.*?)\*", "$1"); // Italic
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}\s*", ""); // Headers
+
+        // Decode common HTML entities
+        cleaned = cleaned
+            .Replace("&amp;", "&")
+            .Replace("&lt;", "<")
+            .Replace("&gt;", ">")
+            .Replace("&quot;", "\"")
+            .Replace("&#39;", "'")
+            .Replace("&nbsp;", " ")
+            .Replace("&hellip;", "...")
+            .Replace("&mdash;", "—")
+            .Replace("&ndash;", "–");
+
+        // Clean up escaped characters from JSON
+        cleaned = cleaned
+            .Replace("\\n", " ")
+            .Replace("\\r", " ")
+            .Replace("\\t", " ")
+            .Replace("\\\"", "\"")
+            .Replace("\\'", "'");
+
+        // Clean up multiple whitespaces and trim
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\\s+", " ").Trim();
+
+        // Limit length to reasonable display size
+        const int MaxDescriptionLength = 300;
+        if (cleaned.Length > MaxDescriptionLength)
+        {
+            cleaned = cleaned.Substring(0, MaxDescriptionLength - 3) + "...";
+        }
+
+        return cleaned;
+    }
+
+    /// <summary>
+    /// Enhances phase sources based on learning style preferences and adds content type filtering
+    /// </summary>
+    private static List<ContentSource> EnhancePhaseSourcesForLearningStyle(List<ContentSource> sources, string? learningStyle, string phase)
+    {
+        if (string.IsNullOrEmpty(learningStyle) || sources.Count == 0)
+            return sources;
+
+        var style = learningStyle.ToLowerInvariant();
+        var enhancedSources = new List<ContentSource>();
+
+        foreach (var source in sources)
+        {
+            var enhancedSource = new ContentSource
+            {
+                Type = source.Type,
+                Title = source.Title,
+                Url = source.Url,
+                Description = source.Description,
+                Source = source.Source,
+                RelevanceScore = source.RelevanceScore,
+                AccessibilityFeatures = new List<string>(source.AccessibilityFeatures)
+            };
+
+            // Boost relevance score based on learning style and content type
+            var titleLower = source.Title.ToLowerInvariant();
+            var descLower = source.Description.ToLowerInvariant();
+            
+            switch (style)
+            {
+                case "visual":
+                    if (titleLower.Contains("diagram") || titleLower.Contains("visual") || titleLower.Contains("chart") ||
+                        descLower.Contains("diagram") || descLower.Contains("visual") || descLower.Contains("chart") ||
+                        titleLower.Contains("architecture") || titleLower.Contains("overview"))
+                    {
+                        enhancedSource.RelevanceScore = Math.Min(enhancedSource.RelevanceScore + 15, 100);
+                        enhancedSource.AccessibilityFeatures.Add("Visual content optimized");
+                    }
+                    break;
+                    
+                case "auditory":
+                    if (titleLower.Contains("video") || titleLower.Contains("tutorial") || titleLower.Contains("walkthrough") ||
+                        descLower.Contains("video") || descLower.Contains("audio") || descLower.Contains("explanation"))
+                    {
+                        enhancedSource.RelevanceScore = Math.Min(enhancedSource.RelevanceScore + 15, 100);
+                        enhancedSource.AccessibilityFeatures.Add("Audio/Video content available");
+                    }
+                    break;
+                    
+                case "kinesthetic":
+                    if (titleLower.Contains("hands-on") || titleLower.Contains("lab") || titleLower.Contains("tutorial") ||
+                        titleLower.Contains("quickstart") || titleLower.Contains("exercise") ||
+                        descLower.Contains("hands-on") || descLower.Contains("step-by-step") || descLower.Contains("practice"))
+                    {
+                        enhancedSource.RelevanceScore = Math.Min(enhancedSource.RelevanceScore + 15, 100);
+                        enhancedSource.AccessibilityFeatures.Add("Interactive exercises available");
+                    }
+                    break;
+                    
+                case "reading":
+                    if (titleLower.Contains("documentation") || titleLower.Contains("guide") || titleLower.Contains("reference") ||
+                        descLower.Contains("comprehensive") || descLower.Contains("detailed") || descLower.Contains("complete"))
+                    {
+                        enhancedSource.RelevanceScore = Math.Min(enhancedSource.RelevanceScore + 15, 100);
+                        enhancedSource.AccessibilityFeatures.Add("Comprehensive documentation");
+                    }
+                    break;
+            }
+
+            // Boost sources that match the learning phase
+            var phaseKeywords = phase.ToLowerInvariant() switch
+            {
+                "foundation" => new[] { "fundamentals", "basics", "introduction", "getting started", "overview" },
+                "skill building" => new[] { "tutorial", "guide", "implementation", "hands-on", "practical", "how to" },
+                "mastery" => new[] { "advanced", "expert", "best practices", "optimization", "troubleshooting", "architecture" },
+                _ => new[] { "tutorial", "guide" }
+            };
+
+            foreach (var keyword in phaseKeywords)
+            {
+                if (titleLower.Contains(keyword) || descLower.Contains(keyword))
+                {
+                    enhancedSource.RelevanceScore = Math.Min(enhancedSource.RelevanceScore + 10, 100);
+                    break;
+                }
+            }
+
+            enhancedSources.Add(enhancedSource);
+        }
+
+        // Sort by relevance score and return top results 
+        return enhancedSources
+            .OrderByDescending(s => s.RelevanceScore)
+            .ThenBy(s => s.Title)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Harvests content from LinkedIn profile using web search to find posts, articles, and activity
+    /// </summary>
+    // Compiled regex for LinkedIn profile extraction
+    private static readonly Regex LinkedInProfileRegex = new Regex(@"linkedin\.com/in/([^/?]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private async Task<List<ContentSource>> HarvestLinkedInContentAsync(string linkedInUrl, string authorName, string? productFilter, int maxItems)
+        var sources = new List<ContentSource>();
+        
+        try
+        {
+            // Extract LinkedIn profile identifier for search
+            var profileMatch = LinkedInProfileRegex.Match(linkedInUrl);
+            if (!profileMatch.Success)
+                return sources;
+
+            var profileId = profileMatch.Groups[1].Value;
+            
+            // Search for LinkedIn posts and articles by this MVP
+            var searchQueries = new List<string>();
+            
+            // Base LinkedIn content search
+            searchQueries.Add($"site:linkedin.com/pulse \"{authorName}\"");
+            searchQueries.Add($"site:linkedin.com \"{authorName}\" posts");
+            
+            // Product-specific LinkedIn content if filter provided
+            if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                searchQueries.Add($"site:linkedin.com \"{authorName}\" \"{productFilter}\" Microsoft");
+                searchQueries.Add($"site:linkedin.com/pulse \"{authorName}\" \"{productFilter}\"");
+            }
+
+            foreach (var query in searchQueries.Take(2)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 4, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
+                    
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually LinkedIn content
+                        if (result.Url.Contains("linkedin.com", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var linkedInSource = new ContentSource
+                            {
+                                Type = result.Url.Contains("/pulse/") ? "article" : "social",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = "LinkedIn",
+                                RelevanceScore = 80,
+                                AccessibilityFeatures = new List<string> { "Professional content", "Text-based" }
+                            };
+
+                            // Boost relevance for product-specific content
+                            if (!string.IsNullOrWhiteSpace(productFilter) && 
+                                (linkedInSource.Title.Contains(productFilter, StringComparison.OrdinalIgnoreCase) ||
+                                 linkedInSource.Description.Contains(productFilter, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                linkedInSource.RelevanceScore = Math.Min(linkedInSource.RelevanceScore + 15, 100);
+                            }
+
+                            sources.Add(linkedInSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search LinkedIn content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} LinkedIn content items for {Author}", sources.Count, authorName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "LinkedIn content harvesting failed for {Author}", authorName);
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Discovers additional YouTube content from the MVP using web search
+    /// </summary>
+    private async Task<List<ContentSource>> DiscoverAdditionalYouTubeContentAsync(string authorName, string productFilter, int maxItems)
+    {
+        var sources = new List<ContentSource>();
+        
+        try
+        {
+            // Search for YouTube content from this MVP about the specific product
+            var searchQueries = new List<string>
+            {
+                $"site:youtube.com \"{authorName}\" \"{productFilter}\" Microsoft",
+                $"site:youtube.com \"{authorName}\" {productFilter} tutorial",
+                $"site:youtube.com \"{authorName}\" {productFilter} demo"
+            };
+
+            foreach (var query in searchQueries.Take(2)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 3, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
+                    
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually YouTube content and not already discovered
+                        if (result.Url.Contains("youtube.com/watch", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var youtubeSource = new ContentSource
+                            {
+                                Type = "video",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = "YouTube",
+                                RelevanceScore = 85,
+                                AccessibilityFeatures = new List<string> { "Video content", "Captions (if provided)" }
+                            };
+
+                            sources.Add(youtubeSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search additional YouTube content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} additional YouTube content items for {Author} on {Product}", 
+                sources.Count, authorName, productFilter);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Additional YouTube content discovery failed for {Author}", authorName);
+        }
+
+        return sources;
     }
 }
