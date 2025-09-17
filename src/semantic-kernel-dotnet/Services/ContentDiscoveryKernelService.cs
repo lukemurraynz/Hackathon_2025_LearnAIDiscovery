@@ -126,8 +126,9 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Validates MVP author and collects external links with minimal previews.
+    /// If a valid MVP and productFilter is provided, uses Brave search for targeted content discovery.
     /// </summary>
-    public async Task<ContentDiscoveryResponse> DiscoverAuthorAsync(string name)
+    public async Task<ContentDiscoveryResponse> DiscoverAuthorAsync(string name, string? productFilter = null)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name is required", nameof(name));
 
@@ -213,6 +214,31 @@ public sealed class ContentDiscoveryKernelService
                         AccessibilityFeatures = new List<string>()
                     });
                 }
+            }
+        }
+
+        // If this is a valid MVP and we have a product filter, use Brave search for targeted content discovery
+        if (isMvp == true && !string.IsNullOrWhiteSpace(productFilter))
+        {
+            try
+            {
+                var searchQuery = $"{name} {productFilter} Microsoft content tutorial guide";
+                var braveJson = await _bravePlugin.WebSearchAsync(searchQuery, 5, "us", "moderate");
+                var braveResults = ExtractSourcesFromBraveSearch(braveJson);
+                
+                // Add Brave search results to sources, giving them higher relevance for MVP content
+                foreach (var braveResult in braveResults)
+                {
+                    braveResult.RelevanceScore = Math.Min(braveResult.RelevanceScore + 20, 100); // Boost MVP-authored content
+                    sources.Add(braveResult);
+                }
+                
+                _logger.LogInformation("Enhanced content discovery for MVP {Name} with product filter {ProductFilter}, found {Count} additional sources", 
+                    name, productFilter, braveResults.Count);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Brave search enhancement failed for MVP {Name} with product filter {ProductFilter}", name, productFilter);
             }
         }
 

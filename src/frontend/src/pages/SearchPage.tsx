@@ -123,7 +123,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
     setSummary('');
     try {
       // 1) Validate MVP and harvest profile links (blog, GitHub, YouTube, etc.)
-      const authorRes = await fetch(`/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}`);
+      const authorUrl = `/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}${filters.productFilter ? `&productFilter=${encodeURIComponent(filters.productFilter)}` : ''}`;
+      const authorRes = await fetch(authorUrl);
       if (!authorRes.ok) throw new Error(`Author lookup failed: ${authorRes.status}`);
       const authorJson = await authorRes.json();
       setMvpInfo(authorJson?.mvp || null);
