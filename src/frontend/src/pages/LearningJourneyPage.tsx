@@ -299,6 +299,13 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     }
   };
 
+  // Re-trigger journey creation when language changes if we have a current result
+  React.useEffect(() => {
+    if (result && topic.trim()) {
+      createJourney();
+    }
+  }, [language]);
+
   const markPhaseCompleted = (phaseIndex: number) => {
     if (!completedPhases.includes(phaseIndex)) {
       setCompletedPhases(prev => [...prev, phaseIndex]);

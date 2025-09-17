@@ -12,9 +12,12 @@ import {
   Badge,
   Spinner,
   makeStyles,
-  tokens
+  tokens,
+  Popover,
+  PopoverTrigger,
+  PopoverSurface
 } from '@fluentui/react-components';
-import { Search24Regular, Filter24Regular, SpeakerMuteFilled } from '@fluentui/react-icons';
+import { Search24Regular, Filter24Regular, SpeakerMuteFilled, KeyboardFilled, InfoFilled } from '@fluentui/react-icons';
 import ContentSourcesCard, { ContentSourceItem } from '../components/ContentSourcesCard';
 
 const useStyles = makeStyles({
@@ -62,6 +65,30 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightSemibold,
     boxShadow: tokens.shadow8
+  },
+  keyboardShortcutsPopup: {
+    padding: tokens.spacingVerticalM,
+    minWidth: '300px',
+    maxWidth: '350px'
+  },
+  keyboardShortcut: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: `${tokens.spacingVerticalXS} 0`,
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    '&:last-child': {
+      borderBottom: 'none'
+    }
+  },
+  shortcutKey: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusSmall,
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXS}`,
+    fontFamily: 'monospace',
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold
   }
 });
 
@@ -231,6 +258,35 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
     }
   };
 
+  // Keyboard shortcuts to support motor impairments
+  React.useEffect(() => {
+    if (!hasMotorSupport) return;
+    const handler = (e: KeyboardEvent) => {
+      // Ctrl+Enter: trigger search
+      if (e.ctrlKey && (e.key === 'Enter' || e.key === 'Return')) {
+        e.preventDefault();
+        if (filters.mvpName.trim()) {
+          handleSearch();
+        }
+      }
+      // Ctrl+1: focus MVP name input
+      if (e.ctrlKey && e.key === '1') {
+        e.preventDefault();
+        const input = document.querySelector('input[placeholder*="Luke Murray"]') as HTMLInputElement;
+        if (input) input.focus();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [hasMotorSupport, filters.mvpName]);
+
+  // Re-trigger search when language changes if we have results
+  React.useEffect(() => {
+    if (results.length > 0 && filters.mvpName.trim()) {
+      handleSearch();
+    }
+  }, [filters.language]);
+
   return (
     <>
       {/* Cognitive focus overlay to reduce distractions */}
@@ -332,14 +388,63 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                 { value: 'motor', label: 'Motor Support', description: 'Larger controls, keyboard navigation' },
                 { value: 'cognitive', label: 'Cognitive Support', description: 'Simplified layout, focus mode' }
               ].map(item => (
-                <Checkbox
-                  key={item.value}
-                  label={item.label}
-                  checked={filters.accessibilityNeeds.includes(item.value)}
-                  onChange={() => toggleAccessibility(item.value)}
-                  style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
-                  aria-describedby={`acc-${item.value}-desc`}
-                />
+                item.value === 'motor' ? (
+                  <div key={item.value} style={{ display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS }}>
+                    <Checkbox
+                      label={item.label}
+                      checked={filters.accessibilityNeeds.includes(item.value)}
+                      onChange={() => toggleAccessibility(item.value)}
+                      style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+                      aria-describedby={`acc-${item.value}-desc`}
+                    />
+                    {hasMotorSupport && (
+                      <Popover withArrow positioning="above-start" open>
+                        <PopoverTrigger disableButtonEnhancement>
+                          <Button 
+                            appearance="subtle" 
+                            icon={<KeyboardFilled />} 
+                            size="small"
+                            aria-label="Keyboard shortcuts information"
+                            style={{ 
+                              padding: tokens.spacingVerticalXXS,
+                              minWidth: 'auto',
+                              height: 'auto'
+                            }}
+                          />
+                        </PopoverTrigger>
+                        <PopoverSurface className={styles.keyboardShortcutsPopup}>
+                          <div style={{ marginBottom: tokens.spacingVerticalS }}>
+                            <Text weight="semibold" style={{ display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS }}>
+                              <KeyboardFilled /> Keyboard Shortcuts
+                            </Text>
+                          </div>
+                          <div className={styles.keyboardShortcut}>
+                            <Text size={200}>Start content discovery</Text>
+                            <Text className={styles.shortcutKey}>Ctrl + Enter</Text>
+                          </div>
+                          <div className={styles.keyboardShortcut}>
+                            <Text size={200}>Focus MVP name input</Text>
+                            <Text className={styles.shortcutKey}>Ctrl + 1</Text>
+                          </div>
+                          <div style={{ marginTop: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, borderTop: `1px solid ${tokens.colorNeutralStroke2}` }}>
+                            <Text size={100} style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
+                              These shortcuts are available when motor support is enabled
+                            </Text>
+                          </div>
+                        </PopoverSurface>
+                      </Popover>
+                    )}
+                  </div>
+                ) : (
+                  <Checkbox
+                    key={item.value}
+                    label={item.label}
+                    checked={filters.accessibilityNeeds.includes(item.value)}
+                    onChange={() => toggleAccessibility(item.value)}
+                    style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+                    aria-describedby={`acc-${item.value}-desc`}
+                  />
+                )
               ))}
             </div>
             
@@ -347,7 +452,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
             <div style={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>
               <span id="acc-visual-desc">Adjusts contrast, sizes, and highlights to improve visibility of key elements.</span>
               <span id="acc-hearing-desc">Enables text-to-speech for summaries and content descriptions.</span>
-              <span id="acc-motor-desc">Increases control sizes and spacing for easier interaction.</span>
+              <span id="acc-motor-desc">Increases control sizes and spacing for easier interaction. Keyboard shortcuts: Ctrl+Enter to search, Ctrl+1 to focus MVP name input.</span>
               <span id="acc-cognitive-desc">Simplifies layout, increases font and line-height, and reduces distractions.</span>
             </div>
           </Field>

@@ -908,7 +908,7 @@ public sealed class ContentDiscoveryKernelService
                         Title = item.TryGetProperty("Title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
                         Url = url,
                         Description = item.TryGetProperty("Summary", out var d) ? d.GetString() ?? string.Empty : string.Empty,
-                        Source = "Brave Web Search",
+                        Source = "Web Search",
                         RelevanceScore = 70,
                         AccessibilityFeatures = new List<string>()
                     });
@@ -1195,31 +1195,80 @@ public sealed class ContentDiscoveryKernelService
     }
 
     /// <summary>
+    /// Checks if a content source is likely authored by the specified person
+    /// </summary>
+    private static bool IsLikelyAuthoredByPerson(ContentSource source, string authorName)
+    {
+        if (string.IsNullOrWhiteSpace(authorName)) return false;
+
+        var nameParts = authorName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var titleLower = source.Title.ToLowerInvariant();
+        var descriptionLower = source.Description.ToLowerInvariant();
+        var urlLower = source.Url.ToLowerInvariant();
+
+        // Check if author name appears in title, description, or URL
+        var authorNameLower = authorName.ToLowerInvariant();
+        if (titleLower.Contains(authorNameLower) ||
+            descriptionLower.Contains(authorNameLower) ||
+            urlLower.Contains(authorNameLower))
+        {
+            return true;
+        }
+
+        // Check for name parts in URL (common in blog URLs)
+        var nameInUrl = nameParts.Any(part => part.Length > 2 && urlLower.Contains(part.ToLowerInvariant()));
+        if (nameInUrl)
+        {
+            return true;
+        }
+
+        // Check for "by [author]" patterns in title or description
+        var byAuthorPattern = $"by {authorNameLower}";
+        if (titleLower.Contains(byAuthorPattern) || descriptionLower.Contains(byAuthorPattern))
+        {
+            return true;
+        }
+
+        // Check for common blog platforms with author in URL
+        if (urlLower.Contains("medium.com") || urlLower.Contains("dev.to") || urlLower.Contains("hashnode"))
+        {
+            var lastNameInUrl = nameParts.Length > 1 && urlLower.Contains(nameParts.Last().ToLowerInvariant());
+            if (lastNameInUrl) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Enhances content discovery with product-specific search using Brave Search
     /// </summary>
     private async Task EnhanceWithProductSpecificContentAsync(List<ContentSource> sources, string authorName, string productFilter, string language)
     {
         try
         {
-            var searchQuery = $"{authorName} {productFilter} Microsoft content tutorial guide";
+            // More specific search query to focus on authored content
+            var searchQuery = $"\"{authorName}\" {productFilter} Microsoft author blog tutorial guide -site:microsoft.com";
             var locale = ToLocale(language);
             var country = ToCountry(language);
 
             var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 8, country, "moderate");
             var enhancedSources = ExtractSourcesFromBraveSearch(braveResults);
 
+            // Filter sources to ensure they're more likely to be authored by the MVP
+            var filteredSources = enhancedSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
+
             // Boost relevance scores for MVP-authored content with specific product focus
-            foreach (var source in enhancedSources)
+            foreach (var source in filteredSources)
             {
                 source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
                 source.Description = $"[{productFilter}] " + source.Description;
             }
 
             // Merge unique sources
-            MergeUniqueSources(sources, enhancedSources);
+            MergeUniqueSources(sources, filteredSources);
 
-            _logger.LogInformation("Enhanced content discovery for {Author} with {Product} filter, found {Count} additional sources",
-                authorName, productFilter, enhancedSources.Count);
+            _logger.LogInformation("Enhanced content discovery for {Author} with {Product} filter, found {Count} additional sources (filtered from {Total})",
+                authorName, productFilter, filteredSources.Count, enhancedSources.Count);
         }
         catch (Exception ex)
         {
@@ -1239,18 +1288,22 @@ public sealed class ContentDiscoveryKernelService
         {
             try
             {
-                var searchQuery = $"{authorName} {product} Microsoft content tutorial guide";
+                // More targeted search to focus on authored content
+                var searchQuery = $"\"{authorName}\" {product} Microsoft author blog tutorial -site:microsoft.com";
                 var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, country, "moderate");
                 var productSources = ExtractSourcesFromBraveSearch(braveResults);
 
+                // Filter sources to ensure they're more likely to be authored by the MVP
+                var filteredSources = productSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
+
                 // Tag sources with product area and boost relevance
-                foreach (var source in productSources)
+                foreach (var source in filteredSources)
                 {
                     source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 100);
                     source.Description = $"[{product}] " + source.Description;
                 }
 
-                return productSources;
+                return filteredSources;
             }
             catch (Exception ex)
             {
@@ -1265,7 +1318,7 @@ public sealed class ContentDiscoveryKernelService
         // Merge unique sources
         MergeUniqueSources(sources, flattenedSources);
 
-        _logger.LogInformation("Enhanced content discovery for {Author} across all products, found {Count} additional sources",
+        _logger.LogInformation("Enhanced content discovery for {Author} across all products, found {Count} additional sources (after filtering)",
             authorName, flattenedSources.Count);
     }
 
