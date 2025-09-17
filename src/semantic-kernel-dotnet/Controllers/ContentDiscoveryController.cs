@@ -176,16 +176,17 @@ public class ContentDiscoveryController : ControllerBase
     /// <summary>
     /// Validates an MVP author by name and collects external links (blog, GitHub, YouTube, etc.).
     /// Also fetches minimal metadata for each link via Brave fetch_url for quick previews.
+    /// If a valid MVP and productFilter is provided, uses Brave search for enhanced content discovery.
     /// </summary>
     [HttpGet("author")]
-    public async Task<IActionResult> DiscoverAuthor([FromQuery] string name)
+    public async Task<IActionResult> DiscoverAuthor([FromQuery] string name, [FromQuery] string? productFilter = null)
     {
         if (string.IsNullOrWhiteSpace(name))
             return BadRequest(new { success = false, error = "Name is required" });
 
         try
         {
-            var result = await _kernelService.DiscoverAuthorAsync(name);
+            var result = await _kernelService.DiscoverAuthorAsync(name, productFilter);
             return Ok(new { success = true, mvp = result.Mvp, sources = result.Sources });
         }
         catch (Exception ex)
