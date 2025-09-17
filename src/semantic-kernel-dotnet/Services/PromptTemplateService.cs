@@ -175,7 +175,7 @@ public static class PromptTemplateService
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
     prompt.AppendLine($$"""
             {
-              "response": "CRITICAL: Final answer MUST be written in {{language}} language ({{SanitizeInput(cultural)}} cultural context). Provide 4-8 sentences with concise, actionable guidance. If {{language}} is not English, translate all content and use culturally appropriate examples.",
+              "response": "CRITICAL: Final answer MUST be written completely in {{language}} language ({{SanitizeInput(cultural)}} cultural context). Do NOT use English if {{language}} is not English. Translate all technical terms and provide culturally appropriate examples. Write every single word in {{language}} language, including technical explanations.",
               "sources": [
                 { "title": "...", "url": "https://...", "description": "...", "source": "Community|Brave|MVP|Microsoft Learn", "type": "community|documentation", "relevanceScore": 0 }
               ],
@@ -233,7 +233,7 @@ public static class PromptTemplateService
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
     prompt.AppendLine("""
             {
-              "response": "Your final answer in the target language (plain text, 4-8 sentences max).",
+              "response": "CRITICAL: Your final answer MUST be written entirely in the target language specified below. Do NOT mix languages. Translate all content including technical terms.",
               "language": "<target language code, e.g., es>",
               "sources": [
                 {"title": "...", "url": "https://...", "description": "...", "source": "Microsoft Learn|Web Search", "type": "documentation|community", "relevanceScore": 0}
@@ -283,7 +283,12 @@ public static class PromptTemplateService
     prompt.AppendLine($"   - '{sanitizedTopic} advanced best practices' for Mastery phase");
     prompt.AppendLine("2. Include actual URLs from MCP search results in your sources array");
     prompt.AppendLine("3. Base learning objectives and content types on the actual resources found");
-    prompt.AppendLine($"4. If language is '{SanitizeInput(language)}' (not English), provide all content in {GetLanguageName(SanitizeInput(language))}");
+    prompt.AppendLine($"4. CRITICAL LANGUAGE REQUIREMENT: If language is '{SanitizeInput(language)}' (not English), ALL TEXT in the response MUST be written in {GetLanguageName(SanitizeInput(language))}. This includes:");
+    prompt.AppendLine("   - All phase names, descriptions, and objectives");
+    prompt.AppendLine("   - All learning content descriptions");
+    prompt.AppendLine("   - All assessment methods and instructions");
+    prompt.AppendLine("   - Technical terms must be translated appropriately");
+    prompt.AppendLine("   - Do NOT mix languages - use only the target language");
     prompt.AppendLine();
     prompt.AppendLine("Base your learning journey on actual available resources, not hypothetical content.");
     prompt.AppendLine();

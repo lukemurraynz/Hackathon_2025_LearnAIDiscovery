@@ -80,14 +80,8 @@ public sealed class QuizGenerationPlugin
                 },
                 instructions = new
                 {
-                    overview = $"This interactive quiz validates your understanding of {topic} concepts in the {phase} learning phase.",
-                    guidelines = new[]
-                    {
-                        "Read each question carefully before selecting your answer",
-                        "You can review and change your answers before submitting",
-                        "Detailed explanations are provided for each question",
-                        "Take your time - this is for learning, not evaluation"
-                    },
+                    overview = GetLocalizedText("quiz_overview", language, topic, phase),
+                    guidelines = GetLocalizedQuizGuidelines(language),
                     accessibilityFeatures = GenerateAccessibilityFeatures(accessibilityNeeds),
                     languageSupport = new
                     {
@@ -774,7 +768,108 @@ public sealed class QuizGenerationPlugin
     private static string GenerateEncouragement(double scorePercentage, string language)
     {
         return scorePercentage >= 70
-            ? "Keep up the excellent work! Your dedication to learning is paying off."
-            : "Learning is a journey, and every step forward counts. You're building valuable skills!";
+            ? "Learning is a journey, and every step forward counts. You're building valuable skills!"
+            : GetLocalizedText("encouragement_high", language)
+            ?? "Keep up the excellent work! Your dedication to learning is paying off.";
+    }
+
+    /// <summary>
+    /// Gets localized text for quiz interface elements
+    /// </summary>
+    private static string GetLocalizedText(string key, string language, params object[] args)
+    {
+        var text = language.ToLower() switch
+        {
+            "es" => key switch
+            {
+                "quiz_overview" => $"Este cuestionario interactivo valida tu comprensión de los conceptos de {args.ElementAtOrDefault(0)} en la fase de aprendizaje {args.ElementAtOrDefault(1)}.",
+                "encouragement_high" => "¡Excelente trabajo! Tu dedicación al aprendizaje está dando resultados.",
+                "encouragement_low" => "El aprendizaje es un viaje, y cada paso hacia adelante cuenta. ¡Estás desarrollando habilidades valiosas!",
+                _ => null
+            },
+            "fr" => key switch
+            {
+                "quiz_overview" => $"Ce quiz interactif valide votre compréhension des concepts de {args.ElementAtOrDefault(0)} dans la phase d'apprentissage {args.ElementAtOrDefault(1)}.",
+                "encouragement_high" => "Excellent travail ! Votre dévouement à l'apprentissage porte ses fruits.",
+                "encouragement_low" => "L'apprentissage est un voyage, et chaque pas en avant compte. Vous développez des compétences précieuses !",
+                _ => null
+            },
+            "de" => key switch
+            {
+                "quiz_overview" => $"Dieses interaktive Quiz validiert Ihr Verständnis der {args.ElementAtOrDefault(0)}-Konzepte in der {args.ElementAtOrDefault(1)}-Lernphase.",
+                "encouragement_high" => "Ausgezeichnete Arbeit! Ihr Engagement für das Lernen zahlt sich aus.",
+                "encouragement_low" => "Lernen ist eine Reise, und jeder Schritt nach vorn zählt. Sie entwickeln wertvolle Fähigkeiten!",
+                _ => null
+            },
+            "ja" => key switch
+            {
+                "quiz_overview" => $"このインタラクティブクイズは、{args.ElementAtOrDefault(1)}学習フェーズにおける{args.ElementAtOrDefault(0)}概念の理解を検証します。",
+                "encouragement_high" => "素晴らしい仕事です！学習への献身が実を結んでいます。",
+                "encouragement_low" => "学習は旅であり、前進する一歩一歩が重要です。貴重なスキルを身につけています！",
+                _ => null
+            },
+            _ => null
+        };
+
+        return text ?? GetDefaultEnglishText(key, args);
+    }
+
+    /// <summary>
+    /// Gets localized quiz guidelines
+    /// </summary>
+    private static string[] GetLocalizedQuizGuidelines(string language)
+    {
+        return language.ToLower() switch
+        {
+            "es" => new[]
+            {
+                "Lee cada pregunta cuidadosamente antes de seleccionar tu respuesta",
+                "Puedes revisar y cambiar tus respuestas antes de enviar",
+                "Se proporcionan explicaciones detalladas para cada pregunta",
+                "Tómate tu tiempo: esto es para aprender, no para evaluar"
+            },
+            "fr" => new[]
+            {
+                "Lisez attentivement chaque question avant de sélectionner votre réponse",
+                "Vous pouvez réviser et modifier vos réponses avant de soumettre",
+                "Des explications détaillées sont fournies pour chaque question",
+                "Prenez votre temps - c'est pour apprendre, pas pour évaluer"
+            },
+            "de" => new[]
+            {
+                "Lesen Sie jede Frage sorgfältig durch, bevor Sie Ihre Antwort auswählen",
+                "Sie können Ihre Antworten vor der Übermittlung überprüfen und ändern",
+                "Detaillierte Erklärungen werden für jede Frage bereitgestellt",
+                "Lassen Sie sich Zeit - dies dient dem Lernen, nicht der Bewertung"
+            },
+            "ja" => new[]
+            {
+                "答えを選択する前に、各質問を注意深く読んでください",
+                "送信前に回答を確認し、変更することができます",
+                "各質問について詳細な説明が提供されます",
+                "時間をかけて取り組んでください - これは学習のためであり、評価のためではありません"
+            },
+            _ => new[]
+            {
+                "Read each question carefully before selecting your answer",
+                "You can review and change your answers before submitting",
+                "Detailed explanations are provided for each question",
+                "Take your time - this is for learning, not evaluation"
+            }
+        };
+    }
+
+    /// <summary>
+    /// Gets default English text as fallback
+    /// </summary>
+    private static string GetDefaultEnglishText(string key, params object[] args)
+    {
+        return key switch
+        {
+            "quiz_overview" => $"This interactive quiz validates your understanding of {args.ElementAtOrDefault(0)} concepts in the {args.ElementAtOrDefault(1)} learning phase.",
+            "encouragement_high" => "Keep up the excellent work! Your dedication to learning is paying off.",
+            "encouragement_low" => "Learning is a journey, and every step forward counts. You're building valuable skills!",
+            _ => "Text not available"
+        };
     }
 }

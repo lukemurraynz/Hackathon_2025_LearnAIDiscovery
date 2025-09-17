@@ -64,6 +64,7 @@ public class MicrosoftLearnMCPPlugin
             };
             httpRequest.Headers.Accept.Clear();
             httpRequest.Headers.Accept.ParseAdd("application/json");
+            httpRequest.Headers.Accept.ParseAdd("text/event-stream");
             httpRequest.Headers.Add("User-Agent", "SemanticKernel-ContentDiscovery/1.0");
             // Remove Accept-Language header - always get English content
 
@@ -139,6 +140,7 @@ public class MicrosoftLearnMCPPlugin
             };
             httpRequest.Headers.Accept.Clear();
             httpRequest.Headers.Accept.ParseAdd("application/json");
+            httpRequest.Headers.Accept.ParseAdd("text/event-stream");
             httpRequest.Headers.Add("User-Agent", "SemanticKernel-ContentDiscovery/1.0");
 
             var response = await _httpClient.SendAsync(httpRequest);
