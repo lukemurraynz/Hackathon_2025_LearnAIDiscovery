@@ -1965,65 +1965,70 @@ public sealed class ContentDiscoveryKernelService
 
         var cleaned = input;
 
-        // Check if content looks like JSON and extract meaningful text
-        if (cleaned.Trim().StartsWith("{") && cleaned.Contains("\"title\":") && cleaned.Contains("\"content\":"))
+        // Handle JSON structures - multiple approaches for robustness
+        if (cleaned.Contains("\"title\":"))
         {
             try
             {
-                // Try to parse and extract title and clean content from JSON
-                using var doc = JsonDocument.Parse(cleaned);
-                var root = doc.RootElement;
-                
-                var title = root.TryGetProperty("title", out var titleProp) ? titleProp.GetString() : null;
-                var content = root.TryGetProperty("content", out var contentProp) ? contentProp.GetString() : null;
-                
-                if (!string.IsNullOrEmpty(title))
+                // First try: Direct JSON parsing if it looks like complete JSON
+                if (cleaned.Trim().StartsWith("{") && cleaned.Contains("\"content\":"))
                 {
-                    // Extract a clean summary from the content
-                    if (!string.IsNullOrEmpty(content))
+                    using var doc = JsonDocument.Parse(cleaned);
+                    var root = doc.RootElement;
+                    
+                    var title = root.TryGetProperty("title", out var titleProp) ? titleProp.GetString() : null;
+                    if (!string.IsNullOrEmpty(title))
                     {
-                        // Remove markdown headers and clean up the content
-                        content = System.Text.RegularExpressions.Regex.Replace(content, @"#{1,6}\s*", "");
-                        content = System.Text.RegularExpressions.Regex.Replace(content, @"\r?\n", " ");
-                        content = System.Text.RegularExpressions.Regex.Replace(content, @"\s+", " ");
-                        
-                        // Take first meaningful sentence or MaxSentenceLength characters
-                        const int MaxSentenceLength = 150;
-                        var sentences = content.Split('.', StringSplitOptions.RemoveEmptyEntries);
-                        var firstSentence = sentences.Length > 0 ? sentences[0].Trim() : "";
-                        
-                        if (firstSentence.Length > MaxSentenceLength)
-                        {
-                            firstSentence = firstSentence.Substring(0, MaxSentenceLength - 3) + "...";
-                        }
-                        
-                        cleaned = $"{title} - {firstSentence}";
-                    }
-                    else
-                    {
-                        cleaned = title;
+                        return CleanTitle(title);
                     }
                 }
             }
             catch
             {
-                // If JSON parsing fails, continue with regular cleaning
+                // JSON parsing failed, continue with regex approach
+            }
+            
+            // Second try: Extract title from JSON using more comprehensive regex patterns
+            var patterns = new[]
+            {
+                @"\{""title"":""([^""]+)""[^}]*\}",                    // {"title":"Title","content":"..."}
+                @"""title"":""([^""]+)""",                            // "title":"Title"
+                @"\{""title"":""([^""]*?)"".*?\}",                   // More flexible JSON structure
+                @"\{\\""title\\"":\\""([^\\""]*?)\\"".*?\}",         // Escaped quotes
+                @"\{\\?""title\\?"":?\\?""([^\\""]*?)\\?""",        // Various escape patterns
+            };
+            
+            foreach (var pattern in patterns)
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(cleaned, pattern, System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (match.Success && !string.IsNullOrWhiteSpace(match.Groups[1].Value))
+                {
+                    var extractedTitle = match.Groups[1].Value;
+                    // Decode any remaining escape sequences
+                    extractedTitle = extractedTitle.Replace("\\\"", "\"").Replace("\\n", " ").Replace("\\r", " ");
+                    return CleanTitle(extractedTitle);
+                }
             }
         }
         
-        // Handle partial JSON structures within the text (e.g., titles that contain JSON)
-        var jsonPattern = @"\{""title"":""([^""]+)"",""content"":""[^""]*""\}";
-        var match = System.Text.RegularExpressions.Regex.Match(cleaned, jsonPattern);
-        if (match.Success)
-        {
-            cleaned = match.Groups[1].Value; // Extract just the title
-        }
-        
         // Handle other JSON-like patterns that might remain
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\{[^}]*\}", "");
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\{[^}]*\}", "", System.Text.RegularExpressions.RegexOptions.Singleline);
 
         // Remove HTML tags using regex
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "<[^>]*>", string.Empty);
+
+        return CleanTitle(cleaned);
+    }
+    
+    /// <summary>
+    /// Helper method to clean and format titles consistently
+    /// </summary>
+    private static string CleanTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return string.Empty;
+            
+        var cleaned = title;
 
         // Remove markdown formatting - enhanced patterns
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*\*(.*?)\*\*", "$1"); // Bold
