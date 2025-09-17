@@ -1987,13 +1987,14 @@ public sealed class ContentDiscoveryKernelService
                         content = System.Text.RegularExpressions.Regex.Replace(content, @"\r?\n", " ");
                         content = System.Text.RegularExpressions.Regex.Replace(content, @"\s+", " ");
                         
-                        // Take first meaningful sentence or 150 characters
+                        // Take first meaningful sentence or MaxSentenceLength characters
+                        const int MaxSentenceLength = 150;
                         var sentences = content.Split('.', StringSplitOptions.RemoveEmptyEntries);
                         var firstSentence = sentences.Length > 0 ? sentences[0].Trim() : "";
                         
-                        if (firstSentence.Length > 150)
+                        if (firstSentence.Length > MaxSentenceLength)
                         {
-                            firstSentence = firstSentence.Substring(0, 147) + "...";
+                            firstSentence = firstSentence.Substring(0, MaxSentenceLength - 3) + "...";
                         }
                         
                         cleaned = $"{title} - {firstSentence}";
