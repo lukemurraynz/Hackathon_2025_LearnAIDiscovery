@@ -15,26 +15,20 @@ public class ContentDiscoveryController : ControllerBase
     private readonly ILogger<ContentDiscoveryController> _logger;
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly QuizGenerationPlugin _quizPlugin;
-    private readonly AdaptiveLearningAgentPlugin _adaptiveLearningPlugin;
-    private readonly AccessibilityIntelligencePlugin _accessibilityPlugin;
-    private readonly LearningCompanionPlugin _companionPlugin;
+    private readonly AgenticLearningPlugin _agenticPlugin;
 
     public ContentDiscoveryController(
         ContentDiscoveryKernelService kernelService,
         ILogger<ContentDiscoveryController> logger,
         MicrosoftLearnMCPPlugin mcpPlugin,
         QuizGenerationPlugin quizPlugin,
-        AdaptiveLearningAgentPlugin adaptiveLearningPlugin,
-        AccessibilityIntelligencePlugin accessibilityPlugin,
-        LearningCompanionPlugin companionPlugin)
+        AgenticLearningPlugin agenticPlugin)
     {
         _kernelService = kernelService;
         _logger = logger;
         _mcpPlugin = mcpPlugin;
         _quizPlugin = quizPlugin;
-        _adaptiveLearningPlugin = adaptiveLearningPlugin;
-        _accessibilityPlugin = accessibilityPlugin;
-        _companionPlugin = companionPlugin;
+        _agenticPlugin = agenticPlugin;
     }
 
     /// <summary>
@@ -305,7 +299,7 @@ public class ContentDiscoveryController : ControllerBase
                 return BadRequest(new { success = false, error = "Current context is required" });
             }
 
-            var result = await _companionPlugin.ProvideContextualHintAsync(
+            var result = await _agenticPlugin.ProvideContextualHintAsync(
                 request.CurrentContext,
                 request.LearningStyle ?? "mixed",
                 request.ComfortLevel ?? "moderate",
@@ -338,7 +332,7 @@ public class ContentDiscoveryController : ControllerBase
                 return BadRequest(new { success = false, error = "Interaction history is required" });
             }
 
-            var result = await _adaptiveLearningPlugin.AnalyzeLearningPatternsAsync(
+            var result = await _agenticPlugin.AnalyzeLearningPatternsAsync(
                 request.InteractionHistory,
                 request.Topic ?? "general",
                 request.AccessibilityNeeds ?? "",
@@ -370,11 +364,10 @@ public class ContentDiscoveryController : ControllerBase
                 return BadRequest(new { success = false, error = "Content is required for accessibility analysis" });
             }
 
-            var result = await _accessibilityPlugin.AnalyzeContentAccessibilityAsync(
+            var result = await _agenticPlugin.OptimizeAccessibilityAsync(
                 request.Content,
                 request.AccessibilityNeeds ?? "",
-                request.ContentType ?? "mixed",
-                request.TargetLevel ?? "AA"
+                request.ContentType ?? "mixed"
             );
 
             var parsedResult = JsonSerializer.Deserialize<object>(result);
@@ -397,12 +390,11 @@ public class ContentDiscoveryController : ControllerBase
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            var result = await _companionPlugin.MonitorLearningWellnessAsync(
+            var result = await _agenticPlugin.CheckLearningWellnessAsync(
                 request.SessionData ?? "{}",
                 request.EnergyLevel,
                 request.StressIndicators ?? "",
-                request.EnvironmentFactors ?? "",
-                request.TimePreferences ?? ""
+                60 // Default session duration
             );
 
             var parsedResult = JsonSerializer.Deserialize<object>(result);
@@ -425,11 +417,10 @@ public class ContentDiscoveryController : ControllerBase
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            var result = await _companionPlugin.GenerateEncouragementAsync(
+            var result = await _agenticPlugin.GenerateEncouragementAsync(
                 request.EmotionalState ?? "neutral",
                 request.RecentProgress ?? "",
                 request.PersonalGoals ?? "",
-                request.LearningStreak ?? "",
                 request.CulturalBackground ?? "general"
             );
 
@@ -453,11 +444,10 @@ public class ContentDiscoveryController : ControllerBase
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            var result = await _accessibilityPlugin.OptimizeLearningEnvironmentAsync(
+            var result = await _agenticPlugin.OptimizeAccessibilityAsync(
                 request.CurrentEnvironment ?? "{}",
                 request.AccessibilityProfile ?? "",
-                request.SessionDuration,
-                request.EnergyLevel
+                "environment"
             );
 
             var parsedResult = JsonSerializer.Deserialize<object>(result);
