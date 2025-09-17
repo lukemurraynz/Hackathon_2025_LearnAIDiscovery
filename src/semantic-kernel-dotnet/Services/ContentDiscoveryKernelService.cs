@@ -470,7 +470,7 @@ public sealed class ContentDiscoveryKernelService
     private static List<ContentSource> ExtractSourcesFromResponse(string response)
     {
         var sources = new List<ContentSource>();
-        
+
         if (string.IsNullOrWhiteSpace(response))
             return sources;
 
@@ -479,13 +479,13 @@ public sealed class ContentDiscoveryKernelService
             // Try to extract JSON sources from the AI response
             var jsonStart = response.IndexOf('{');
             var jsonEnd = response.LastIndexOf('}');
-            
+
             if (jsonStart >= 0 && jsonEnd > jsonStart)
             {
                 var jsonContent = response.Substring(jsonStart, jsonEnd - jsonStart + 1);
                 using var doc = JsonDocument.Parse(jsonContent);
-                
-                if (doc.RootElement.TryGetProperty("sources", out var sourcesElement) && 
+
+                if (doc.RootElement.TryGetProperty("sources", out var sourcesElement) &&
                     sourcesElement.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var item in sourcesElement.EnumerateArray())
@@ -640,7 +640,7 @@ public sealed class ContentDiscoveryKernelService
                             var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
                             var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
                             allSources.AddRange(generalSources);
-                            
+
                             _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
                         }
                     }
@@ -832,13 +832,13 @@ public sealed class ContentDiscoveryKernelService
             }
 
             _logger.LogInformation("Learning journey created for topic: {Topic}", request.Topic);
-            
+
             // Apply translation validation if non-English language is requested
             if (request.Language != "en" && _chatService != null)
             {
                 response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
             }
-            
+
             return response;
         }
         catch (Exception ex)
@@ -885,7 +885,7 @@ public sealed class ContentDiscoveryKernelService
         {
             _logger.LogInformation("Parsing MCP response: {JsonLength} chars", json.Length);
             _logger.LogDebug("MCP JSON: {Json}", json.Length > 500 ? json[..500] + "..." : json);
-            
+
             // Handle Server-Sent Events format from MCP
             string actualJson = json;
             if (json.StartsWith("event:"))
@@ -907,13 +907,13 @@ public sealed class ContentDiscoveryKernelService
                     }
                 }
             }
-            
+
             _logger.LogInformation("Extracted JSON: {JsonLength} chars", actualJson.Length);
-            
+
             using var doc = JsonDocument.Parse(actualJson);
 
             // Log the root structure
-            _logger.LogInformation("Root element properties: {Properties}", 
+            _logger.LogInformation("Root element properties: {Properties}",
                 string.Join(", ", doc.RootElement.EnumerateObject().Select(p => p.Name)));
 
             // Try MCP result format first
@@ -930,18 +930,16 @@ public sealed class ContentDiscoveryKernelService
                             var textContent = text.GetString();
                             if (!string.IsNullOrEmpty(textContent))
                             {
-                                // For now, create a basic source entry from the text content
-                                // In a real implementation, you'd parse the markdown content for URLs
-                                sources.Add(new ContentSource
+                                // Parse the text content for markdown links and URLs
+                                var parsedSources = ParseMarkdownContentForSources(textContent);
+                                sources.AddRange(parsedSources);
+
+                                // If no specific URLs found, skip creating generic entries
+                                // The LLM should work with the text content directly
+                                if (parsedSources.Count == 0)
                                 {
-                                    Type = "documentation",
-                                    Title = "Microsoft Learn Content",
-                                    Url = "https://learn.microsoft.com",
-                                    Description = textContent.Length > 200 ? textContent[..200] + "..." : textContent,
-                                    Source = "Microsoft Learn",
-                                    RelevanceScore = 90,
-                                    AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
-                                });
+                                    _logger.LogInformation("No specific URLs found in MCP text content, skipping generic entry");
+                                }
                             }
                         }
                     }
@@ -1014,9 +1012,161 @@ public sealed class ContentDiscoveryKernelService
         {
             _logger.LogError(ex, "Error parsing MCP search response");
         }
-        
+
         _logger.LogInformation("ExtractSourcesFromMcpSearch returning {SourceCount} sources", sources.Count);
         return sources;
+    }
+
+    /// <summary>
+    /// Parses markdown content for URLs and creates ContentSource objects
+    /// </summary>
+    private static List<ContentSource> ParseMarkdownContentForSources(string markdownContent)
+    {
+        var sources = new List<ContentSource>();
+        if (string.IsNullOrEmpty(markdownContent)) return sources;
+
+        try
+        {
+            // Parse markdown links: [title](url)
+            var markdownLinkPattern = @"\[([^\]]+)\]\(([^)]+)\)";
+            var markdownMatches = Regex.Matches(markdownContent, markdownLinkPattern);
+
+            foreach (Match match in markdownMatches)
+            {
+                var title = match.Groups[1].Value.Trim();
+                var url = match.Groups[2].Value.Trim();
+
+                if (Uri.IsWellFormedUriString(url, UriKind.Absolute) &&
+                    url.Contains("learn.microsoft.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    sources.Add(new ContentSource
+                    {
+                        Type = "documentation",
+                        Title = title,
+                        Url = url,
+                        Description = ExtractDescriptionFromMarkdown(markdownContent, title),
+                        Source = "Microsoft Learn",
+                        RelevanceScore = 95,
+                        AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
+                    });
+                }
+            }
+
+            // Parse plain URLs if no markdown links found
+            if (sources.Count == 0)
+            {
+                var urlPattern = @"https?://[^\s\)]+";
+                var urlMatches = Regex.Matches(markdownContent, urlPattern);
+
+                foreach (Match match in urlMatches)
+                {
+                    var url = match.Value.Trim();
+                    if (url.Contains("learn.microsoft.com", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var title = ExtractTitleFromUrl(url);
+                        sources.Add(new ContentSource
+                        {
+                            Type = "documentation",
+                            Title = title,
+                            Url = url,
+                            Description = "Microsoft Learn documentation",
+                            Source = "Microsoft Learn",
+                            RelevanceScore = 90,
+                            AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            // Log but don't throw - return empty list
+            Console.WriteLine($"Error parsing markdown content: {ex.Message}");
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Extracts description from markdown content around a title
+    /// </summary>
+    private static string ExtractDescriptionFromMarkdown(string markdownContent, string title)
+    {
+        try
+        {
+            var lines = markdownContent.Split('\n');
+            var titleLineIndex = -1;
+
+            // Find the line containing the title
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Contains(title, StringComparison.OrdinalIgnoreCase))
+                {
+                    titleLineIndex = i;
+                    break;
+                }
+            }
+
+            if (titleLineIndex >= 0)
+            {
+                // Get the next few lines as description
+                var descriptionLines = new List<string>();
+                for (int i = titleLineIndex + 1; i < Math.Min(titleLineIndex + 3, lines.Length); i++)
+                {
+                    var line = lines[i].Trim();
+                    if (!string.IsNullOrEmpty(line) && !line.StartsWith("#") && !line.StartsWith("["))
+                    {
+                        descriptionLines.Add(line);
+                    }
+                }
+
+                if (descriptionLines.Count > 0)
+                {
+                    return string.Join(" ", descriptionLines);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore errors
+        }
+
+        return "Microsoft Learn documentation";
+    }
+
+    /// <summary>
+    /// Extracts a readable title from a Microsoft Learn URL
+    /// </summary>
+    private static string ExtractTitleFromUrl(string url)
+    {
+        try
+        {
+            var uri = new Uri(url);
+            var pathSegments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            if (pathSegments.Length > 0)
+            {
+                var lastSegment = pathSegments.Last();
+                // Convert URL slug to readable title
+                var title = lastSegment.Replace("-", " ").Replace("_", " ");
+                // Capitalize first letter of each word
+                var words = title.Split(' ');
+                for (int i = 0; i < words.Length; i++)
+                {
+                    if (words[i].Length > 0)
+                    {
+                        words[i] = char.ToUpper(words[i][0]) + words[i][1..].ToLower();
+                    }
+                }
+                return string.Join(" ", words);
+            }
+        }
+        catch
+        {
+            // Ignore errors
+        }
+
+        return "Microsoft Learn Resource";
     }
 
     private static List<ContentSource> ExtractSourcesFromBraveSearch(string json)
@@ -1465,7 +1615,7 @@ public sealed class ContentDiscoveryKernelService
         foreach (var source in sources)
         {
             var originalScore = source.RelevanceScore;
-            
+
             // Boost relevance for sources that likely match the preferred language
             if (source.Url.Contains($"/{language}/", StringComparison.OrdinalIgnoreCase) ||
                 source.Url.Contains($".{language}.", StringComparison.OrdinalIgnoreCase) ||
@@ -1474,7 +1624,7 @@ public sealed class ContentDiscoveryKernelService
                 source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
                 source.Description = $"[{language.ToUpper()}] " + source.Description;
             }
-            else if (!string.IsNullOrEmpty(languageIndicator) && 
+            else if (!string.IsNullOrEmpty(languageIndicator) &&
                      (source.Title.Contains(languageIndicator, StringComparison.OrdinalIgnoreCase) ||
                       source.Description.Contains(languageIndicator, StringComparison.OrdinalIgnoreCase)))
             {
@@ -1579,7 +1729,7 @@ public sealed class ContentDiscoveryKernelService
                 return response;
 
             // Check if the learning journey content appears to be in English when a different language is requested
-            var contentToCheck = string.Join(" ", 
+            var contentToCheck = string.Join(" ",
                 response.LearningJourney.Phases.SelectMany(p => p.LearningObjectives.Concat(p.ContentTypes).Concat(p.AssessmentMethods))
                 .Concat(response.LearningJourney.Prerequisites)
                 .Concat(response.LearningJourney.NextSteps));
@@ -1606,7 +1756,7 @@ public sealed class ContentDiscoveryKernelService
                 if (englishRatio > 0.25)
                 {
                     _logger.LogInformation("Learning journey appears to be in English, translating to {Language}", targetLanguage);
-                    
+
                     var translationPrompt = $"""
                         Please translate the following learning journey content to {GetLanguageName(targetLanguage)} while maintaining all technical accuracy and structure:
 
@@ -1675,7 +1825,7 @@ public sealed class ContentDiscoveryKernelService
     private async Task<ChatResponse> ValidateAndFixLanguageAsync(ChatResponse response, UserPreferences? preferences)
     {
         var targetLanguage = preferences?.Language ?? "en";
-        
+
         // Skip validation for English or if no chat service available
         if (targetLanguage == "en" || _chatService == null)
             return response;
@@ -1748,7 +1898,7 @@ public sealed class ContentDiscoveryKernelService
         return languageCode.ToLower() switch
         {
             "es" => "Spanish",
-            "fr" => "French", 
+            "fr" => "French",
             "de" => "German",
             "ja" => "Japanese",
             "zh" => "Chinese",
