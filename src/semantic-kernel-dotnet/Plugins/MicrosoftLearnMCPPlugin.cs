@@ -12,7 +12,7 @@ public sealed class MicrosoftLearnMCPPlugin
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<MicrosoftLearnMCPPlugin> _logger;
-    private const string LearnSearchEndpoint = "https://learn.microsoft.com/api/search";
+    private const string LearnMcpEndpoint = "https://learn.microsoft.com/api/mcp";
 
     public MicrosoftLearnMCPPlugin(HttpClient httpClient, ILogger<MicrosoftLearnMCPPlugin> logger)
     {
@@ -35,34 +35,194 @@ public sealed class MicrosoftLearnMCPPlugin
 
         try
         {
-            _logger.LogInformation("Searching Microsoft Learn docs for query: {Query}", query);
+            _logger.LogInformation("Searching Microsoft Learn MCP API for query: {Query}", query);
             
-            // For now, return a consistent set of results based on the query topic
-            // This ensures the learning journey always has relevant sources
-            var results = GenerateRelevantSources(query, maxResults, locale);
-            
-            var response = new
+            // Construct the MCP API request using JSON-RPC 2.0 format
+            var mcpRequest = new
             {
-                search_results = results,
-                total_count = results.Count,
-                locale = locale,
-                query = query
+                jsonrpc = "2.0",
+                id = 1,
+                method = "tools/call",
+                @params = new
+                {
+                    name = "microsoft_docs_search",
+                    arguments = new
+                    {
+                        query = query
+                    }
+                }
             };
 
-            return JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
+            var requestJson = JsonSerializer.Serialize(mcpRequest);
+            var content = new StringContent(requestJson, System.Text.Encoding.UTF8, "application/json");
+            
+            using var request = new HttpRequestMessage(HttpMethod.Post, LearnMcpEndpoint);
+            request.Content = content;
+            request.Headers.Add("User-Agent", "Microsoft-Learn-AI-Discovery/1.0");
+            request.Headers.Add("Accept", "application/json, text/event-stream");
+            
+            using var response = await _httpClient.SendAsync(request);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                
+                // Handle streaming response (event: message format)
+                string jsonContent = responseContent;
+                if (responseContent.StartsWith("event: message\ndata: "))
+                {
+                    jsonContent = responseContent.Substring("event: message\ndata: ".Length).Trim();
+                }
+                
+                _logger.LogInformation("Raw MCP response: {Response}", jsonContent.Substring(0, Math.Min(500, jsonContent.Length)));
+                
+                using var doc = JsonDocument.Parse(jsonContent);
+                
+                var results = new List<object>();
+                
+                // Parse JSON-RPC response format
+                if (doc.RootElement.TryGetProperty("result", out var resultEl) &&
+                    resultEl.TryGetProperty("content", out var contentEl) && 
+                    contentEl.ValueKind == JsonValueKind.Array)
+                {
+                    _logger.LogInformation("Found content array with {Count} items", contentEl.GetArrayLength());
+                    
+                    foreach (var item in contentEl.EnumerateArray())
+                    {
+                        // First check if it's the direct format (title, contentUrl)
+                        var title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                        var url = item.TryGetProperty("contentUrl", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                        var text = item.TryGetProperty("text", out var txt) ? txt.GetString() ?? string.Empty : string.Empty;
+                        
+                        // If title/url are empty, try parsing the text as JSON
+                        if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(text))
+                        {
+                            try
+                            {
+                                // The text field might contain a JSON array
+                                using var textDoc = JsonDocument.Parse(text);
+                                if (textDoc.RootElement.ValueKind == JsonValueKind.Array)
+                                {
+                                    foreach (var nestedItem in textDoc.RootElement.EnumerateArray())
+                                    {
+                                        var nestedTitle = nestedItem.TryGetProperty("title", out var nt) ? nt.GetString() ?? string.Empty : string.Empty;
+                                        var nestedContent = nestedItem.TryGetProperty("content", out var nc) ? nc.GetString() ?? string.Empty : string.Empty;
+                                        var nestedUrl = nestedItem.TryGetProperty("url", out var nu) ? nu.GetString() ?? string.Empty : string.Empty;
+                                        
+                                        if (!string.IsNullOrEmpty(nestedTitle))
+                                        {
+                                            // Extract description from content
+                                            var description = nestedContent.Length > 200 ? nestedContent.Substring(0, 200) + "..." : nestedContent;
+                                            
+                                            // Generate Microsoft Learn URL if not provided
+                                            if (string.IsNullOrEmpty(nestedUrl))
+                                            {
+                                                var urlSafeTitle = nestedTitle.Replace(" ", "-").ToLowerInvariant();
+                                                nestedUrl = $"https://learn.microsoft.com/en-us/azure/{urlSafeTitle}";
+                                            }
+                                            
+                                            results.Add(new
+                                            {
+                                                title = nestedTitle,
+                                                url = nestedUrl,
+                                                description = description,
+                                                lastUpdated = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                                                contentType = "documentation",
+                                                locale = locale
+                                            });
+                                            
+                                            if (results.Count >= maxResults) break;
+                                        }
+                                    }
+                                }
+                            }
+                            catch (JsonException ex)
+                            {
+                                _logger.LogWarning(ex, "Failed to parse text field as JSON");
+                                // Treat the text as a regular description
+                                var description = text.Length > 200 ? text.Substring(0, 200) + "..." : text;
+                                results.Add(new
+                                {
+                                    title = "Microsoft Learn Content",
+                                    url = "https://learn.microsoft.com",
+                                    description = description,
+                                    lastUpdated = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                                    contentType = "documentation",
+                                    locale = locale
+                                });
+                            }
+                        }
+                        else if (!string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(title))
+                        {
+                            // Direct format
+                            var description = text.Length > 200 ? text.Substring(0, 200) + "..." : text;
+                            results.Add(new
+                            {
+                                title = title,
+                                url = url,
+                                description = description,
+                                lastUpdated = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                                contentType = "documentation",
+                                locale = locale
+                            });
+                            
+                            if (results.Count >= maxResults) break;
+                        }
+                        
+                        _logger.LogInformation("Parsing item: title='{Title}', url='{Url}', hasText={HasText}", 
+                            title, url, !string.IsNullOrEmpty(text));
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning("Could not find content array in MCP response. Available properties: {Properties}", 
+                        string.Join(", ", doc.RootElement.EnumerateObject().Select(p => p.Name)));
+                }
+                
+                var mcpResponse = new
+                {
+                    search_results = results,
+                    total_count = results.Count,
+                    locale = locale,
+                    query = query,
+                    source = "microsoft-learn-mcp"
+                };
+
+                _logger.LogInformation("Successfully retrieved {Count} results from Microsoft Learn MCP API", results.Count);
+                return JsonSerializer.Serialize(mcpResponse, new JsonSerializerOptions { WriteIndented = true });
+            }
+            else
+            {
+                _logger.LogWarning("Microsoft Learn MCP API returned {StatusCode}: {Reason}", response.StatusCode, response.ReasonPhrase);
+                
+                // Fallback to generated relevant sources if API fails
+                var fallbackResults = GenerateRelevantSources(query, maxResults, locale);
+                var fallbackResponse = new
+                {
+                    search_results = fallbackResults,
+                    total_count = fallbackResults.Count,
+                    locale = locale,
+                    query = query,
+                    source = "fallback-generated"
+                };
+                
+                return JsonSerializer.Serialize(fallbackResponse, new JsonSerializerOptions { WriteIndented = true });
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Microsoft Learn search failed for query: {Query}", query);
+            _logger.LogError(ex, "Error calling Microsoft Learn MCP API for query: {Query}", query);
             
-            // Return empty results instead of throwing to prevent 500 errors
+            // Return fallback results instead of throwing to prevent 500 errors
+            var fallbackResults = GenerateRelevantSources(query, maxResults, locale);
             var fallbackResponse = new
             {
-                search_results = Array.Empty<object>(),
-                total_count = 0,
+                search_results = fallbackResults,
+                total_count = fallbackResults.Count,
                 locale = locale,
                 query = query,
-                error = "Search service temporarily unavailable"
+                error = "MCP API temporarily unavailable, using fallback",
+                source = "fallback-generated"
             };
             
             return JsonSerializer.Serialize(fallbackResponse, new JsonSerializerOptions { WriteIndented = true });
