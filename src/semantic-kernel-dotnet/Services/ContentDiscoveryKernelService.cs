@@ -2150,14 +2150,16 @@ public sealed class ContentDiscoveryKernelService
     /// <summary>
     /// Harvests content from LinkedIn profile using web search to find posts, articles, and activity
     /// </summary>
+    // Compiled regex for LinkedIn profile extraction
+    private static readonly Regex LinkedInProfileRegex = new Regex(@"linkedin\.com/in/([^/?]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private async Task<List<ContentSource>> HarvestLinkedInContentAsync(string linkedInUrl, string authorName, string? productFilter, int maxItems)
-    {
         var sources = new List<ContentSource>();
         
         try
         {
             // Extract LinkedIn profile identifier for search
-            var profileMatch = Regex.Match(linkedInUrl, @"linkedin\.com/in/([^/?]+)", RegexOptions.IgnoreCase);
+            var profileMatch = LinkedInProfileRegex.Match(linkedInUrl);
             if (!profileMatch.Success)
                 return sources;
 
