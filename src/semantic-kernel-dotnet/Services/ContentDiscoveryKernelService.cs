@@ -94,12 +94,19 @@ public sealed class ContentDiscoveryKernelService
                     var braveJson = await _bravePlugin.WebSearchAsync(request.Message, 5, ToCountry(language), "moderate");
                     response.Sources = ExtractSourcesFromBraveSearch(braveJson);
                 }
+
+                // Apply language-based filtering and ranking to all sources
+                response.Sources = FilterAndRankByLanguage(response.Sources, language);
             }
             else
             {
                 // Deterministic fallback without LLM: use Brave web search directly and summarize
                 var braveJson = await _bravePlugin.WebSearchAsync(request.Message, 5, ToCountry(language), "moderate");
                 sources = ExtractSourcesFromBraveSearch(braveJson);
+
+                // Apply language-based filtering and ranking
+                sources = FilterAndRankByLanguage(sources, language);
+
                 var sb = new StringBuilder();
                 var lang = (request.Preferences?.Language ?? "en").ToLower();
                 sb.AppendLine(CreateDeterministicSummary(lang, request.Message, sources));
@@ -126,9 +133,9 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Validates MVP author and collects external links with minimal previews.
-    /// If a valid MVP and productFilter is provided, uses Brave search for targeted content discovery.
+    /// Enhanced to support product filtering and language preferences.
     /// </summary>
-    public async Task<ContentDiscoveryResponse> DiscoverAuthorAsync(string name, string? productFilter = null)
+    public async Task<ContentDiscoveryResponse> DiscoverAuthorAsync(string name, string? productFilter = null, string language = "en")
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name is required", nameof(name));
 
@@ -217,30 +224,19 @@ public sealed class ContentDiscoveryKernelService
             }
         }
 
-        // If this is a valid MVP and we have a product filter, use Brave search for targeted content discovery
+        // Enhanced product-aware content discovery for valid MVPs
         if (isMvp == true && !string.IsNullOrWhiteSpace(productFilter))
         {
-            try
-            {
-                var searchQuery = $"{name} {productFilter} Microsoft content tutorial guide";
-                var braveJson = await _bravePlugin.WebSearchAsync(searchQuery, 5, "us", "moderate");
-                var braveResults = ExtractSourcesFromBraveSearch(braveJson);
-                
-                // Add Brave search results to sources, giving them higher relevance for MVP content
-                foreach (var braveResult in braveResults)
-                {
-                    braveResult.RelevanceScore = Math.Min(braveResult.RelevanceScore + 20, 100); // Boost MVP-authored content
-                    sources.Add(braveResult);
-                }
-                
-                _logger.LogInformation("Enhanced content discovery for MVP {Name} with product filter {ProductFilter}, found {Count} additional sources", 
-                    name, productFilter, braveResults.Count);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Brave search enhancement failed for MVP {Name} with product filter {ProductFilter}", name, productFilter);
-            }
+            await EnhanceWithProductSpecificContentAsync(sources, name, productFilter, language);
         }
+        else if (isMvp == true && (string.IsNullOrWhiteSpace(productFilter) || productFilter.Equals("all", StringComparison.OrdinalIgnoreCase)))
+        {
+            // "All Products" - search across major Microsoft product areas
+            await EnhanceWithAllProductsContentAsync(sources, name, language);
+        }
+
+        // Apply language-based filtering and ranking
+        sources = FilterAndRankByLanguage(sources, language);
 
         return new ContentDiscoveryResponse
         {
@@ -582,10 +578,40 @@ public sealed class ContentDiscoveryKernelService
             LearningJourneyResponse response;
             if (_chatService is null || !TryParseLearningJourney(content, out response))
             {
-                // Fallback path: use Microsoft Learn MCP search to build sources and a static plan
+                // Fallback path: use Microsoft Learn MCP search with phase-specific content to build sources and a static plan
                 var locale = ToLocale(request.Language);
-                var searchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
-                var sources = ExtractSourcesFromMcpSearch(searchJson);
+                var allSources = new List<ContentSource>();
+
+                // Get phase-specific content for better learning progression
+                var phases = new[] { "Foundation", "Skill Building", "Mastery" };
+
+                foreach (var phase in phases)
+                {
+                    try
+                    {
+                        // Use phase-specific search for better content targeting
+                        var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 3, locale);
+                        var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson);
+                        allSources.AddRange(phaseSources);
+
+                        _logger.LogInformation("Found {SourceCount} sources for phase {Phase}", phaseSources.Count, phase);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to get phase-specific content for {Phase}, falling back to general search", phase);
+
+                        // Fallback to general search if phase-specific fails
+                        if (phase == "Foundation") // Only do general search once
+                        {
+                            var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
+                            var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
+                            allSources.AddRange(generalSources);
+                        }
+                    }
+                }
+
+                // Apply language-based filtering and ranking
+                allSources = FilterAndRankByLanguage(allSources, request.Language);
 
                 // Accessibility tailoring - enhanced logic
                 var acc = request.AccessibilityNeeds?.Select(a => a.ToLowerInvariant()).ToHashSet() ?? new HashSet<string>();
@@ -755,9 +781,9 @@ public sealed class ContentDiscoveryKernelService
                         },
                         Prerequisites = GeneratePrerequisites(request.Topic, request.CurrentLevel),
                         NextSteps = GenerateNextSteps(request.Topic, request.TargetLevel),
-                        ConfidenceLevel = sources.Count > 3 ? "High" : sources.Count > 1 ? "Medium" : "Low"
+                        ConfidenceLevel = allSources.Count > 3 ? "High" : allSources.Count > 1 ? "Medium" : "Low"
                     },
-                    Sources = sources
+                    Sources = allSources
                 };
             }
             else
@@ -815,9 +841,9 @@ public sealed class ContentDiscoveryKernelService
         try
         {
             using var doc = JsonDocument.Parse(json);
-            
+
             // Try new format first (search_results array)
-            if (doc.RootElement.TryGetProperty("search_results", out var searchResults) && 
+            if (doc.RootElement.TryGetProperty("search_results", out var searchResults) &&
                 searchResults.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in searchResults.EnumerateArray())
@@ -1166,5 +1192,139 @@ public sealed class ContentDiscoveryKernelService
         }
 
         return nextSteps;
+    }
+
+    /// <summary>
+    /// Enhances content discovery with product-specific search using Brave Search
+    /// </summary>
+    private async Task EnhanceWithProductSpecificContentAsync(List<ContentSource> sources, string authorName, string productFilter, string language)
+    {
+        try
+        {
+            var searchQuery = $"{authorName} {productFilter} Microsoft content tutorial guide";
+            var locale = ToLocale(language);
+            var country = ToCountry(language);
+
+            var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 8, country, "moderate");
+            var enhancedSources = ExtractSourcesFromBraveSearch(braveResults);
+
+            // Boost relevance scores for MVP-authored content with specific product focus
+            foreach (var source in enhancedSources)
+            {
+                source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
+                source.Description = $"[{productFilter}] " + source.Description;
+            }
+
+            // Merge unique sources
+            MergeUniqueSources(sources, enhancedSources);
+
+            _logger.LogInformation("Enhanced content discovery for {Author} with {Product} filter, found {Count} additional sources",
+                authorName, productFilter, enhancedSources.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Product-specific enhancement failed for {Author} and {Product}", authorName, productFilter);
+        }
+    }
+
+    /// <summary>
+    /// Enhances content discovery by searching across all major Microsoft product areas
+    /// </summary>
+    private async Task EnhanceWithAllProductsContentAsync(List<ContentSource> sources, string authorName, string language)
+    {
+        var products = new[] { "Azure", "Microsoft 365", "Power Platform", "Visual Studio", "Teams", "SharePoint", "Dynamics 365" };
+        var country = ToCountry(language);
+
+        var tasks = products.Select(async product =>
+        {
+            try
+            {
+                var searchQuery = $"{authorName} {product} Microsoft content tutorial guide";
+                var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, country, "moderate");
+                var productSources = ExtractSourcesFromBraveSearch(braveResults);
+
+                // Tag sources with product area and boost relevance
+                foreach (var source in productSources)
+                {
+                    source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 100);
+                    source.Description = $"[{product}] " + source.Description;
+                }
+
+                return productSources;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Failed to search for {Author} content in {Product}", authorName, product);
+                return new List<ContentSource>();
+            }
+        });
+
+        var allProductSources = await Task.WhenAll(tasks);
+        var flattenedSources = allProductSources.SelectMany(s => s).ToList();
+
+        // Merge unique sources
+        MergeUniqueSources(sources, flattenedSources);
+
+        _logger.LogInformation("Enhanced content discovery for {Author} across all products, found {Count} additional sources",
+            authorName, flattenedSources.Count);
+    }
+
+    /// <summary>
+    /// Filters and ranks sources based on language preference
+    /// </summary>
+    private static List<ContentSource> FilterAndRankByLanguage(List<ContentSource> sources, string language)
+    {
+        if (language.Equals("en", StringComparison.OrdinalIgnoreCase))
+            return sources; // No filtering needed for English
+
+        foreach (var source in sources)
+        {
+            // Boost relevance for sources that likely match the preferred language
+            if (source.Url.Contains($"/{language}/", StringComparison.OrdinalIgnoreCase) ||
+                source.Url.Contains($".{language}.", StringComparison.OrdinalIgnoreCase) ||
+                source.Title.Contains(GetLanguageIndicator(language), StringComparison.OrdinalIgnoreCase))
+            {
+                source.RelevanceScore = Math.Min(source.RelevanceScore + 20, 100);
+                source.Description = $"[{language.ToUpper()}] " + source.Description;
+            }
+        }
+
+        // Sort by relevance score (highest first)
+        return sources.OrderByDescending(s => s.RelevanceScore).ToList();
+    }
+
+    /// <summary>
+    /// Merges sources while avoiding duplicates based on URL
+    /// </summary>
+    private static void MergeUniqueSources(List<ContentSource> target, List<ContentSource> newSources)
+    {
+        var existingUrls = new HashSet<string>(target.Select(s => s.Url), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var source in newSources)
+        {
+            if (!string.IsNullOrWhiteSpace(source.Url) && !existingUrls.Contains(source.Url))
+            {
+                target.Add(source);
+                existingUrls.Add(source.Url);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets language indicator text for content detection
+    /// </summary>
+    private static string GetLanguageIndicator(string language)
+    {
+        return language.ToLower() switch
+        {
+            "es" => "español",
+            "fr" => "français",
+            "de" => "deutsch",
+            "ja" => "日本語",
+            "zh" => "中文",
+            "pt" => "português",
+            "hi" => "हिंदी",
+            _ => string.Empty
+        };
     }
 }

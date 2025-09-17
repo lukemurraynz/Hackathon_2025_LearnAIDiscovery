@@ -123,7 +123,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
     setSummary('');
     try {
       // 1) Validate MVP and harvest profile links (blog, GitHub, YouTube, etc.)
-      const authorUrl = `/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}${filters.productFilter ? `&productFilter=${encodeURIComponent(filters.productFilter)}` : ''}`;
+      const authorUrl = `/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}${filters.productFilter ? `&productFilter=${encodeURIComponent(filters.productFilter)}` : ''}&language=${encodeURIComponent(filters.language)}`;
       const authorRes = await fetch(authorUrl);
       if (!authorRes.ok) throw new Error(`Author lookup failed: ${authorRes.status}`);
       const authorJson = await authorRes.json();
@@ -174,7 +174,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
 
       // Informative summary line about MVP
       if (authorJson?.mvp?.isMvp) {
-        setSummary(`MVP profile validated for ${authorJson?.mvp?.name}. Harvested profile links below.`);
+        setSummary(`MVP profile validated for ${authorJson?.mvp?.name}.`);
       } else if (authorJson?.mvp?.isMvp === false) {
         setSummary(`No MVP profile match returned for ${filters.mvpName}. Showing community links when available.`);
       } else {

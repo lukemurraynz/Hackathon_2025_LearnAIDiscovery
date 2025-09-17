@@ -29,6 +29,9 @@ import {
   Divider,
   Link,
   Spinner,
+  Popover,
+  PopoverTrigger,
+  PopoverSurface,
   tokens
 } from '@fluentui/react-components';
 import {
@@ -38,7 +41,9 @@ import {
   ArrowLeftFilled,
   SpeakerMuteFilled,
   EyeFilled,
-  PersonRunningFilled
+  PersonRunningFilled,
+  KeyboardFilled,
+  InfoFilled
 } from '@fluentui/react-icons';
 
 type Phase = {
@@ -197,6 +202,30 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     textAlign: 'center' as const,
     marginBottom: tokens.spacingVerticalL
+  },
+  keyboardShortcutsPopup: {
+    padding: tokens.spacingVerticalM,
+    minWidth: '300px',
+    maxWidth: '350px'
+  },
+  keyboardShortcut: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: `${tokens.spacingVerticalXS} 0`,
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    '&:last-child': {
+      borderBottom: 'none'
+    }
+  },
+  shortcutKey: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusSmall,
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXS}`,
+    fontFamily: 'monospace',
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold
   }
 });
 
@@ -223,6 +252,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
   const [result, setResult] = React.useState<LearningJourneyResponse | null>(null);
   const [activePhase, setActivePhase] = React.useState(0);
   const [completedPhases, setCompletedPhases] = React.useState<number[]>([]);
+  
+  // Quiz-related state
+  const [quizVisible, setQuizVisible] = React.useState(false);
+  const [quizLoading, setQuizLoading] = React.useState(false);
+  const [currentQuiz, setCurrentQuiz] = React.useState<any>(null);
+  const [quizAnswers, setQuizAnswers] = React.useState<Record<string, string>>({});
+  const [quizResults, setQuizResults] = React.useState<any>(null);
+  const [quizSubmitted, setQuizSubmitted] = React.useState(false);
 
   // Derived accessibility flags
   const hasHearingSupport = accessibilityNeeds.includes('hearing');
@@ -279,6 +316,95 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
       utterance.pitch = 1;
       speechSynthesis.speak(utterance);
     }
+  };
+
+  // Quiz generation and management functions
+  const generateQuiz = async () => {
+    if (!result) return;
+    
+    setQuizLoading(true);
+    setQuizVisible(true);
+    setCurrentQuiz(null);
+    setQuizAnswers({});
+    setQuizResults(null);
+    setQuizSubmitted(false);
+    
+    try {
+      const currentPhase = result.learningJourney.phases[activePhase];
+      const learningObjectives = currentPhase?.learningObjectives?.join('\n') || '';
+      
+      const response = await axios.post('/api/contentdiscovery/generate-quiz', {
+        topic: result.learningJourney.topic,
+        phase: currentPhase?.phase || 'Foundation',
+        learningObjectives: learningObjectives,
+        difficultyRange: currentPhase?.difficultyRange || '100-150',
+        questionCount: 5,
+        language: language,
+        accessibilityNeeds: accessibilityNeeds.join(', ')
+      });
+      
+      if (response.data) {
+        setCurrentQuiz(response.data);
+        
+        // Announce quiz generation for screen readers
+        if (hasHearingSupport) {
+          speakText(`Quiz generated successfully. ${response.data.questions?.length || 0} questions are ready for you.`);
+        }
+      } else {
+        throw new Error('Failed to generate quiz');
+      }
+    } catch (error: any) {
+      setError(error?.response?.data?.error || error.message || 'Failed to generate quiz');
+      setQuizVisible(false);
+    } finally {
+      setQuizLoading(false);
+    }
+  };
+
+  const handleQuizAnswer = (questionId: string, answer: string) => {
+    setQuizAnswers(prev => ({
+      ...prev,
+      [questionId]: answer
+    }));
+  };
+
+  const submitQuiz = async () => {
+    if (!currentQuiz) return;
+    
+    setQuizLoading(true);
+    try {
+      const response = await axios.post('/api/contentdiscovery/validate-quiz', {
+        answersJson: JSON.stringify(quizAnswers),
+        quizJson: JSON.stringify(currentQuiz),
+        language: language
+      });
+      
+      if (response.data) {
+        setQuizResults(response.data);
+        setQuizSubmitted(true);
+        
+        // Announce results for screen readers
+        if (hasHearingSupport) {
+          const summary = response.data.summary;
+          const scoreText = `Quiz completed. Your score is ${summary?.scorePercentage || 0} percent. You got ${summary?.correctAnswers || 0} out of ${summary?.totalQuestions || 0} questions correct.`;
+          speakText(scoreText);
+        }
+      } else {
+        throw new Error('Failed to validate quiz');
+      }
+    } catch (error: any) {
+      setError(error?.response?.data?.error || error.message || 'Failed to submit quiz');
+    } finally {
+      setQuizLoading(false);
+    }
+  };
+
+  const closeQuiz = () => {
+    setQuizVisible(false);
+    setCurrentQuiz(null);
+    setQuizAnswers({});
+    setQuizResults(null);
+    setQuizSubmitted(false);
   };
 
   // Keyboard shortcuts to support motor impairments (optional but helpful)
@@ -480,13 +606,56 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               aria-describedby="acc-hearing-desc"
               style={hasMotorSupport ? { transform: 'scale(1.15)', transformOrigin: 'left center' } : undefined}
             />
-            <Checkbox 
-              checked={accessibilityNeeds.includes('motor')} 
-              onChange={() => toggleAcc('motor')}
-              label="Motor"
-              aria-describedby="acc-motor-desc"
-              style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS }}>
+              <Checkbox 
+                checked={accessibilityNeeds.includes('motor')} 
+                onChange={() => toggleAcc('motor')}
+                label="Motor"
+                aria-describedby="acc-motor-desc"
+                style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+              />
+              {hasMotorSupport && (
+                <Popover withArrow positioning="above-start" open>
+                  <PopoverTrigger disableButtonEnhancement>
+                    <Button 
+                      appearance="subtle" 
+                      icon={<KeyboardFilled />} 
+                      size="small"
+                      aria-label="Keyboard shortcuts information"
+                      style={{ 
+                        padding: tokens.spacingVerticalXXS,
+                        minWidth: 'auto',
+                        height: 'auto'
+                      }}
+                    />
+                  </PopoverTrigger>
+                  <PopoverSurface className={styles.keyboardShortcutsPopup}>
+                    <div style={{ marginBottom: tokens.spacingVerticalS }}>
+                      <Text weight="semibold" style={{ display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS }}>
+                        <KeyboardFilled /> Keyboard Shortcuts
+                      </Text>
+                    </div>
+                    <div className={styles.keyboardShortcut}>
+                      <Text size={200}>Navigate to next phase</Text>
+                      <Text className={styles.shortcutKey}>Alt + →</Text>
+                    </div>
+                    <div className={styles.keyboardShortcut}>
+                      <Text size={200}>Navigate to previous phase</Text>
+                      <Text className={styles.shortcutKey}>Alt + ←</Text>
+                    </div>
+                    <div className={styles.keyboardShortcut}>
+                      <Text size={200}>Mark phase complete</Text>
+                      <Text className={styles.shortcutKey}>Alt + Enter</Text>
+                    </div>
+                    <div style={{ marginTop: tokens.spacingVerticalS, paddingTop: tokens.spacingVerticalS, borderTop: `1px solid ${tokens.colorNeutralStroke2}` }}>
+                      <Text size={100} style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
+                        These shortcuts are available when learning journey is displayed
+                      </Text>
+                    </div>
+                  </PopoverSurface>
+                </Popover>
+              )}
+            </div>
             <Checkbox 
               checked={accessibilityNeeds.includes('cognitive')} 
               onChange={() => toggleAcc('cognitive')}
@@ -692,18 +861,19 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                         </Title3>
                         <Card style={{ 
                           padding: tokens.spacingVerticalM,
-                          background: `linear-gradient(135deg, ${tokens.colorBrandBackground2} 0%, ${tokens.colorBrandBackground} 100%)`,
-                          color: tokens.colorNeutralForegroundOnBrand,
-                          border: `2px solid ${tokens.colorBrandStroke1}`
+                          background: `linear-gradient(135deg, ${tokens.colorNeutralBackground1} 0%, ${tokens.colorNeutralBackground2} 50%, ${tokens.colorBrandBackground2} 100%)`,
+                          color: tokens.colorNeutralForeground1,
+                          border: `2px solid ${tokens.colorBrandStroke1}`,
+                          boxShadow: `0 4px 12px rgba(0, 0, 0, 0.1)`
                         }}>
                           <CardHeader
                             header={
-                              <Text weight="semibold" size={300} style={{ color: 'inherit' }}>
+                              <Text weight="semibold" size={300} style={{ color: tokens.colorNeutralForeground1 }}>
                                 📝 Test Your Understanding ({language.toUpperCase()})
                               </Text>
                             }
                             description={
-                              <Text size={200} style={{ color: 'inherit', opacity: 0.9 }}>
+                              <Text size={200} style={{ color: tokens.colorNeutralForeground2, opacity: 0.9 }}>
                                 Complete this interactive quiz to validate your learning progress for the {result.learningJourney.phases[activePhase]?.phase} phase.
                               </Text>
                             }
@@ -719,10 +889,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                                   color: 'inherit',
                                   border: '1px solid rgba(255, 255, 255, 0.3)'
                                 }}
-                                onClick={() => {
-                                  // TODO: Implement quiz functionality
-                                  alert(`Quiz for ${result.learningJourney.phases[activePhase]?.phase} phase coming soon! This will be an interactive assessment in ${language}.`);
-                                }}
+                                onClick={generateQuiz}
                               >
                                 Start Quiz
                               </Button>
@@ -802,6 +969,225 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                 )}
               </Card>
             )}
+          </div>
+        )}
+        
+        {/* Quiz Modal/Overlay */}
+        {quizVisible && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: tokens.spacingVerticalL
+          }}>
+            <Card style={{
+              maxWidth: '800px',
+              maxHeight: '90vh',
+              overflow: 'auto',
+              padding: tokens.spacingVerticalXL,
+              background: tokens.colorNeutralBackground1,
+              borderRadius: tokens.borderRadiusLarge,
+              boxShadow: tokens.shadow64
+            }}>
+              {quizLoading ? (
+                <div style={{ textAlign: 'center', padding: tokens.spacingVerticalXL }}>
+                  <Spinner size="large" />
+                  <Title3 style={{ marginTop: tokens.spacingVerticalM }}>
+                    {currentQuiz ? 'Validating your answers...' : 'Generating your personalized quiz...'}
+                  </Title3>
+                  <Text>This may take a moment as we create questions based on Microsoft Learn content.</Text>
+                </div>
+              ) : currentQuiz && !quizSubmitted ? (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: tokens.spacingVerticalL }}>
+                    <div>
+                      <Title2>🧠 {currentQuiz.metadata?.topic} Quiz</Title2>
+                      <Text size={300}>
+                        Phase: {currentQuiz.metadata?.phase} | Estimated Time: {currentQuiz.metadata?.estimatedTime}
+                      </Text>
+                    </div>
+                    <Button
+                      appearance="subtle"
+                      onClick={closeQuiz}
+                      aria-label="Close quiz"
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                  
+                  {/* Quiz Instructions */}
+                  <Card style={{ marginBottom: tokens.spacingVerticalL, padding: tokens.spacingVerticalM, background: tokens.colorNeutralBackground2 }}>
+                    <Text weight="semibold">Instructions:</Text>
+                    <ul style={{ marginTop: tokens.spacingVerticalS, marginLeft: tokens.spacingHorizontalL }}>
+                      {currentQuiz.instructions?.guidelines?.map((guideline: string, index: number) => (
+                        <li key={index} style={{ marginBottom: tokens.spacingVerticalXS }}>
+                          <Text size={200}>{guideline}</Text>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                  
+                  {/* Quiz Questions */}
+                  <div style={{ marginBottom: tokens.spacingVerticalXL }}>
+                    {currentQuiz.questions?.map((question: any, index: number) => (
+                      <Card key={question.id} style={{ 
+                        marginBottom: tokens.spacingVerticalL, 
+                        padding: tokens.spacingVerticalM,
+                        border: `1px solid ${tokens.colorNeutralStroke2}`
+                      }}>
+                        <Title3 style={{ marginBottom: tokens.spacingVerticalM }}>
+                          Question {index + 1}: {question.question}
+                        </Title3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS }}>
+                          {question.options?.map((option: string, optionIndex: number) => (
+                            <label key={optionIndex} style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: tokens.spacingHorizontalS,
+                              padding: tokens.spacingVerticalS,
+                              borderRadius: tokens.borderRadiusMedium,
+                              cursor: 'pointer',
+                              border: `1px solid ${quizAnswers[question.id] === option ? tokens.colorBrandStroke1 : tokens.colorNeutralStroke2}`,
+                              backgroundColor: quizAnswers[question.id] === option ? tokens.colorBrandBackground2 : 'transparent'
+                            }}>
+                              <input
+                                type="radio"
+                                name={question.id}
+                                value={option}
+                                checked={quizAnswers[question.id] === option}
+                                onChange={(e) => handleQuizAnswer(question.id, e.target.value)}
+                                style={{ 
+                                  width: hasMotorSupport ? '20px' : '16px',
+                                  height: hasMotorSupport ? '20px' : '16px'
+                                }}
+                              />
+                              <Text>{option}</Text>
+                            </label>
+                          ))}
+                        </div>
+                        <div style={{ marginTop: tokens.spacingVerticalS }}>
+                          <Badge appearance="outline" size="small">
+                            Difficulty: {question.difficulty} | {question.tags?.join(', ')}
+                          </Badge>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  
+                  {/* Submit Button */}
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: tokens.spacingHorizontalM }}>
+                    <Button
+                      appearance="primary"
+                      size="large"
+                      onClick={submitQuiz}
+                      disabled={!currentQuiz.questions?.every((q: any) => quizAnswers[q.id])}
+                    >
+                      Submit Quiz
+                    </Button>
+                    <Button
+                      appearance="secondary"
+                      size="large"
+                      onClick={closeQuiz}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : quizResults && quizSubmitted ? (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: tokens.spacingVerticalL }}>
+                    <Title2>📊 Quiz Results</Title2>
+                    <Button
+                      appearance="subtle"
+                      onClick={closeQuiz}
+                      aria-label="Close results"
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                  
+                  {/* Results Summary */}
+                  <Card style={{ 
+                    marginBottom: tokens.spacingVerticalL, 
+                    padding: tokens.spacingVerticalM,
+                    background: quizResults.summary?.passed ? 
+                      `linear-gradient(135deg, ${tokens.colorPaletteGreenBackground2}, ${tokens.colorPaletteGreenBackground3})` :
+                      `linear-gradient(135deg, ${tokens.colorPaletteYellowBackground2}, ${tokens.colorPaletteYellowBackground3})`,
+                    textAlign: 'center'
+                  }}>
+                    <Title3 style={{ marginBottom: tokens.spacingVerticalS }}>
+                      Score: {quizResults.summary?.scorePercentage}%
+                    </Title3>
+                    <Text size={300}>
+                      {quizResults.summary?.correctAnswers} out of {quizResults.summary?.totalQuestions} correct
+                    </Text>
+                    <div style={{ marginTop: tokens.spacingVerticalM }}>
+                      <Badge 
+                        appearance={quizResults.summary?.passed ? "filled" : "outline"}
+                        color={quizResults.summary?.passed ? "success" : "warning"}
+                        size="large"
+                      >
+                        {quizResults.summary?.passed ? '✅ Passed' : '📚 Review Recommended'}
+                      </Badge>
+                    </div>
+                  </Card>
+                  
+                  {/* Feedback */}
+                  <Card style={{ marginBottom: tokens.spacingVerticalL, padding: tokens.spacingVerticalM }}>
+                    <Title3 style={{ marginBottom: tokens.spacingVerticalS }}>📝 Feedback</Title3>
+                    <Text style={{ marginBottom: tokens.spacingVerticalM }}>
+                      {quizResults.feedback?.overallMessage}
+                    </Text>
+                    <Text style={{ fontStyle: 'italic' }}>
+                      {quizResults.feedback?.encouragement}
+                    </Text>
+                  </Card>
+                  
+                  {/* Next Steps */}
+                  {quizResults.feedback?.nextSteps && (
+                    <Card style={{ marginBottom: tokens.spacingVerticalL, padding: tokens.spacingVerticalM }}>
+                      <Title3 style={{ marginBottom: tokens.spacingVerticalS }}>🎯 Next Steps</Title3>
+                      <ul style={{ marginLeft: tokens.spacingHorizontalL }}>
+                        {quizResults.feedback.nextSteps.map((step: string, index: number) => (
+                          <li key={index} style={{ marginBottom: tokens.spacingVerticalXS }}>
+                            <Text>{step}</Text>
+                          </li>
+                        ))}
+                      </ul>
+                    </Card>
+                  )}
+                  
+                  {/* Action Buttons */}
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: tokens.spacingHorizontalM }}>
+                    {!quizResults.summary?.passed && (
+                      <Button
+                        appearance="primary"
+                        onClick={() => {
+                          setQuizAnswers({});
+                          setQuizResults(null);
+                          setQuizSubmitted(false);
+                        }}
+                      >
+                        Retake Quiz
+                      </Button>
+                    )}
+                    <Button
+                      appearance="secondary"
+                      onClick={closeQuiz}
+                    >
+                      Close
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </Card>
           </div>
         )}
       </div>

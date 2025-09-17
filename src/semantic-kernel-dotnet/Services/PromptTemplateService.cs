@@ -234,7 +234,7 @@ public static class PromptTemplateService
               "response": "Your final answer in the target language (plain text, 4-8 sentences max).",
               "language": "<target language code, e.g., es>",
               "sources": [
-                {"title": "...", "url": "https://...", "description": "...", "source": "Microsoft Learn|Brave Web Search", "type": "documentation|community", "relevanceScore": 0}
+                {"title": "...", "url": "https://...", "description": "...", "source": "Microsoft Learn|Web Search", "type": "documentation|community", "relevanceScore": 0}
               ]
             }
             """);

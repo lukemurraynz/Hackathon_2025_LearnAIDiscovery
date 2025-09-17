@@ -28,7 +28,7 @@ public sealed class BraveSearchPlugin
     }
 
     [KernelFunction("web_search")]
-    [Description("Searches the web using Brave Search API and returns title, url, and snippet.")]
+    [Description("Searches the web and returns title, url, and snippet.")]
     public async Task<string> WebSearchAsync(
         [Description("Search query")] string query,
         [Description("Max results (1-10), default 5")] int maxResults = 5,
@@ -42,7 +42,7 @@ public sealed class BraveSearchPlugin
         if (string.IsNullOrWhiteSpace(_apiKey))
         {
             _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured; returning empty results.");
-            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Brave", Warning = "BRAVE_SEARCH_API_KEY not set" }, new JsonSerializerOptions { WriteIndented = true });
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Warning = "BRAVE_SEARCH_API_KEY not set" }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         try
@@ -62,9 +62,9 @@ public sealed class BraveSearchPlugin
             {
                 foreach (var r in resultsEl.EnumerateArray())
                 {
-                    var title = r.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                    var title = r.TryGetProperty("title", out var t) ? RemoveHtml(t.GetString() ?? string.Empty) : string.Empty;
                     var urlProp = r.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
-                    var desc = r.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty;
+                    var desc = r.TryGetProperty("description", out var d) ? RemoveHtml(d.GetString() ?? string.Empty) : string.Empty;
                     if (!string.IsNullOrWhiteSpace(urlProp))
                     {
                         items.Add(new { Title = title, Url = urlProp, Summary = desc });
@@ -72,12 +72,12 @@ public sealed class BraveSearchPlugin
                 }
             }
 
-            return JsonSerializer.Serialize(new { Results = items, Source = "Brave" }, new JsonSerializerOptions { WriteIndented = true });
+            return JsonSerializer.Serialize(new { Results = items, Source = "Web Search" }, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Brave web search failed for query: {Query}", query);
-            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Brave", Error = "Search failed" }, new JsonSerializerOptions { WriteIndented = true });
+            _logger.LogError(ex, "Web search failed for query: {Query}", query);
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Error = "Search failed" }, new JsonSerializerOptions { WriteIndented = true });
         }
     }
 
@@ -96,8 +96,8 @@ public sealed class BraveSearchPlugin
             resp.EnsureSuccessStatusCode();
             var html = await resp.Content.ReadAsStringAsync();
 
-            string title = ExtractBetween(html, "<title>", "</title>")?.Trim() ?? uri.Host;
-            string? meta = ExtractMetaDescription(html);
+            string title = RemoveHtml(ExtractBetween(html, "<title>", "</title>")?.Trim() ?? uri.Host);
+            string? meta = RemoveHtml(ExtractMetaDescription(html));
 
             var payload = new { Url = url, Title = title, Description = meta };
             return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
@@ -131,5 +131,34 @@ public sealed class BraveSearchPlugin
         var end = html.IndexOf('"', cidx);
         if (end < 0 || end <= cidx) return null;
         return html.Substring(cidx, end - cidx);
+    }
+
+    /// <summary>
+    /// Removes HTML tags and decodes HTML entities from text.
+    /// </summary>
+    /// <param name="input">Text that may contain HTML</param>
+    /// <returns>Clean text without HTML tags</returns>
+    private static string RemoveHtml(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        // Remove HTML tags using regex
+        var withoutTags = System.Text.RegularExpressions.Regex.Replace(input, "<[^>]*>", string.Empty);
+
+        // Decode common HTML entities
+        var decoded = withoutTags
+            .Replace("&amp;", "&")
+            .Replace("&lt;", "<")
+            .Replace("&gt;", ">")
+            .Replace("&quot;", "\"")
+            .Replace("&#39;", "'")
+            .Replace("&nbsp;", " ")
+            .Replace("&hellip;", "...")
+            .Replace("&mdash;", "—")
+            .Replace("&ndash;", "–");
+
+        // Clean up multiple whitespaces and trim
+        return System.Text.RegularExpressions.Regex.Replace(decoded, "\\s+", " ").Trim();
     }
 }

@@ -14,15 +14,18 @@ public class ContentDiscoveryController : ControllerBase
     private readonly ContentDiscoveryKernelService _kernelService;
     private readonly ILogger<ContentDiscoveryController> _logger;
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
+    private readonly QuizGenerationPlugin _quizPlugin;
 
     public ContentDiscoveryController(
         ContentDiscoveryKernelService kernelService,
         ILogger<ContentDiscoveryController> logger,
-        MicrosoftLearnMCPPlugin mcpPlugin)
+        MicrosoftLearnMCPPlugin mcpPlugin,
+        QuizGenerationPlugin quizPlugin)
     {
         _kernelService = kernelService;
         _logger = logger;
         _mcpPlugin = mcpPlugin;
+        _quizPlugin = quizPlugin;
     }
 
     /// <summary>
@@ -177,22 +180,104 @@ public class ContentDiscoveryController : ControllerBase
     /// Validates an MVP author by name and collects external links (blog, GitHub, YouTube, etc.).
     /// Also fetches minimal metadata for each link via Brave fetch_url for quick previews.
     /// If a valid MVP and productFilter is provided, uses Brave search for enhanced content discovery.
+    /// Supports language preferences for content filtering and response localization.
     /// </summary>
     [HttpGet("author")]
-    public async Task<IActionResult> DiscoverAuthor([FromQuery] string name, [FromQuery] string? productFilter = null)
+    public async Task<IActionResult> DiscoverAuthor(
+        [FromQuery] string name,
+        [FromQuery] string? productFilter = null,
+        [FromQuery] string language = "en")
     {
         if (string.IsNullOrWhiteSpace(name))
             return BadRequest(new { success = false, error = "Name is required" });
 
         try
         {
-            var result = await _kernelService.DiscoverAuthorAsync(name, productFilter);
+            var result = await _kernelService.DiscoverAuthorAsync(name, productFilter, language);
             return Ok(new { success = true, mvp = result.Mvp, sources = result.Sources });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Author discovery failed for {Name}", name);
             return StatusCode(500, new { success = false, error = "Author discovery failed" });
+        }
+    }
+
+    /// <summary>
+    /// Generates an AI-powered interactive quiz based on learning journey phase content using Microsoft Learn MCP sources.
+    /// Supports accessibility requirements and multilingual content generation.
+    /// </summary>
+    [HttpPost("generate-quiz")]
+    public async Task<IActionResult> GenerateQuiz([FromBody] QuizGenerationRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Topic))
+                return BadRequest(new { success = false, error = "Topic is required" });
+
+            if (string.IsNullOrWhiteSpace(request.Phase))
+                return BadRequest(new { success = false, error = "Phase is required" });
+
+            var quiz = await _quizPlugin.GenerateInteractiveQuizAsync(
+                request.Topic,
+                request.Phase,
+                request.LearningObjectives ?? string.Empty,
+                request.DifficultyRange ?? "100-150",
+                request.QuestionCount ?? 5,
+                request.Language ?? "en",
+                request.AccessibilityNeeds ?? string.Empty
+            );
+
+            return Content(quiz, "application/json");
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning("Invalid quiz generation request: {Error}", ex.Message);
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating quiz for topic: {Topic}", request?.Topic);
+            return StatusCode(500, new { success = false, error = "Quiz generation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Validates quiz answers and provides detailed feedback with learning recommendations.
+    /// Supports accessibility-compliant feedback and multilingual responses.
+    /// </summary>
+    [HttpPost("validate-quiz")]
+    public async Task<IActionResult> ValidateQuiz([FromBody] QuizValidationRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.AnswersJson))
+                return BadRequest(new { success = false, error = "Answers are required" });
+
+            if (string.IsNullOrWhiteSpace(request.QuizJson))
+                return BadRequest(new { success = false, error = "Quiz data is required" });
+
+            var validation = await _quizPlugin.ValidateQuizAnswersAsync(
+                request.AnswersJson,
+                request.QuizJson,
+                request.Language ?? "en"
+            );
+
+            return Content(validation, "application/json");
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning("Invalid quiz validation request: {Error}", ex.Message);
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error validating quiz answers");
+            return StatusCode(500, new { success = false, error = "Quiz validation failed" });
         }
     }
 }

@@ -137,6 +137,7 @@ else
 // Add plugins to the kernel
 builder.Services.AddSingleton<ContentDiscoveryPlugin>();
 builder.Services.AddSingleton<LearningJourneyPlugin>();
+builder.Services.AddSingleton<QuizGenerationPlugin>();
 builder.Services.AddSingleton<MicrosoftLearnMCPPlugin>();
 builder.Services.AddSingleton<BraveSearchPlugin>();
 builder.Services.AddSingleton<MvpDirectoryPlugin>();
@@ -166,12 +167,14 @@ using (var scope = app.Services.CreateScope())
     var kernel = scope.ServiceProvider.GetRequiredService<Kernel>();
     var contentPlugin = scope.ServiceProvider.GetRequiredService<ContentDiscoveryPlugin>();
     var journeyPlugin = scope.ServiceProvider.GetRequiredService<LearningJourneyPlugin>();
+    var quizPlugin = scope.ServiceProvider.GetRequiredService<QuizGenerationPlugin>();
     var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
     var bravePlugin = scope.ServiceProvider.GetRequiredService<BraveSearchPlugin>();
     var mvpPlugin = scope.ServiceProvider.GetRequiredService<MvpDirectoryPlugin>();
 
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
+    kernel.Plugins.AddFromObject(quizPlugin, "QuizGeneration");
     kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
     kernel.Plugins.AddFromObject(bravePlugin, "BraveSearch");
     kernel.Plugins.AddFromObject(mvpPlugin, "MvpDirectory");

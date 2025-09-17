@@ -127,3 +127,45 @@ public class ContentDiscoveryResponse
     public AuthorMvpInfo? Mvp { get; set; }
     public List<ContentSource> Sources { get; set; } = new();
 }
+
+/// <summary>
+/// Request to generate an AI-powered interactive quiz based on learning journey content
+/// </summary>
+public class QuizGenerationRequest
+{
+    [JsonPropertyName("topic")]
+    public string Topic { get; set; } = string.Empty;
+
+    [JsonPropertyName("phase")]
+    public string Phase { get; set; } = string.Empty; // Foundation, Skill Building, Mastery
+
+    [JsonPropertyName("learningObjectives")]
+    public string? LearningObjectives { get; set; }
+
+    [JsonPropertyName("difficultyRange")]
+    public string? DifficultyRange { get; set; } = "100-150";
+
+    [JsonPropertyName("questionCount")]
+    public int? QuestionCount { get; set; } = 5;
+
+    [JsonPropertyName("language")]
+    public string? Language { get; set; } = "en";
+
+    [JsonPropertyName("accessibilityNeeds")]
+    public string? AccessibilityNeeds { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Request to validate quiz answers and provide feedback
+/// </summary>
+public class QuizValidationRequest
+{
+    [JsonPropertyName("answersJson")]
+    public string AnswersJson { get; set; } = string.Empty;
+
+    [JsonPropertyName("quizJson")]
+    public string QuizJson { get; set; } = string.Empty;
+
+    [JsonPropertyName("language")]
+    public string? Language { get; set; } = "en";
+}
