@@ -268,16 +268,25 @@ public static class PromptTemplateService
     prompt.AppendLine("Design a comprehensive, inclusive learning path that adapts to diverse needs and abilities.");
     prompt.AppendLine("Focus on creating digestible, actionable content that empowers learners at every step.");
     prompt.AppendLine();
-    prompt.AppendLine("CRITICAL: Use Microsoft Learn MCP API to find REAL, current resources for this specific topic.");
-    prompt.AppendLine("Call MicrosoftLearnMCP.microsoft_docs_search with relevant queries to get authentic Microsoft Learn content.");
-    prompt.AppendLine("Base your learning journey on actual available resources, not hypothetical content.");
-    prompt.AppendLine();
 
-    // Input validation
+    // Input validation (moved up for use in prompts)
     var sanitizedTopic = SanitizeInput(topic);
     var sanitizedCurrentLevel = SanitizeInput(currentLevel);
     var sanitizedTargetLevel = SanitizeInput(targetLevel);
     var accessibilityList = accessibilityNeeds.Select(SanitizeInput).ToList();
+
+    prompt.AppendLine("CRITICAL: Use Microsoft Learn MCP API to find REAL, current resources for this specific topic.");
+    prompt.AppendLine("REQUIRED STEPS:");
+    prompt.AppendLine("1. Call MicrosoftLearnMCP.microsoft_docs_search multiple times with phase-specific queries:");
+    prompt.AppendLine($"   - '{sanitizedTopic} getting started fundamentals' for Foundation phase");
+    prompt.AppendLine($"   - '{sanitizedTopic} tutorial hands-on guide' for Skill Building phase");
+    prompt.AppendLine($"   - '{sanitizedTopic} advanced best practices' for Mastery phase");
+    prompt.AppendLine("2. Include actual URLs from MCP search results in your sources array");
+    prompt.AppendLine("3. Base learning objectives and content types on the actual resources found");
+    prompt.AppendLine($"4. If language is '{SanitizeInput(language)}' (not English), provide all content in {GetLanguageName(SanitizeInput(language))}");
+    prompt.AppendLine();
+    prompt.AppendLine("Base your learning journey on actual available resources, not hypothetical content.");
+    prompt.AppendLine();
 
     prompt.AppendLine("LEARNER PROFILE:");
     prompt.AppendLine($"- Topic: {sanitizedTopic}");
@@ -595,5 +604,30 @@ public static class PromptTemplateService
       sanitized = string.Concat(sanitized.AsSpan(0, 97), "...");
 
     return sanitized;
+  }
+
+  /// <summary>
+  /// Gets the full language name for a language code
+  /// </summary>
+  private static string GetLanguageName(string languageCode)
+  {
+    return languageCode?.ToLowerInvariant() switch
+    {
+      "en" => "English",
+      "es" => "Spanish", 
+      "fr" => "French",
+      "de" => "German",
+      "ja" => "Japanese",
+      "zh" => "Chinese (Simplified)",
+      "pt" => "Portuguese",
+      "hi" => "Hindi",
+      "ar" => "Arabic",
+      "ko" => "Korean",
+      "it" => "Italian",
+      "nl" => "Dutch",
+      "ru" => "Russian",
+      "pl" => "Polish",
+      _ => "English"
+    };
   }
 }
