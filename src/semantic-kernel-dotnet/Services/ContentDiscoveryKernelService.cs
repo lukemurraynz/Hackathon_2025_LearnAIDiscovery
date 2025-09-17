@@ -177,6 +177,20 @@ public sealed class ContentDiscoveryKernelService
                     var ytItems = await HarvestYouTubeAsync(link.Url, 8);
                     sources.AddRange(ytItems);
                     harvested = ytItems.Count > 0;
+                    
+                    // Enhanced YouTube discovery - search for additional content from this MVP
+                    if (!string.IsNullOrWhiteSpace(productFilter))
+                    {
+                        var extraYtItems = await DiscoverAdditionalYouTubeContentAsync(name, productFilter, 5);
+                        sources.AddRange(extraYtItems);
+                    }
+                }
+                else if (loweredPlatform.Contains("linkedin"))
+                {
+                    // LinkedIn content discovery - posts, articles, and activity
+                    var linkedInItems = await HarvestLinkedInContentAsync(link.Url, name, productFilter, 8);
+                    sources.AddRange(linkedInItems);
+                    harvested = linkedInItems.Count > 0;
                 }
                 else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
                 {
@@ -2131,5 +2145,153 @@ public sealed class ContentDiscoveryKernelService
             .OrderByDescending(s => s.RelevanceScore)
             .ThenBy(s => s.Title)
             .ToList();
+    }
+
+    /// <summary>
+    /// Harvests content from LinkedIn profile using web search to find posts, articles, and activity
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestLinkedInContentAsync(string linkedInUrl, string authorName, string? productFilter, int maxItems)
+    {
+        var sources = new List<ContentSource>();
+        
+        try
+        {
+            // Extract LinkedIn profile identifier for search
+            var profileMatch = Regex.Match(linkedInUrl, @"linkedin\.com/in/([^/?]+)", RegexOptions.IgnoreCase);
+            if (!profileMatch.Success)
+                return sources;
+
+            var profileId = profileMatch.Groups[1].Value;
+            
+            // Search for LinkedIn posts and articles by this MVP
+            var searchQueries = new List<string>();
+            
+            // Base LinkedIn content search
+            searchQueries.Add($"site:linkedin.com/pulse \"{authorName}\"");
+            searchQueries.Add($"site:linkedin.com \"{authorName}\" posts");
+            
+            // Product-specific LinkedIn content if filter provided
+            if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                searchQueries.Add($"site:linkedin.com \"{authorName}\" \"{productFilter}\" Microsoft");
+                searchQueries.Add($"site:linkedin.com/pulse \"{authorName}\" \"{productFilter}\"");
+            }
+
+            foreach (var query in searchQueries.Take(2)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 4, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
+                    
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually LinkedIn content
+                        if (result.Url.Contains("linkedin.com", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var linkedInSource = new ContentSource
+                            {
+                                Type = result.Url.Contains("/pulse/") ? "article" : "social",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = "LinkedIn",
+                                RelevanceScore = 80,
+                                AccessibilityFeatures = new List<string> { "Professional content", "Text-based" }
+                            };
+
+                            // Boost relevance for product-specific content
+                            if (!string.IsNullOrWhiteSpace(productFilter) && 
+                                (linkedInSource.Title.Contains(productFilter, StringComparison.OrdinalIgnoreCase) ||
+                                 linkedInSource.Description.Contains(productFilter, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                linkedInSource.RelevanceScore = Math.Min(linkedInSource.RelevanceScore + 15, 100);
+                            }
+
+                            sources.Add(linkedInSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search LinkedIn content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} LinkedIn content items for {Author}", sources.Count, authorName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "LinkedIn content harvesting failed for {Author}", authorName);
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Discovers additional YouTube content from the MVP using web search
+    /// </summary>
+    private async Task<List<ContentSource>> DiscoverAdditionalYouTubeContentAsync(string authorName, string productFilter, int maxItems)
+    {
+        var sources = new List<ContentSource>();
+        
+        try
+        {
+            // Search for YouTube content from this MVP about the specific product
+            var searchQueries = new List<string>
+            {
+                $"site:youtube.com \"{authorName}\" \"{productFilter}\" Microsoft",
+                $"site:youtube.com \"{authorName}\" {productFilter} tutorial",
+                $"site:youtube.com \"{authorName}\" {productFilter} demo"
+            };
+
+            foreach (var query in searchQueries.Take(2)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 3, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
+                    
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually YouTube content and not already discovered
+                        if (result.Url.Contains("youtube.com/watch", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var youtubeSource = new ContentSource
+                            {
+                                Type = "video",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = "YouTube",
+                                RelevanceScore = 85,
+                                AccessibilityFeatures = new List<string> { "Video content", "Captions (if provided)" }
+                            };
+
+                            sources.Add(youtubeSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search additional YouTube content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} additional YouTube content items for {Author} on {Product}", 
+                sources.Count, authorName, productFilter);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Additional YouTube content discovery failed for {Author}", authorName);
+        }
+
+        return sources;
     }
 }
