@@ -832,6 +832,13 @@ public sealed class ContentDiscoveryKernelService
             }
 
             _logger.LogInformation("Learning journey created for topic: {Topic}", request.Topic);
+            
+            // Apply translation validation if non-English language is requested
+            if (request.Language != "en" && _chatService != null)
+            {
+                response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
+            }
+            
             return response;
         }
         catch (Exception ex)
@@ -871,17 +878,100 @@ public sealed class ContentDiscoveryKernelService
         };
     }
 
-    private static List<ContentSource> ExtractSourcesFromMcpSearch(string json)
+    private List<ContentSource> ExtractSourcesFromMcpSearch(string json)
     {
         var sources = new List<ContentSource>();
         try
         {
-            using var doc = JsonDocument.Parse(json);
+            _logger.LogInformation("Parsing MCP response: {JsonLength} chars", json.Length);
+            _logger.LogDebug("MCP JSON: {Json}", json.Length > 500 ? json[..500] + "..." : json);
+            
+            // Handle Server-Sent Events format from MCP
+            string actualJson = json;
+            if (json.StartsWith("event:"))
+            {
+                // Parse SSE format: "event: message\ndata: {json}"
+                var lines = json.Split('\n');
+                var dataLine = lines.FirstOrDefault(l => l.StartsWith("data:"));
+                if (dataLine != null)
+                {
+                    actualJson = dataLine.Substring(5).Trim(); // Remove "data:" prefix
+                }
+                else
+                {
+                    // Try to find JSON-like content starting with {
+                    var jsonStart = json.IndexOf('{');
+                    if (jsonStart >= 0)
+                    {
+                        actualJson = json.Substring(jsonStart);
+                    }
+                }
+            }
+            
+            _logger.LogInformation("Extracted JSON: {JsonLength} chars", actualJson.Length);
+            
+            using var doc = JsonDocument.Parse(actualJson);
 
-            // Try new format first (search_results array)
-            if (doc.RootElement.TryGetProperty("search_results", out var searchResults) &&
+            // Log the root structure
+            _logger.LogInformation("Root element properties: {Properties}", 
+                string.Join(", ", doc.RootElement.EnumerateObject().Select(p => p.Name)));
+
+            // Try MCP result format first
+            if (doc.RootElement.TryGetProperty("result", out var result))
+            {
+                _logger.LogInformation("Found MCP result property");
+                if (result.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array)
+                {
+                    _logger.LogInformation("Found content array with {Count} items", content.GetArrayLength());
+                    foreach (var item in content.EnumerateArray())
+                    {
+                        if (item.TryGetProperty("text", out var text))
+                        {
+                            var textContent = text.GetString();
+                            if (!string.IsNullOrEmpty(textContent))
+                            {
+                                // For now, create a basic source entry from the text content
+                                // In a real implementation, you'd parse the markdown content for URLs
+                                sources.Add(new ContentSource
+                                {
+                                    Type = "documentation",
+                                    Title = "Microsoft Learn Content",
+                                    Url = "https://learn.microsoft.com",
+                                    Description = textContent.Length > 200 ? textContent[..200] + "..." : textContent,
+                                    Source = "Microsoft Learn",
+                                    RelevanceScore = 90,
+                                    AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
+                                });
+                            }
+                        }
+                    }
+                }
+                else if (result.TryGetProperty("sources", out var sourcesArray) && sourcesArray.ValueKind == JsonValueKind.Array)
+                {
+                    _logger.LogInformation("Found sources array with {Count} items", sourcesArray.GetArrayLength());
+                    foreach (var item in sourcesArray.EnumerateArray())
+                    {
+                        var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                        if (string.IsNullOrEmpty(url)) continue;
+                        sources.Add(new ContentSource
+                        {
+                            Type = item.TryGetProperty("type", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
+                            Title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                            Url = url,
+                            Description = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                            Source = "Microsoft Learn",
+                            RelevanceScore = 90,
+                            AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
+                        });
+                    }
+                }
+            }
+
+            // Try legacy format (search_results array)
+            else if (doc.RootElement.TryGetProperty("search_results", out var searchResults) &&
                 searchResults.ValueKind == JsonValueKind.Array)
             {
+                _logger.LogInformation("Found search_results array with {Count} items", searchResults.GetArrayLength());
                 foreach (var item in searchResults.EnumerateArray())
                 {
                     var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
@@ -902,6 +992,7 @@ public sealed class ContentDiscoveryKernelService
             else if (doc.RootElement.TryGetProperty("SearchResults", out var sr) &&
                 sr.TryGetProperty("Results", out var res) && res.ValueKind == JsonValueKind.Array)
             {
+                _logger.LogInformation("Found SearchResults.Results array with {Count} items", res.GetArrayLength());
                 foreach (var item in res.EnumerateArray())
                 {
                     var url = item.TryGetProperty("Url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
@@ -919,10 +1010,12 @@ public sealed class ContentDiscoveryKernelService
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // ignore
+            _logger.LogError(ex, "Error parsing MCP search response");
         }
+        
+        _logger.LogInformation("ExtractSourcesFromMcpSearch returning {SourceCount} sources", sources.Count);
         return sources;
     }
 
@@ -1472,6 +1565,108 @@ public sealed class ContentDiscoveryKernelService
             "hi" => "हिंदी",
             _ => string.Empty
         };
+    }
+
+    /// <summary>
+    /// Validates that the Learning Journey response is in the correct language and translates if needed
+    /// </summary>
+    private async Task<LearningJourneyResponse> ValidateAndTranslateLearningJourneyAsync(LearningJourneyResponse response, string targetLanguage)
+    {
+        try
+        {
+            // Skip validation for English
+            if (targetLanguage == "en" || _chatService == null)
+                return response;
+
+            // Check if the learning journey content appears to be in English when a different language is requested
+            var contentToCheck = string.Join(" ", 
+                response.LearningJourney.Phases.SelectMany(p => p.LearningObjectives.Concat(p.ContentTypes).Concat(p.AssessmentMethods))
+                .Concat(response.LearningJourney.Prerequisites)
+                .Concat(response.LearningJourney.NextSteps));
+
+            // Simple language detection heuristic
+            var hasTargetLanguageCharacters = targetLanguage switch
+            {
+                "ja" => contentToCheck.Any(c => c >= 0x3040 && c <= 0x309F) || contentToCheck.Any(c => c >= 0x30A0 && c <= 0x30FF) || contentToCheck.Any(c => c >= 0x4E00 && c <= 0x9FAF),
+                "zh" => contentToCheck.Any(c => c >= 0x4E00 && c <= 0x9FAF),
+                "ar" => contentToCheck.Any(c => c >= 0x0600 && c <= 0x06FF),
+                "hi" => contentToCheck.Any(c => c >= 0x0900 && c <= 0x097F),
+                _ => false // For European languages, check if it's predominantly English words
+            };
+
+            // For European languages, check if content seems to be in English
+            if (!hasTargetLanguageCharacters)
+            {
+                var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation" };
+                var contentWords = contentToCheck.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
+                var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
+
+                // If more than 25% are common English words, likely needs translation
+                if (englishRatio > 0.25)
+                {
+                    _logger.LogInformation("Learning journey appears to be in English, translating to {Language}", targetLanguage);
+                    
+                    var translationPrompt = $"""
+                        Please translate the following learning journey content to {GetLanguageName(targetLanguage)} while maintaining all technical accuracy and structure:
+
+                        Topic: {response.LearningJourney.Topic}
+
+                        Prerequisites:
+                        {string.Join("\n", response.LearningJourney.Prerequisites.Select((p, i) => $"{i + 1}. {p}"))}
+
+                        Learning Phases:
+                        {string.Join("\n\n", response.LearningJourney.Phases.Select((phase, i) => $"Phase {i + 1}: {phase.Phase}\nDuration: {phase.EstimatedDuration}\nObjectives:\n{string.Join("\n", phase.LearningObjectives.Select(o => $"- {o}"))}\nContent Types:\n{string.Join("\n", phase.ContentTypes.Select(c => $"- {c}"))}\nAssessment Methods:\n{string.Join("\n", phase.AssessmentMethods.Select(a => $"- {a}"))}"))}
+
+                        Next Steps:
+                        {string.Join("\n", response.LearningJourney.NextSteps.Select((n, i) => $"{i + 1}. {n}"))}
+
+                        Requirements:
+                        - Translate to native {GetLanguageName(targetLanguage)}
+                        - Maintain technical terminology accuracy
+                        - Use culturally appropriate examples and learning approaches
+                        - Keep the same structure and formatting
+                        - Ensure educational content is culturally relevant
+                        - Provide ONLY the translated JSON structure matching the original format
+
+                        Return the translation as a JSON object with the same structure as the input, translated to {GetLanguageName(targetLanguage)}:
+                        """;
+
+                    var history = new ChatHistory();
+                    history.AddUserMessage(translationPrompt);
+
+                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, new OpenAIPromptExecutionSettings());
+                    var translatedContent = chatResponse?.Content?.Trim();
+
+                    if (!string.IsNullOrWhiteSpace(translatedContent))
+                    {
+                        try
+                        {
+                            // Try to parse the translated content and update the response
+                            if (TryParseLearningJourney(translatedContent, out var translatedJourney))
+                            {
+                                response.LearningJourney = translatedJourney.LearningJourney;
+                                _logger.LogInformation("Learning journey translated to {Language}", targetLanguage);
+                            }
+                            else
+                            {
+                                _logger.LogWarning("Failed to parse translated learning journey, keeping original");
+                            }
+                        }
+                        catch (Exception parseEx)
+                        {
+                            _logger.LogWarning(parseEx, "Error parsing translated learning journey");
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to validate/translate learning journey to {Language}", targetLanguage);
+        }
+
+        return response;
     }
 
     /// <summary>

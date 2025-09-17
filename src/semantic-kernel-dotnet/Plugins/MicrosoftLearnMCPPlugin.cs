@@ -34,6 +34,8 @@ public class MicrosoftLearnMCPPlugin
         {
             var request = new
             {
+                jsonrpc = "2.0",
+                id = Guid.NewGuid().ToString(),
                 method = "tools/call",
                 @params = new
                 {
@@ -44,7 +46,16 @@ public class MicrosoftLearnMCPPlugin
 
             var jsonContent = JsonSerializer.Serialize(request);
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync(_mcpEndpoint, content);
+            
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, _mcpEndpoint)
+            {
+                Content = content
+            };
+            httpRequest.Headers.Accept.Clear();
+            httpRequest.Headers.Accept.ParseAdd("application/json");
+            httpRequest.Headers.Accept.ParseAdd("text/event-stream");
+            
+            var response = await _httpClient.SendAsync(httpRequest);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStringAsync();
         }
@@ -65,6 +76,8 @@ public class MicrosoftLearnMCPPlugin
         {
             var request = new
             {
+                jsonrpc = "2.0",
+                id = Guid.NewGuid().ToString(),
                 method = "tools/call",
                 @params = new
                 {
@@ -75,7 +88,16 @@ public class MicrosoftLearnMCPPlugin
 
             var jsonContent = JsonSerializer.Serialize(request);
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync(_mcpEndpoint, content);
+            
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, _mcpEndpoint)
+            {
+                Content = content
+            };
+            httpRequest.Headers.Accept.Clear();
+            httpRequest.Headers.Accept.ParseAdd("application/json");
+            httpRequest.Headers.Accept.ParseAdd("text/event-stream");
+            
+            var response = await _httpClient.SendAsync(httpRequest);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStringAsync();
         }
