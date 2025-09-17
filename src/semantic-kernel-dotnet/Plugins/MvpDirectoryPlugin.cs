@@ -65,38 +65,7 @@ public sealed class MvpDirectoryPlugin
                 catch { /* try next */ }
             }
 
-            // Demo override: known MVP profiles for demo scenarios and common name variations
-            if (string.IsNullOrEmpty(profileUrl))
-            {
-                var norm = name.Trim().ToLowerInvariant();
-                
-                // Known MVP profiles (for development/demo purposes)
-                var knownMvps = new Dictionary<string, string>
-                {
-                    ["luke murray"] = "https://mvp.microsoft.com/en-US/MVP/profile/d34dd21d-04c6-ec11-a7b5-0022482d3c49",
-                    ["murray luke"] = "https://mvp.microsoft.com/en-US/MVP/profile/d34dd21d-04c6-ec11-a7b5-0022482d3c49",
-                    ["l murray"] = "https://mvp.microsoft.com/en-US/MVP/profile/d34dd21d-04c6-ec11-a7b5-0022482d3c49"
-                };
-                
-                if (knownMvps.TryGetValue(norm, out var knownUrl))
-                {
-                    profileUrl = knownUrl;
-                }
-                
-                // Try common name variations (first last vs last first)
-                if (profileUrl == null)
-                {
-                    var tokens = norm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                    if (tokens.Length == 2)
-                    {
-                        var reversed = $"{tokens[1]} {tokens[0]}";
-                        if (knownMvps.TryGetValue(reversed, out var reversedUrl))
-                        {
-                            profileUrl = reversedUrl;
-                        }
-                    }
-                }
-            }
+
 
             // If still not found, use Brave web search to find the MVP profile URL
             if (string.IsNullOrEmpty(profileUrl))
@@ -140,17 +109,8 @@ public sealed class MvpDirectoryPlugin
             // Verify the requested name appears on the profile page to reduce false positives
             if (!NameAppearsOnProfile(profileHtml, name))
             {
-                // For debugging: let's be more lenient with known profiles
-                if (profileUrl.Contains("d34dd21d-04c6-ec11-a7b5-0022482d3c49"))
-                {
-                    _logger.LogInformation("Using override for known Luke Murray profile");
-                    // Override for known Luke Murray profile
-                }
-                else
-                {
-                    _logger.LogInformation("Name '{Name}' did not appear on profile page at {Url}", name, profileUrl);
-                    return JsonSerializer.Serialize(new { IsMvp = false, Query = name, CandidateProfileUrl = profileUrl, Links = Array.Empty<object>(), Reason = "Profile name mismatch" }, new JsonSerializerOptions { WriteIndented = true });
-                }
+                _logger.LogInformation("Name '{Name}' did not appear on profile page at {Url}", name, profileUrl);
+                return JsonSerializer.Serialize(new { IsMvp = false, Query = name, CandidateProfileUrl = profileUrl, Links = Array.Empty<object>(), Reason = "Profile name mismatch" }, new JsonSerializerOptions { WriteIndented = true });
             }
 
             var links = ExtractLinks(profileHtml);
