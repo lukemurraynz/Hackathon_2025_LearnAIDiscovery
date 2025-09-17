@@ -7,6 +7,7 @@ using SemanticKernel.ContentDiscovery.Plugins;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace SemanticKernel.ContentDiscovery.Services;
 
@@ -22,6 +23,7 @@ public sealed class ContentDiscoveryKernelService
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly BraveSearchPlugin _bravePlugin;
     private readonly MvpDirectoryPlugin _mvpPlugin;
+    private readonly IHttpClientFactory _httpFactory;
 
     public ContentDiscoveryKernelService(
         Kernel kernel,
@@ -29,7 +31,8 @@ public sealed class ContentDiscoveryKernelService
         IServiceProvider serviceProvider,
         MicrosoftLearnMCPPlugin mcpPlugin,
         BraveSearchPlugin bravePlugin,
-        MvpDirectoryPlugin mvpPlugin)
+        MvpDirectoryPlugin mvpPlugin,
+        IHttpClientFactory httpFactory)
     {
         _kernel = kernel ?? throw new ArgumentNullException(nameof(kernel));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -37,6 +40,7 @@ public sealed class ContentDiscoveryKernelService
         _mcpPlugin = mcpPlugin ?? throw new ArgumentNullException(nameof(mcpPlugin));
         _bravePlugin = bravePlugin ?? throw new ArgumentNullException(nameof(bravePlugin));
         _mvpPlugin = mvpPlugin ?? throw new ArgumentNullException(nameof(mvpPlugin));
+        _httpFactory = httpFactory ?? throw new ArgumentNullException(nameof(httpFactory));
     }
 
     /// <summary>
@@ -152,36 +156,63 @@ public sealed class ContentDiscoveryKernelService
         var sources = new List<ContentSource>();
         foreach (var link in links)
         {
+            var loweredPlatform = link.Platform.ToLowerInvariant();
+            bool harvested = false;
+
             try
             {
-                var preview = await _bravePlugin.FetchUrlAsync(link.Url);
-                using var d = JsonDocument.Parse(preview);
-                var r = d.RootElement;
-                var title = r.TryGetProperty("Title", out var ti) ? ti.GetString() ?? link.Url : link.Url;
-                var desc = r.TryGetProperty("Description", out var de) ? de.GetString() ?? string.Empty : string.Empty;
-                sources.Add(new ContentSource
+                if (loweredPlatform.Contains("youtube"))
                 {
-                    Type = link.Type == "code" ? "code" : link.Type == "video" ? "video" : link.Type == "blog" ? "community" : "community",
-                    Title = title,
-                    Url = link.Url,
-                    Description = desc,
-                    Source = link.Platform,
-                    RelevanceScore = 70,
-                    AccessibilityFeatures = new List<string>()
-                });
+                    var ytItems = await HarvestYouTubeAsync(link.Url, 8);
+                    sources.AddRange(ytItems);
+                    harvested = ytItems.Count > 0;
+                }
+                else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
+                {
+                    var blogItems = await HarvestRssAsync(link.Url, 10);
+                    sources.AddRange(blogItems);
+                    harvested = blogItems.Count > 0;
+                }
             }
-            catch
+            catch (Exception ex)
             {
-                sources.Add(new ContentSource
+                _logger.LogDebug(ex, "Harvest failed for {Url}", link.Url);
+            }
+
+            // Fallback: single source preview if no harvest
+            if (!harvested)
+            {
+                try
                 {
-                    Type = "community",
-                    Title = link.Url,
-                    Url = link.Url,
-                    Description = string.Empty,
-                    Source = link.Platform,
-                    RelevanceScore = 60,
-                    AccessibilityFeatures = new List<string>()
-                });
+                    var preview = await _bravePlugin.FetchUrlAsync(link.Url);
+                    using var d = JsonDocument.Parse(preview);
+                    var r = d.RootElement;
+                    var title = r.TryGetProperty("Title", out var ti) ? ti.GetString() ?? link.Url : link.Url;
+                    var desc = r.TryGetProperty("Description", out var de) ? de.GetString() ?? string.Empty : string.Empty;
+                    sources.Add(new ContentSource
+                    {
+                        Type = link.Type == "code" ? "code" : link.Type == "video" ? "video" : link.Type == "blog" ? "community" : "community",
+                        Title = title,
+                        Url = link.Url,
+                        Description = desc,
+                        Source = link.Platform,
+                        RelevanceScore = 70,
+                        AccessibilityFeatures = new List<string>()
+                    });
+                }
+                catch
+                {
+                    sources.Add(new ContentSource
+                    {
+                        Type = "community",
+                        Title = link.Url,
+                        Url = link.Url,
+                        Description = string.Empty,
+                        Source = link.Platform,
+                        RelevanceScore = 60,
+                        AccessibilityFeatures = new List<string>()
+                    });
+                }
             }
         }
 
@@ -190,6 +221,207 @@ public sealed class ContentDiscoveryKernelService
             Mvp = new AuthorMvpInfo { IsMvp = isMvp, Name = name, ProfileUrl = profileUrl, Links = links },
             Sources = sources
         };
+    }
+
+    private static bool IsLikelyBlog(string url)
+        => url.Contains("medium.com", StringComparison.OrdinalIgnoreCase)
+           || url.Contains("dev.to", StringComparison.OrdinalIgnoreCase)
+           || url.Contains("wordpress", StringComparison.OrdinalIgnoreCase)
+           || url.Contains("hashnode", StringComparison.OrdinalIgnoreCase)
+           || url.Contains("blogspot.", StringComparison.OrdinalIgnoreCase)
+           || url.Contains(".blog", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<List<ContentSource>> HarvestRssAsync(string websiteUrl, int maxItems)
+    {
+        var http = _httpFactory.CreateClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("ContentDiscovery/1.0");
+
+        var feedUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // 1) If websiteUrl is itself a feed, use it directly
+        if (websiteUrl.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) ||
+            websiteUrl.EndsWith("/feed", StringComparison.OrdinalIgnoreCase) ||
+            websiteUrl.Contains("/rss", StringComparison.OrdinalIgnoreCase))
+        {
+            feedUrls.Add(websiteUrl);
+        }
+
+        // 2) Try to discover <link rel="alternate" type="application/rss+xml|atom+xml">
+        try
+        {
+            var html = await http.GetStringAsync(websiteUrl);
+            foreach (Match m in Regex.Matches(html, @"<link[^>]+rel=""alternate""[^>]+type=""(application/(rss|atom)\+xml)""[^>]+href=""(?<href>[^""]+)""", RegexOptions.IgnoreCase))
+            {
+                var href = m.Groups["href"].Value;
+                if (!string.IsNullOrWhiteSpace(href))
+                {
+                    var abs = ToAbsoluteUrl(websiteUrl, href);
+                    feedUrls.Add(abs);
+                }
+            }
+        }
+        catch { /* continue */ }
+
+        // 3) Try common feed paths
+        var candidates = new[] { "/feed", "/rss", "/rss.xml", "/atom.xml", "/index.xml", "/feed.xml" };
+        foreach (var c in candidates)
+        {
+            try
+            {
+                var test = CombineUrl(websiteUrl, c);
+                using var req = new HttpRequestMessage(HttpMethod.Head, test);
+                req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
+                var resp = await http.SendAsync(req);
+                if (resp.IsSuccessStatusCode)
+                {
+                    feedUrls.Add(test);
+                }
+            }
+            catch { }
+        }
+
+        var items = new List<ContentSource>();
+        foreach (var feed in feedUrls)
+        {
+            try
+            {
+                var parsed = await ParseSyndicationFeedAsync(feed, maxItems - items.Count, isVideo: false);
+                items.AddRange(parsed);
+                if (items.Count >= maxItems) break;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Failed to parse feed {Feed}", feed);
+            }
+        }
+
+        return items;
+    }
+
+    private async Task<List<ContentSource>> HarvestYouTubeAsync(string url, int maxItems)
+    {
+        // Build YouTube feed URL
+        string? feedUrl = null;
+        var mChannel = Regex.Match(url, @"/channel/(?<id>UC[\w-]+)", RegexOptions.IgnoreCase);
+        if (mChannel.Success) feedUrl = $"https://www.youtube.com/feeds/videos.xml?channel_id={mChannel.Groups["id"].Value}";
+
+        if (feedUrl is null)
+        {
+            var mUser = Regex.Match(url, @"/user/(?<name>[\w\.-]+)", RegexOptions.IgnoreCase);
+            if (mUser.Success) feedUrl = $"https://www.youtube.com/feeds/videos.xml?user={mUser.Groups["name"].Value}";
+        }
+
+        if (feedUrl is null)
+        {
+            var mHandle = Regex.Match(url, @"/@(?'handle'[\w\.-]+)", RegexOptions.IgnoreCase);
+            if (mHandle.Success)
+            {
+                // Fetch page and extract channelId
+                try
+                {
+                    var http = _httpFactory.CreateClient();
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("ContentDiscovery/1.0");
+                    var html = await http.GetStringAsync($"https://www.youtube.com/@{mHandle.Groups["handle"].Value}");
+                    var m = Regex.Match(html, "\\\"channelId\\\"\\s*:\\s*\\\"(UC[^\\\"]+)\\\"", RegexOptions.IgnoreCase);
+                    if (m.Success)
+                    {
+                        var channelId = m.Groups[1].Value;
+                        feedUrl = $"https://www.youtube.com/feeds/videos.xml?channel_id={channelId}";
+                    }
+                }
+                catch { }
+            }
+        }
+
+        if (feedUrl is null)
+        {
+            // Last resort: do nothing
+            return new List<ContentSource>();
+        }
+
+        return await ParseSyndicationFeedAsync(feedUrl, maxItems, isVideo: true);
+    }
+
+    private async Task<List<ContentSource>> ParseSyndicationFeedAsync(string feedUrl, int maxItems, bool isVideo)
+    {
+        var http = _httpFactory.CreateClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("ContentDiscovery/1.0");
+        using var stream = await http.GetStreamAsync(feedUrl);
+        var doc = XDocument.Load(stream);
+
+        var results = new List<ContentSource>();
+        int take = Math.Max(0, maxItems);
+
+        // Detect RSS vs Atom
+        var rootName = doc.Root?.Name.LocalName.ToLowerInvariant() ?? string.Empty;
+        if (rootName is "rss" or "rdf")
+        {
+            var items = doc.Descendants().Where(e => e.Name.LocalName == "item").Take(take);
+            foreach (var it in items)
+            {
+                var title = it.Elements().FirstOrDefault(e => e.Name.LocalName == "title")?.Value ?? string.Empty;
+                var link = it.Elements().FirstOrDefault(e => e.Name.LocalName == "link")?.Value
+                           ?? it.Elements().FirstOrDefault(e => e.Name.LocalName == "guid")?.Value
+                           ?? string.Empty;
+                var desc = it.Elements().FirstOrDefault(e => e.Name.LocalName == "description")?.Value ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(link)) continue;
+                results.Add(new ContentSource
+                {
+                    Type = isVideo ? "video" : "community",
+                    Title = string.IsNullOrWhiteSpace(title) ? link : title,
+                    Url = link,
+                    Description = desc,
+                    Source = isVideo ? "YouTube" : "Blog",
+                    RelevanceScore = isVideo ? 85 : 80,
+                    AccessibilityFeatures = isVideo ? new List<string> { "Captions (if provided)" } : new List<string> { "Readable text" }
+                });
+            }
+        }
+        else // Atom
+        {
+            var entries = doc.Descendants().Where(e => e.Name.LocalName == "entry").Take(take);
+            foreach (var entry in entries)
+            {
+                var title = entry.Elements().FirstOrDefault(e => e.Name.LocalName == "title")?.Value ?? string.Empty;
+                var link = entry.Elements().FirstOrDefault(e => e.Name.LocalName == "link" && (string?)e.Attribute("rel") != "self")?.Attribute("href")?.Value
+                           ?? entry.Elements().FirstOrDefault(e => e.Name.LocalName == "id")?.Value
+                           ?? string.Empty;
+                var desc = entry.Elements().FirstOrDefault(e => e.Name.LocalName == "summary")?.Value
+                           ?? entry.Elements().FirstOrDefault(e => e.Name.LocalName == "content")?.Value
+                           ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(link)) continue;
+                results.Add(new ContentSource
+                {
+                    Type = isVideo ? "video" : "community",
+                    Title = string.IsNullOrWhiteSpace(title) ? link : title,
+                    Url = link,
+                    Description = desc,
+                    Source = isVideo ? "YouTube" : "Blog",
+                    RelevanceScore = isVideo ? 85 : 80,
+                    AccessibilityFeatures = isVideo ? new List<string> { "Captions (if provided)" } : new List<string> { "Readable text" }
+                });
+            }
+        }
+
+        return results;
+    }
+
+    private static string CombineUrl(string baseUrl, string relative)
+    {
+        if (Uri.TryCreate(relative, UriKind.Absolute, out var abs)) return abs.ToString();
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var b)) return relative;
+        return new Uri(b, relative).ToString();
+    }
+
+    private static string ToAbsoluteUrl(string baseUrl, string href)
+    {
+        try
+        {
+            var baseUri = new Uri(baseUrl);
+            var abs = new Uri(baseUri, href);
+            return abs.ToString();
+        }
+        catch { return href; }
     }
 
     /// <summary>
@@ -339,17 +571,17 @@ public sealed class ContentDiscoveryKernelService
 
                 // Learning style emphasis - enhanced adaptation
                 var style = (request.LearningStyle ?? "mixed").ToLowerInvariant();
-                
+
                 // Build content types based on learning style and accessibility needs
                 List<string> contentTypesFoundation = new();
                 List<string> contentTypesSkillBuilding = new();
                 List<string> contentTypesMastery = new();
-                
+
                 // Base content types
                 contentTypesFoundation.AddRange(new[] { "Documentation", "Quick Start Guides", "Concept Overviews" });
                 contentTypesSkillBuilding.AddRange(new[] { "Tutorials", "Hands-on Labs", "Sample Projects" });
                 contentTypesMastery.AddRange(new[] { "Best Practices", "Advanced Scenarios", "Case Studies" });
-                
+
                 // Adapt based on learning style
                 switch (style)
                 {
@@ -377,24 +609,24 @@ public sealed class ContentDiscoveryKernelService
 
                 // Build comprehensive accessibility features
                 List<string> accFeaturesBase = new() { "Keyboard Navigation", "WCAG 2.1 AA Compliance" };
-                
-                if (needsScreenReader) 
+
+                if (needsScreenReader)
                 {
                     accFeaturesBase.AddRange(new[] { "Screen Reader Support", "Alternative Text", "Semantic Markup" });
                 }
-                if (needsCaptions) 
+                if (needsCaptions)
                 {
                     accFeaturesBase.AddRange(new[] { "Video Captions", "Audio Transcripts", "Visual Audio Indicators" });
                 }
-                if (needsHighContrast) 
+                if (needsHighContrast)
                 {
                     accFeaturesBase.AddRange(new[] { "High Contrast Mode", "Scalable Text", "Color Alternative Indicators" });
                 }
-                if (needsMotorSupport) 
+                if (needsMotorSupport)
                 {
                     accFeaturesBase.AddRange(new[] { "Voice Input Support", "Flexible Timing", "Single-Switch Navigation" });
                 }
-                if (needsCognitiveSupport) 
+                if (needsCognitiveSupport)
                 {
                     accFeaturesBase.AddRange(new[] { "Clear Structure", "Progress Indicators", "Simplified Language", "Memory Aids" });
                 }
@@ -403,7 +635,7 @@ public sealed class ContentDiscoveryKernelService
                 List<string> assessmentFoundation = new() { "Self-Assessment Quiz", "Knowledge Checkpoint" };
                 List<string> assessmentSkillBuilding = new() { "Practical Exercise", "Guided Project" };
                 List<string> assessmentMastery = new() { "Capstone Project", "Peer Review" };
-                
+
                 if (needsScreenReader || needsMotorSupport)
                 {
                     assessmentFoundation.Add("Oral Assessment Option");
@@ -420,7 +652,7 @@ public sealed class ContentDiscoveryKernelService
                 var foundationObjectives = new List<string>();
                 var skillBuildingObjectives = new List<string>();
                 var masteryObjectives = new List<string>();
-                
+
                 // Adapt objectives based on current level
                 if (request.CurrentLevel?.ToLowerInvariant() == "beginner")
                 {
@@ -438,14 +670,14 @@ public sealed class ContentDiscoveryKernelService
                         "Identify knowledge gaps and areas for improvement"
                     });
                 }
-                
+
                 skillBuildingObjectives.AddRange(new[] {
                     $"Apply {request.Topic} concepts in practical scenarios",
                     "Troubleshoot common issues independently",
                     "Implement best practices in real projects",
                     "Connect concepts to business value"
                 });
-                
+
                 if (request.TargetLevel?.ToLowerInvariant() == "advanced")
                 {
                     masteryObjectives.AddRange(new[] {
@@ -808,10 +1040,10 @@ public sealed class ContentDiscoveryKernelService
             var unit = match.Groups[2].Value;
             var scaledValue = (int)(value * percentage);
             if (scaledValue == 0) scaledValue = 1; // Minimum 1 unit
-            
+
             return $"{scaledValue} {unit}{(scaledValue != 1 ? "s" : "")}";
         }
-        
+
         return $"{(int)(percentage * 100)}% of {totalTime}";
     }
 
@@ -821,11 +1053,11 @@ public sealed class ContentDiscoveryKernelService
     private static List<string> GeneratePrerequisites(string topic, string? currentLevel)
     {
         var prerequisites = new List<string>();
-        
+
         // Basic prerequisites for all learners
         prerequisites.Add("Access to a computer and internet connection");
         prerequisites.Add("Basic computer literacy");
-        
+
         // Level-specific prerequisites
         if (currentLevel?.ToLowerInvariant() != "beginner")
         {
@@ -844,7 +1076,7 @@ public sealed class ContentDiscoveryKernelService
             prerequisites.Add("Willingness to learn and experiment");
             prerequisites.Add("No prior experience required - we'll start from the basics!");
         }
-        
+
         return prerequisites;
     }
 
@@ -854,24 +1086,24 @@ public sealed class ContentDiscoveryKernelService
     private static List<string> GenerateNextSteps(string topic, string? targetLevel)
     {
         var nextSteps = new List<string>();
-        
+
         // Always include community engagement
         nextSteps.Add("Join Microsoft Learn community discussions");
         nextSteps.Add("Share your learning journey and projects");
-        
+
         // Topic-specific advancement
         if (topic.ToLowerInvariant().Contains("azure"))
         {
             nextSteps.Add("Explore Azure certification paths");
             nextSteps.Add("Build real-world Azure solutions");
         }
-        
+
         if (topic.ToLowerInvariant().Contains("ai") || topic.ToLowerInvariant().Contains("openai"))
         {
             nextSteps.Add("Explore advanced AI scenarios and use cases");
             nextSteps.Add("Contribute to AI community projects");
         }
-        
+
         // Level-specific progression
         if (targetLevel?.ToLowerInvariant() == "advanced")
         {
@@ -884,7 +1116,7 @@ public sealed class ContentDiscoveryKernelService
             nextSteps.Add("Continue to advanced topics and specializations");
             nextSteps.Add("Apply skills in real-world projects");
         }
-        
+
         return nextSteps;
     }
 }

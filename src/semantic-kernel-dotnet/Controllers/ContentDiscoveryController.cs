@@ -14,21 +14,15 @@ public class ContentDiscoveryController : ControllerBase
     private readonly ContentDiscoveryKernelService _kernelService;
     private readonly ILogger<ContentDiscoveryController> _logger;
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
-    private readonly MvpDirectoryPlugin _mvpPlugin;
-    private readonly BraveSearchPlugin _bravePlugin;
 
     public ContentDiscoveryController(
         ContentDiscoveryKernelService kernelService,
         ILogger<ContentDiscoveryController> logger,
-        MicrosoftLearnMCPPlugin mcpPlugin,
-        MvpDirectoryPlugin mvpPlugin,
-        BraveSearchPlugin bravePlugin)
+        MicrosoftLearnMCPPlugin mcpPlugin)
     {
         _kernelService = kernelService;
         _logger = logger;
         _mcpPlugin = mcpPlugin;
-        _mvpPlugin = mvpPlugin;
-        _bravePlugin = bravePlugin;
     }
 
     /// <summary>
@@ -191,32 +185,8 @@ public class ContentDiscoveryController : ControllerBase
 
         try
         {
-            var mvpJson = await _mvpPlugin.LookupAuthorAsync(name);
-            using var doc = JsonDocument.Parse(mvpJson);
-            var root = doc.RootElement;
-            var isMvp = root.TryGetProperty("IsMvp", out var im) && im.ValueKind == JsonValueKind.True;
-            var profileUrl = root.TryGetProperty("ProfileUrl", out var pu) ? pu.GetString() ?? string.Empty : string.Empty;
-            var links = new List<object>();
-            if (root.TryGetProperty("Links", out var linksEl) && linksEl.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var l in linksEl.EnumerateArray())
-                {
-                    var platform = l.TryGetProperty("Platform", out var pl) ? pl.GetString() ?? string.Empty : string.Empty;
-                    var url = l.TryGetProperty("Url", out var ur) ? ur.GetString() ?? string.Empty : string.Empty;
-                    var type = l.TryGetProperty("Type", out var ty) ? ty.GetString() ?? string.Empty : string.Empty;
-                    if (string.IsNullOrWhiteSpace(url)) continue;
-                    string? metaJson = null;
-                    try { metaJson = await _bravePlugin.FetchUrlAsync(url); } catch { /* best effort */ }
-                    links.Add(new { Platform = platform, Url = url, Type = type, PreviewJson = metaJson });
-                }
-            }
-
-            return Ok(new
-            {
-                success = true,
-                mvp = new { isMvp, profileUrl, name },
-                links
-            });
+            var result = await _kernelService.DiscoverAuthorAsync(name);
+            return Ok(new { success = true, mvp = result.Mvp, sources = result.Sources });
         }
         catch (Exception ex)
         {

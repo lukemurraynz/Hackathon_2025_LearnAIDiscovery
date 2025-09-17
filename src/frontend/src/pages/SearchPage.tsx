@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { 
   Input, 
   Button, 
@@ -13,6 +13,7 @@ import {
   Spinner
 } from '@fluentui/react-components';
 import { Search24Regular, Filter24Regular } from '@fluentui/react-icons';
+import ContentSourcesCard, { ContentSourceItem } from '../components/ContentSourcesCard';
 
 interface SearchPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
@@ -22,6 +23,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
+  const [authorSources, setAuthorSources] = useState<ContentSourceItem[]>([]);
   const [summary, setSummary] = useState<string>('');
   const [mvpInfo, setMvpInfo] = useState<{ isMvp?: boolean; profileUrl?: string; name?: string } | null>(null);
   const [filters, setFilters] = useState({
@@ -44,11 +46,23 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
       // 1) Validate MVP and harvest profile links (blog, GitHub, YouTube, etc.)
       const authorRes = await fetch(`/api/contentdiscovery/author?name=${encodeURIComponent(filters.mvpName)}`);
       if (!authorRes.ok) throw new Error(`Author lookup failed: ${authorRes.status}`);
-  const authorJson = await authorRes.json();
-  setMvpInfo(authorJson?.mvp || null);
+      const authorJson = await authorRes.json();
+      setMvpInfo(authorJson?.mvp || null);
+
+      // Prefer server-aggregated sources if provided
+      const srvSources: ContentSourceItem[] = Array.isArray(authorJson?.sources)
+        ? authorJson.sources.map((s: any) => ({
+            title: s?.title || 'Untitled',
+            url: s?.url,
+            type: s?.type,
+            platform: s?.source,
+            description: s?.description || ''
+          })).filter((x: ContentSourceItem) => !!x.url)
+        : [];
+      setAuthorSources(srvSources);
 
       // Links array with optional PreviewJson containing Title/Description
-      const links = Array.isArray(authorJson?.links) ? authorJson.links : [];
+  const links = Array.isArray(authorJson?.links) ? authorJson.links : [];
       const authorMapped = links.map((l: any, idx: number) => {
         let title = '';
         let description = '';
@@ -87,7 +101,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         setSummary(`Performed MVP directory lookup for ${filters.mvpName}.`);
       }
 
-      // 2) Also call chat to augment with Learn/community sources discovered by SK
+  // 2) Also call chat to augment with Learn/community sources discovered by SK
       const message = `Find high-quality content authored by ${filters.mvpName}${filters.productFilter ? ` about ${filters.productFilter}` : ''}. Prefer official sources and include accessibility considerations.`;
       const payload = {
         message,
@@ -106,7 +120,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         body: JSON.stringify(payload)
       });
       const json = res.ok ? await res.json() : null;
-      const sources = Array.isArray(json?.sources) ? json.sources : [];
+  const sources = Array.isArray(json?.sources) ? json.sources : [];
       const chatMapped = sources.map((it: any, idx: number) => ({
         id: authorMapped.length + idx + 1,
         title: it.title || 'Untitled',
@@ -124,7 +138,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
       for (const item of [...authorMapped, ...chatMapped]) {
         if (item?.url && !byUrl.has(item.url)) byUrl.set(item.url, item);
       }
-  setResults(Array.from(byUrl.values()));
+      setResults(Array.from(byUrl.values()));
       if (json && typeof json?.response === 'string' && json.response) {
         setSummary(prev => prev ? `${prev}\n\n${json.response}` : json.response);
       }
@@ -254,6 +268,11 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
             )}
           </div>
         </Card>
+      )}
+
+      {/* Author Social Content */}
+      {authorSources.length > 0 && (
+        <ContentSourcesCard title="📣 From the author's profile links" items={authorSources} />
       )}
 
       {/* Summary Section (from author + LLM) */}

@@ -60,4 +60,18 @@ using (var scope = provider.CreateScope())
     {
         Console.WriteLine("- [" + s.Source + "] " + s.Title + " -> " + s.Url);
     }
+
+    // MVP lookup smoke test
+    Console.WriteLine();
+    Console.WriteLine("MVP Lookup: Luke Murray");
+    try
+    {
+        var author = await svc.DiscoverAuthorAsync("Luke Murray");
+        Console.WriteLine($"IsMvp: {author.Mvp?.IsMvp}, Profile: {author.Mvp?.ProfileUrl}");
+        Console.WriteLine($"Links discovered: {author.Mvp?.Links.Count}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("MVP lookup failed: " + ex.Message);
+    }
 }

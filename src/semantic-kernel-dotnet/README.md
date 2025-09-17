@@ -23,6 +23,21 @@ This implementation replaces the previous TypeScript version with an officially 
 - Accessibility compliance assessment (WCAG 2.1 A/AA/AAA)
 - Multilingual content analysis and translation quality assessment
 
+### 🧑‍🎓 MVP Profile Lookup (Author Discovery)
+
+- Uses the official Community Leaders (Maven) API to resolve MVP profiles reliably
+- Extracts the `userProfileIdentifier` and constructs stable profile URLs
+- Falls back to HTML search and safe web search if the API is unavailable
+
+Details:
+
+- API: `POST https://mavenapi-prod.azurewebsites.net/api/CommunityLeaders/search/`
+- Payload (example):
+  `{ "searchKey": "Luke Murray", "program": ["MVP"], "pageIndex": 1, "pageSize": 3, ...other filters empty arrays }`
+- Output used: `userProfileIdentifier` → `https://mvp.microsoft.com/MVP/profile/{userProfileIdentifier}`
+
+Note: The MVP profile page is client-rendered; external links may not be parsable in static HTML. The service still returns a verified `ProfileUrl` when found via the API.
+
 ### 🎓 Learning Journey Creation
 
 - Personalized learning paths based on skill level and learning style
@@ -86,7 +101,7 @@ Example request body:
 
 ```json
 {
-  "topic": "Azure OpenAI + Semantic Kernel",
+  "topic": "Microsoft Azure",
   "currentLevel": "beginner",
   "targetLevel": "advanced",
   "learningStyle": "mixed",
@@ -128,6 +143,14 @@ GET /health
 ```
 
 Service health and status information.
+
+### Author (MVP) Discovery
+
+```http
+GET /api/contentdiscovery/author?name=Luke%20Murray
+```
+
+Validates MVP status and returns the `profileUrl`. When available, discovery is powered by the Community Leaders API for high confidence results.
 
 ## Configuration
 

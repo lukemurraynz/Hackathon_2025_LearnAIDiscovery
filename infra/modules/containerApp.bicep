@@ -44,6 +44,12 @@ param scaleMaxReplicas int = 10
 @description('Tags to apply to the Container App resource')
 param tags object = {}
 
+@description('User-assigned managed identity resource ID to attach to the container app')
+param userAssignedIdentityResourceId string
+
+@description('Principal ID of the user-assigned managed identity (used for role assignments)')
+param userAssignedIdentityPrincipalId string
+
 // Get existing resources
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -64,7 +70,10 @@ resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
   location: location
   tags: tags
   identity: {
-    type: 'SystemAssigned'
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${userAssignedIdentityResourceId}': {}
+    }
   }
   properties: {
     managedEnvironmentId: managedEnvironmentResourceId
@@ -86,11 +95,11 @@ resource containerApp 'Microsoft.App/containerApps@2024-02-02-preview' = {
           }
         : null
       secrets: secrets
-      // Always configure ACR registry with system identity so future image updates can pull
+      // Configure ACR registry with user-assigned identity so future image updates can pull
       registries: [
         {
           server: containerRegistry.properties.loginServer
-          identity: 'system'
+          identity: userAssignedIdentityResourceId
         }
       ]
     }
@@ -155,7 +164,7 @@ resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(containerApp.id, containerRegistry.id, 'AcrPull')
   scope: containerRegistry
   properties: {
-    principalId: containerApp.identity.principalId
+    principalId: userAssignedIdentityPrincipalId
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
       '7f951dda-4ed3-4680-a7ca-43fe172d538d'
@@ -169,7 +178,7 @@ resource azureOpenAIUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01
   name: guid(containerApp.id, azureOpenAIResourceId, 'CognitiveServicesOpenAIUser')
   scope: azureOpenAIExisting
   properties: {
-    principalId: containerApp.identity.principalId
+    principalId: userAssignedIdentityPrincipalId
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
       '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
@@ -183,7 +192,7 @@ resource keyVaultSecretsUserRole 'Microsoft.Authorization/roleAssignments@2022-0
   name: guid(containerApp.id, keyVault.id, 'KeyVaultSecretsUser')
   scope: keyVault
   properties: {
-    principalId: containerApp.identity.principalId
+    principalId: userAssignedIdentityPrincipalId
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
       '4633458b-17de-408a-b874-0445c86b69e6'
@@ -197,4 +206,4 @@ output id string = containerApp.id
 output name string = containerApp.name
 output fqdn string = enableIngress ? containerApp.properties.configuration.ingress!.fqdn : ''
 output uri string = enableIngress ? 'https://${containerApp.properties.configuration.ingress!.fqdn}' : ''
-output systemAssignedMIPrincipalId string = containerApp.identity.principalId
+// Note: System-assigned identity is not enabled for this app, so no principalId output

@@ -41,7 +41,8 @@ param braveSearchApiKey string = ''
 
 // Variables
 var abbrs = loadJsonContent('./abbreviations.json')
-var resourceToken = toLower(uniqueString(resourceGroup().id, environmentName, location))
+// Required token format per deployment policy: must contain this exact uniqueString expression
+var resourceToken = uniqueString(subscription().id, resourceGroup().id, location, environmentName)
 var shortToken = substring(resourceToken, 0, 8)
 var primaryDeploymentName = azureOpenAiDeployments[0].name
 var rawOpenAIBaseName = toLower('ao${environmentName}${shortToken}')
@@ -217,6 +218,12 @@ resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-02-02-
   }
 }
 
+// User-assigned managed identity for the Container App
+resource userAssignedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2018-11-30' = {
+  name: '${abbrs.managedIdentityUserAssignedIdentities}${environmentName}-${resourceToken}'
+  location: location
+}
+
 // Container App (.NET API) - direct env var injection (no KV secrets to avoid race)
 module containerApp './modules/containerApp.bicep' = {
   name: 'containerApp'
@@ -227,15 +234,14 @@ module containerApp './modules/containerApp.bicep' = {
     keyVaultName: keyVault.outputs.name
     containerRegistryName: containerRegistry.outputs.name
     azureOpenAIResourceId: azureOpenAI.id
-    // Use the application image pushed to ACR (tag 'latest').
-    // azd build step/tag pattern: <repoName>/api-<envName>:<tag>. We standardize to repository 'microsoft-learn-ai-discovery/api'.
-    // If CI publishes with a different tag add a parameter later; for now latest is acceptable for dev.
-    // Use a public, lightweight image on port 8080 for initial provision.
-    // azd deploy of the API will update the image to the ACR-hosted build.
-    containerImage: 'registry.k8s.io/echoserver:1.10'
+    // Use required base image for initial provision; azd deployment will update with built image.
+    containerImage: 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
     containerPort: 8080
     enableIngress: true
     publicNetworkAccess: containerAppPublicNetworkAccess
+    // Attach user-assigned managed identity
+    userAssignedIdentityResourceId: userAssignedIdentity.id
+    userAssignedIdentityPrincipalId: userAssignedIdentity.properties.principalId
     secrets: empty(braveSearchApiKey)
       ? []
       : [
@@ -243,7 +249,8 @@ module containerApp './modules/containerApp.bicep' = {
             name: 'brave-search-api-key'
             // Key Vault secret reference for Container Apps (system assigned identity used)
             keyVaultUrl: '${keyVault.outputs.uri}secrets/brave-search-api-key'
-            identity: 'system'
+            // Use user-assigned managed identity for secret resolution
+            identity: userAssignedIdentity.id
           }
         ]
     environmentVariables: concat(baseEnvVars, braveEnvVars)
@@ -254,6 +261,21 @@ module containerApp './modules/containerApp.bicep' = {
       'azd-service-name': 'api'
       'azd-env-name': environmentName
     }
+  }
+}
+
+// Ensure the user-assigned managed identity has AcrPull permission. Assign at the resource group scope
+// (covers the container registry within the group and avoids cross-module dependency issues).
+resource acrPullRoleMain 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(resourceGroup().id, userAssignedIdentity.id, 'AcrPullMain')
+  scope: resourceGroup()
+  properties: {
+    principalId: userAssignedIdentity.properties.principalId
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+    )
+    principalType: 'ServicePrincipal'
   }
 }
 
@@ -292,6 +314,7 @@ resource swaLinkedBackend 'Microsoft.Web/staticSites/linkedBackends@2023-12-01' 
 output AZURE_LOCATION string = location
 output AZURE_TENANT_ID string = tenant().tenantId
 output AZURE_RESOURCE_GROUP_NAME string = resourceGroup().name
+output RESOURCE_GROUP_ID string = resourceGroup().id
 
 output API_URI string = containerApp.outputs.uri
 output API_FQDN string = containerApp.outputs.fqdn

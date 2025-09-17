@@ -78,11 +78,38 @@ const useStyles = makeStyles({
     maxWidth: '1200px',
     margin: '0 auto'
   },
+  // When cognitive support is enabled, we elevate the main content above an overlay
+  focusContainer: {
+    position: 'relative',
+    zIndex: 1001,
+    outline: `3px solid ${tokens.colorBrandStroke1}`,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow16,
+    backgroundColor: tokens.colorNeutralBackground1
+  },
+  // Full-screen dimming overlay to reduce distractions
+  focusOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    zIndex: 1000
+  },
   formGrid: {
     display: 'grid',
     gap: tokens.spacingVerticalM,
-    gridTemplateColumns: '1fr 1fr',
+    gridTemplateColumns: 'repeat(2, minmax(260px, 1fr))',
     marginBottom: tokens.spacingVerticalL
+  },
+  formField: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS
+  },
+  fullSpan: {
+    gridColumn: '1 / -1'
   },
   journeyOverview: {
     background: `linear-gradient(135deg, ${tokens.colorBrandBackground2}, ${tokens.colorBrandBackground})`,
@@ -104,25 +131,25 @@ const useStyles = makeStyles({
     marginBottom: tokens.spacingVerticalL,
     padding: tokens.spacingVerticalL,
     borderRadius: tokens.borderRadiusLarge,
-    border: `2px dashed ${tokens.colorBrandBorder2}`
+    border: `2px dashed ${tokens.colorBrandStroke1}`
   },
   progressSectionEnhanced: {
     marginBottom: tokens.spacingVerticalL,
     padding: tokens.spacingVerticalL,
     borderRadius: tokens.borderRadiusLarge,
-    border: `2px dashed ${tokens.colorBrandBorder2}`,
+    border: `2px dashed ${tokens.colorBrandStroke1}`,
     background: tokens.colorNeutralBackground2,
     boxShadow: tokens.shadow8
   },
   phaseCard: {
     marginBottom: tokens.spacingVerticalL,
-    border: `2px solid ${tokens.colorBrandBorder2}`,
+    border: `2px solid ${tokens.colorBrandStroke1}`,
     borderRadius: tokens.borderRadiusLarge,
     padding: tokens.spacingVerticalXL
   },
   phaseCardEnhanced: {
     marginBottom: tokens.spacingVerticalL,
-    border: `3px solid ${tokens.colorBrandBorder2}`,
+    border: `3px solid ${tokens.colorBrandStroke1}`,
     borderRadius: tokens.borderRadiusLarge,
     padding: tokens.spacingVerticalXL,
     background: `linear-gradient(145deg, ${tokens.colorNeutralBackground1}, ${tokens.colorNeutralBackground2})`,
@@ -135,13 +162,13 @@ const useStyles = makeStyles({
   },
   assessmentBadge: {
     margin: tokens.spacingHorizontalXS,
-    background: tokens.colorPaletteOrangeBorder2,
-    color: tokens.colorPaletteOrangeForeground2
+    background: tokens.colorPaletteDarkOrangeBorder2,
+    color: tokens.colorPaletteDarkOrangeForeground2
   },
   accessibilityBadge: {
     margin: tokens.spacingHorizontalXS,
-    background: tokens.colorPalettePurpleBackground3,
-    color: tokens.colorPalettePurpleForeground3
+    background: tokens.colorPalettePurpleBackground2,
+    color: tokens.colorPalettePurpleForeground2
   },
   buttonPrimary: {
     marginRight: tokens.spacingHorizontalM
@@ -186,7 +213,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     onMascotContextChange('journey');
   }, [onMascotContextChange]);
 
-  const [topic, setTopic] = React.useState('Azure OpenAI + Semantic Kernel');
+  const [topic, setTopic] = React.useState('Microsoft Azure');
   const [currentLevel, setCurrentLevel] = React.useState<'beginner'|'intermediate'|'advanced'>('beginner');
   const [targetLevel, setTargetLevel] = React.useState<'intermediate'|'advanced'>('advanced');
   const [learningStyle, setLearningStyle] = React.useState('mixed');
@@ -199,6 +226,12 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
   const [activePhase, setActivePhase] = React.useState(0);
   const [completedPhases, setCompletedPhases] = React.useState<number[]>([]);
   const [showSources, setShowSources] = React.useState(false);
+
+  // Derived accessibility flags
+  const hasHearingSupport = accessibilityNeeds.includes('hearing');
+  const hasVisualSupport = accessibilityNeeds.includes('visual');
+  const hasMotorSupport = accessibilityNeeds.includes('motor');
+  const hasCognitiveSupport = accessibilityNeeds.includes('cognitive');
 
   const toggleAcc = (need: string) => {
     setAccessibilityNeeds((prev) => prev.includes(need) ? prev.filter(n => n !== need) : [...prev, need]);
@@ -251,8 +284,30 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     }
   };
 
-  const hasHearingSupport = accessibilityNeeds.includes('hearing');
-  const hasVisualSupport = accessibilityNeeds.includes('visual');
+  // Keyboard shortcuts to support motor impairments (optional but helpful)
+  React.useEffect(() => {
+    if (!result || !hasMotorSupport) return;
+    const handler = (e: KeyboardEvent) => {
+      // Alt+Right: next phase
+      if (e.altKey && e.key === 'ArrowRight') {
+        e.preventDefault();
+        setActivePhase((prev) => (result && prev < result.learningJourney.phases.length - 1 ? prev + 1 : prev));
+      }
+      // Alt+Left: previous phase
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setActivePhase((prev) => (prev > 0 ? prev - 1 : prev));
+      }
+      // Alt+Enter: mark current phase completed
+      if (e.altKey && (e.key === 'Enter' || e.key === 'Return')) {
+        e.preventDefault();
+        markPhaseCompleted(activePhase);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, hasMotorSupport, activePhase]);
 
   const getPhaseIcon = (phase: string) => {
     switch (phase.toLowerCase()) {
@@ -269,61 +324,76 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     return tokens.colorNeutralBackground3;
   };
 
+  // Control sizes for accessibility
+  const controlSize = hasMotorSupport ? 'large' : 'medium';
+
   return (
     <FluentProvider theme={webLightTheme}>
-      <div className={styles.container}>
+      {/* Cognitive focus overlay to reduce distractions */}
+      {hasCognitiveSupport && <div aria-hidden="true" className={styles.focusOverlay} />}
+      <div
+        className={hasCognitiveSupport ? `${styles.container} ${styles.focusContainer}` : styles.container}
+        style={hasCognitiveSupport ? { fontSize: tokens.fontSizeBase300, lineHeight: '1.6' } : undefined}
+      >
         <Title2>🗺️ Learning Journey</Title2>
         <Body1>Create personalized learning paths based on your preferences and accessibility needs. This uses Microsoft Learn as the primary source via MCP.</Body1>
 
-        <div className={styles.formGrid}>
-          <div>
+        <div className={styles.formGrid} role="group" aria-labelledby="journey-form-label">
+          <div className={styles.formField}>
             <Label htmlFor="topic">Topic</Label>
             <Input 
               id="topic"
               value={topic} 
-              onChange={(e, data) => setTopic(data.value)} 
+              onChange={(e, data) => setTopic(data.value)}
+              size={controlSize as any}
+              style={hasMotorSupport ? { minHeight: 44 } : undefined}
             />
           </div>
-          <div>
+          <div className={styles.formField}>
             <Label htmlFor="language">Language</Label>
             <Input 
               id="language"
               value={language} 
-              onChange={(e, data) => setLanguage(data.value)} 
+              onChange={(e, data) => setLanguage(data.value)}
+              size={controlSize as any}
+              style={hasMotorSupport ? { minHeight: 44 } : undefined}
             />
           </div>
-          <div>
+          <div className={styles.formField}>
             <Label htmlFor="currentLevel">Current level</Label>
             <Dropdown 
               id="currentLevel"
               value={currentLevel}
               selectedOptions={[currentLevel]}
               onOptionSelect={(e, data) => setCurrentLevel(data.optionValue as any)}
+              size={controlSize as any}
             >
               <Option value="beginner">Beginner</Option>
               <Option value="intermediate">Intermediate</Option>
               <Option value="advanced">Advanced</Option>
             </Dropdown>
           </div>
-          <div>
+          <div className={styles.formField}>
             <Label htmlFor="targetLevel">Target level</Label>
             <Dropdown 
               id="targetLevel"
               value={targetLevel}
               selectedOptions={[targetLevel]}
               onOptionSelect={(e, data) => setTargetLevel(data.optionValue as any)}
+              size={controlSize as any}
             >
               <Option value="intermediate">Intermediate</Option>
               <Option value="advanced">Advanced</Option>
             </Dropdown>
           </div>
-          <div>
+          <div className={styles.formField}>
             <Label htmlFor="learningStyle">Learning style</Label>
             <Dropdown 
               id="learningStyle"
               value={learningStyle}
               selectedOptions={[learningStyle]}
               onOptionSelect={(e, data) => setLearningStyle(data.optionValue || 'mixed')}
+              size={controlSize as any}
             >
               <Option value="mixed">Mixed</Option>
               <Option value="visual">Visual</Option>
@@ -332,39 +402,60 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Option value="reading">Reading/Writing</Option>
             </Dropdown>
           </div>
-          <div>
+          <div className={styles.formField}>
             <Label htmlFor="timeConstraints">Time constraints</Label>
             <Input 
               id="timeConstraints"
               value={timeConstraints} 
-              onChange={(e, data) => setTimeConstraints(data.value)} 
+              onChange={(e, data) => setTimeConstraints(data.value)}
+              size={controlSize as any}
+              style={hasMotorSupport ? { minHeight: 44 } : undefined}
             />
+          </div>
+          {/* Form actions full-row */}
+          <div className={styles.fullSpan} style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ width: '100%' }} />
           </div>
         </div>
 
         <div style={{ marginBottom: tokens.spacingVerticalM }}>
           <Label>Accessibility needs</Label>
-          <div style={{ display: 'flex', gap: tokens.spacingHorizontalL }}>
+          <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalXL : tokens.spacingHorizontalL, flexWrap: 'wrap', alignItems: 'center' }}>
             <Checkbox 
               checked={accessibilityNeeds.includes('visual')} 
               onChange={() => toggleAcc('visual')}
               label="Visual"
+              aria-describedby="acc-visual-desc"
+              style={hasMotorSupport ? { transform: 'scale(1.15)', transformOrigin: 'left center' } : undefined}
             />
             <Checkbox 
               checked={accessibilityNeeds.includes('hearing')} 
               onChange={() => toggleAcc('hearing')}
               label="Hearing"
+              aria-describedby="acc-hearing-desc"
+              style={hasMotorSupport ? { transform: 'scale(1.15)', transformOrigin: 'left center' } : undefined}
             />
             <Checkbox 
               checked={accessibilityNeeds.includes('motor')} 
               onChange={() => toggleAcc('motor')}
               label="Motor"
+              aria-describedby="acc-motor-desc"
+              style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
             />
             <Checkbox 
               checked={accessibilityNeeds.includes('cognitive')} 
               onChange={() => toggleAcc('cognitive')}
               label="Cognitive"
+              aria-describedby="acc-cognitive-desc"
+              style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
             />
+          </div>
+          {/* Hidden descriptions for screen readers */}
+          <div style={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>
+            <span id="acc-visual-desc">Adjusts contrast, sizes, and highlights to improve visibility of key elements.</span>
+            <span id="acc-hearing-desc">Enables text-to-speech for summaries and resources.</span>
+            <span id="acc-motor-desc">Increases control sizes and spacing. Keyboard shortcuts: Alt+Left/Right to navigate phases, Alt+Enter to mark complete.</span>
+            <span id="acc-cognitive-desc">Simplifies layout, increases font and line-height, and collapses non-essential sections.</span>
           </div>
         </div>
 
@@ -374,6 +465,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
           disabled={loading}
           icon={loading ? <Spinner size="tiny" /> : <PlayFilled />}
           className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+          size={controlSize as any}
         >
           {loading ? 'Creating…' : 'Create learning journey'}
         </Button>
@@ -403,6 +495,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                         icon={<SpeakerMuteFilled />}
                         onClick={() => speakText(`Learning journey for ${result.learningJourney.topic}. Duration: ${result.learningJourney.totalEstimatedTime}. Confidence level: ${result.learningJourney.confidenceLevel}`)}
                         style={{ color: 'inherit' }}
+                        size={controlSize as any}
                       >
                         Speak
                       </Button>
@@ -465,6 +558,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                           appearance="primary"
                           icon={<SpeakerMuteFilled />}
                           onClick={() => speakText(`${result.learningJourney.phases[activePhase].phase} phase. ${result.learningJourney.phases[activePhase].learningObjectives.join('. ')}`)}
+                          size={controlSize as any}
                         >
                           Speak
                         </Button>
@@ -489,7 +583,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                           <Card key={i} style={{ 
                             background: hasVisualSupport ? tokens.colorNeutralBackground2 : tokens.colorNeutralBackground1,
                             padding: tokens.spacingVerticalM,
-                            borderLeft: hasVisualSupport ? `4px solid ${tokens.colorBrandBorder2}` : `3px solid ${tokens.colorBrandBorder1}`
+                            borderLeft: hasVisualSupport ? `4px solid ${tokens.colorBrandStroke1}` : `3px solid ${tokens.colorBrandStroke1}`
                           }}>
                             <Text>✅ {obj}</Text>
                           </Card>
@@ -536,13 +630,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                     )}
 
                     {/* Action Buttons */}
-                    <div style={{ display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalXL : tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, flexWrap: 'wrap' }}>
                       <Button
                         appearance="primary"
                         icon={<CheckmarkFilled />}
                         onClick={() => markPhaseCompleted(activePhase)}
                         disabled={completedPhases.includes(activePhase)}
                         className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+                        size={controlSize as any}
                       >
                         {completedPhases.includes(activePhase) ? '✅ Completed' : '✅ Mark as Completed'}
                       </Button>
@@ -553,6 +648,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                           icon={<ArrowLeftFilled />}
                           onClick={() => setActivePhase(activePhase - 1)}
                           className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+                          size={controlSize as any}
                         >
                           Previous Phase
                         </Button>
@@ -564,6 +660,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                           icon={<ArrowRightFilled />}
                           onClick={() => setActivePhase(activePhase + 1)}
                           className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+                          size={controlSize as any}
                         >
                           Next Phase
                         </Button>
@@ -577,7 +674,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
             {/* Phase Navigation */}
             <div style={{ marginBottom: tokens.spacingVerticalL }}>
               <Title3>🧭 Navigate Phases</Title3>
-              <div style={{ display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalM : tokens.spacingHorizontalS, flexWrap: 'wrap' }}>
                 {result.learningJourney.phases.map((phase, idx) => (
                   <Button
                     key={idx}
@@ -586,8 +683,9 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                     style={{
                       background: idx === activePhase ? tokens.colorBrandBackground : completedPhases.includes(idx) ? tokens.colorPaletteGreenBackground3 : undefined,
                       border: hasVisualSupport ? '2px solid' : '1px solid',
-                      borderColor: idx === activePhase ? tokens.colorBrandBorder2 : completedPhases.includes(idx) ? tokens.colorPaletteGreenBorder2 : tokens.colorNeutralStroke2
+                      borderColor: idx === activePhase ? tokens.colorBrandStroke1 : completedPhases.includes(idx) ? tokens.colorPaletteGreenBorder2 : tokens.colorNeutralStroke2
                     }}
+                    size={controlSize as any}
                   >
                     {getPhaseIcon(phase.phase)} {phase.phase}
                   </Button>
@@ -609,7 +707,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               </div>
               
               {showSources && (
-                <div style={{ display: 'grid', gap: tokens.spacingVerticalM, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+                <div style={{ display: 'grid', gap: tokens.spacingVerticalM, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
                   {result.sources.map((source, i) => (
                     <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard}>
                       <CardHeader
@@ -626,6 +724,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                             appearance="primary"
                             icon={<PlayFilled />}
                             className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+                            size={controlSize as any}
                           >
                             Start Learning
                           </Button>
@@ -634,6 +733,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                               appearance="subtle"
                               icon={<SpeakerMuteFilled />}
                               onClick={() => speakText(`${source.title}. ${source.description}`)}
+                              size={controlSize as any}
                             />
                           )}
                           <Badge appearance="outline">

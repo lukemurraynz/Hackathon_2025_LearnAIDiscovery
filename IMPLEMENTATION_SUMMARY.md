@@ -7,18 +7,21 @@ This implementation successfully replaces API key-based authentication with Azur
 ## 🔒 Managed Identity Authentication (Latest Update)
 
 ### What Was Changed
+
 - ✅ **Backend**: Added Azure.Identity package and DefaultAzureCredential authentication
 - ✅ **Infrastructure**: Added Azure OpenAI service with RBAC role assignments
 - ✅ **Security**: Eliminated API key management through managed identity
 - ✅ **Documentation**: Comprehensive guides for the new authentication approach
 
 ### Security Benefits
+
 - 🔐 No more API key storage or rotation
 - 🎯 Principle of least privilege through RBAC
 - 📋 Full audit trail through Azure AD
 - 🔄 Automatic credential management
 
 ### Architecture Change
+
 ```
 Before: Container App → Key Vault (API Key) → OpenAI API
 After:  Container App (Managed Identity) → Azure OpenAI (RBAC)
@@ -31,27 +34,32 @@ This implementation successfully adds comprehensive Azure Developer CLI support 
 ## 🎯 What Was Accomplished
 
 ### 1. Core Azure Developer CLI Configuration
+
 - **`azure.yaml`** - Main azd configuration file defining services and deployment hooks
 - **`.azdignore`** - Deployment ignore rules to exclude unnecessary files
 - **Environment support** - Configurable environments (dev/prod) with different scaling
 
 ### 2. Infrastructure as Code (Bicep)
+
 - **`infra/main.bicep`** - Main infrastructure orchestration using Azure Verified Modules
 - **`infra/modules/containerApp.bicep`** - Reusable Container App module
 - **`infra/main.parameters.json`** - Environment-specific parameters
 - **`infra/abbreviations.json`** - Azure resource naming conventions
 
 ### 3. Containerization Support
+
 - **`src/semantic-kernel-dotnet/Dockerfile`** - Multi-stage .NET 8.0 container build
 - **`.dockerignore`** - Docker build optimization
 - **Container registry integration** - Azure Container Registry for private images
 
 ### 4. Deployment Automation
+
 - **`scripts/deploy.sh`** - Comprehensive deployment script with validation
 - **`.github/workflows/azure-dev.yml`** - GitHub Actions CI/CD pipeline
 - **Build hooks** - Automatic application building during deployment
 
 ### 5. Documentation & Guides
+
 - **`docs/AZURE_DEPLOYMENT.md`** - Complete deployment guide (8,900+ words)
 - **`infra/README.md`** - Infrastructure documentation (7,500+ words)  
 - **Updated main README.md** - Quick start instructions
@@ -70,7 +78,8 @@ Internet → Azure Container Apps (.NET API)
           Log Analytics + App Insights (Monitoring)
 ```
 
-### Resources Created:
+### Resources Created
+
 - **Azure Container Apps** - Auto-scaling .NET API (0-10 replicas)
 - **Azure Static Web Apps** - React frontend with global CDN
 - **Azure Container Registry** - Private container image storage
@@ -81,6 +90,7 @@ Internet → Azure Container Apps (.NET API)
 ## 🚀 Deployment Options
 
 ### Option 1: One-Command Deployment
+
 ```bash
 git clone https://github.com/lukemurraynz/temp.git
 cd temp
@@ -88,6 +98,7 @@ azd up
 ```
 
 ### Option 2: Step-by-Step
+
 ```bash
 azd env new <environment-name>
 azd env set AZURE_LOCATION "eastus2"  
@@ -97,20 +108,23 @@ azd deploy     # Applications only
 ```
 
 ### Option 3: CI/CD Pipeline
+
 - GitHub Actions workflow included
 - Federated authentication
 - Multi-environment support
 
 ## 🔒 Security & Best Practices
 
-### ✅ Implemented Security Features:
+### ✅ Implemented Security Features
+
 - **Managed Identity** - Passwordless authentication between services
 - **RBAC** - Role-based access control for Key Vault access
 - **Secret Management** - All secrets stored in Azure Key Vault
 - **Container Security** - Non-root user, health checks, vulnerability scanning
 - **Network Security** - HTTPS only, CORS configured
 
-### ✅ Best Practices Followed:
+### ✅ Best Practices Followed
+
 - **Infrastructure as Code** - All resources defined in Bicep
 - **Azure Verified Modules** - Using official Microsoft modules where available
 - **Resource Naming** - Consistent naming with environment prefixes
@@ -119,14 +133,16 @@ azd deploy     # Applications only
 
 ## 📊 Cost Estimation
 
-### Development Environment (Scale-to-Zero):
+### Development Environment (Scale-to-Zero)
+
 - Container Apps: $0-5/month
 - Static Web Apps: Free tier
 - Key Vault: $1/month
 - Monitoring: $2-5/month
 - **Total: ~$8-16/month**
 
-### Production Environment:
+### Production Environment
+
 - Container Apps: $20-50/month  
 - Static Web Apps: $9/month
 - Key Vault: $3/month
@@ -135,20 +151,23 @@ azd deploy     # Applications only
 
 ## ✅ Validation Results
 
-### Build Validation:
+### Build Validation
+
 - ✅ .NET backend builds successfully (Release mode)
 - ✅ React frontend builds successfully (Production bundle)
 - ✅ Bicep templates compile without errors
 - ✅ Docker configuration validated
 - ✅ All dependencies resolved
 
-### Template Validation:
+### Template Validation
+
 - ✅ Main Bicep template: No errors, warnings only for unused parameters
 - ✅ Container App module: Compiles successfully
 - ✅ Parameter files: Valid JSON structure
 - ✅ Azure naming conventions: Follows best practices
 
-### Functionality Testing:
+### Functionality Testing
+
 - ✅ Environment configuration works
 - ✅ Build hooks execute properly
 - ✅ Health checks configured
@@ -194,3 +213,25 @@ The system is ready for immediate deployment. Users can:
 ✅ **Official documentation verified** - All syntax and configurations verified against Microsoft docs
 
 The implementation exceeds the original requirements by providing a production-ready, secure, and cost-effective Azure deployment solution with comprehensive documentation and automation.
+
+## 🆕 MVP Social Links Harvesting (2025-09-17)
+
+### What Changed
+
+- Extended backend author discovery to retrieve social links from MVP profiles and harvest actual content.
+- Blog posts are collected via RSS/Atom discovery (no external keys). YouTube videos are collected via public channel/user/handle feeds.
+- The endpoint `GET /api/contentdiscovery/author?name=` now returns:
+  - `mvp`: profile validation and profile URL
+  - `sources`: aggregated recent items from blogs and YouTube with titles and URLs
+
+### Files Touched
+
+- `Services/ContentDiscoveryKernelService.cs`: Added RSS/Atom + YouTube feed harvesting and helpers.
+- `Controllers/ContentDiscoveryController.cs`: Uses the service method and returns aggregated sources.
+- `Program.cs`: Registers a default HttpClient for outbound requests.
+
+### Notes
+
+- YouTube feed parsing does not require the YouTube Data API; it uses the public Atom feeds.
+- Blog feed discovery attempts HTML `link rel="alternate" type="application/rss+xml|atom+xml"` tags and common feed paths.
+- Accessibility: Video sources include a captions note when applicable; general content keeps WCAG considerations.

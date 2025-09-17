@@ -145,6 +145,8 @@ builder.Services.AddSingleton<MvpDirectoryPlugin>();
 builder.Services.AddHttpClient<MicrosoftLearnMCPPlugin>();
 builder.Services.AddHttpClient<BraveSearchPlugin>();
 builder.Services.AddHttpClient<MvpDirectoryPlugin>();
+// Default HttpClient factory for general outbound calls (RSS/Atom discovery, etc.)
+builder.Services.AddHttpClient();
 
 // Register application services
 builder.Services.AddScoped<ContentDiscoveryKernelService>();

@@ -2,6 +2,7 @@ using Microsoft.SemanticKernel;
 using System.ComponentModel;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text;
 
 namespace SemanticKernel.ContentDiscovery.Plugins;
 
@@ -15,6 +16,7 @@ public sealed class MvpDirectoryPlugin
     private readonly HttpClient _http;
     private readonly ILogger<MvpDirectoryPlugin> _logger;
     private readonly BraveSearchPlugin _brave;
+    private const string CommunityLeadersSearchUrl = "https://mavenapi-prod.azurewebsites.net/api/CommunityLeaders/search/";
 
     public MvpDirectoryPlugin(HttpClient http, ILogger<MvpDirectoryPlugin> logger, BraveSearchPlugin brave)
     {
@@ -31,6 +33,24 @@ public sealed class MvpDirectoryPlugin
 
         try
         {
+            // 1) Preferred: Use Community Leaders (Maven) API to retrieve userProfileIdentifier
+            string? profileUrl = null; string? candidateName = null; string? userProfileIdentifier = null; bool foundViaApi = false;
+            try
+            {
+                var apiResult = await QueryCommunityLeadersApiAsync(name);
+                if (apiResult is not null && !string.IsNullOrWhiteSpace(apiResult.UserProfileIdentifier))
+                {
+                    candidateName = apiResult.DisplayName ?? name;
+                    userProfileIdentifier = apiResult.UserProfileIdentifier;
+                    profileUrl = $"https://mvp.microsoft.com/MVP/profile/{userProfileIdentifier}";
+                    foundViaApi = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex, "Community Leaders API lookup failed, will try HTML/search fallbacks for {Name}", name);
+            }
+
             // Attempt multiple search URL variants since site markup can change
             var searchUrls = new[]
             {
@@ -38,36 +58,38 @@ public sealed class MvpDirectoryPlugin
                 $"https://mvp.microsoft.com/en-US/search?query={Uri.EscapeDataString(name)}"
             };
 
-            string? profileUrl = null;
-            foreach (var searchUrl in searchUrls)
+            // 2) If API didn't resolve, try HTML search results page to find GUID-based profile URL
+            if (string.IsNullOrEmpty(profileUrl))
             {
-                try
+                foreach (var searchUrl in searchUrls)
                 {
-                    using var req = new HttpRequestMessage(HttpMethod.Get, searchUrl);
-                    req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
-                    using var resp = await _http.SendAsync(req);
-                    var html = await resp.Content.ReadAsStringAsync();
+                    try
+                    {
+                        using var req = new HttpRequestMessage(HttpMethod.Get, searchUrl);
+                        req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
+                        using var resp = await _http.SendAsync(req);
+                        var html = await resp.Content.ReadAsStringAsync();
 
-                    // Prefer strong GUID-based match (relative)
-                    var match = Regex.Match(html, @"/en-US/MVP/profile/[a-f0-9\-]{36}", RegexOptions.IgnoreCase);
-                    if (!match.Success)
-                    {
-                        // Absolute URL fallback in page content
-                        match = Regex.Match(html, @"https://mvp\.microsoft\.com/en-US/MVP/profile/[a-f0-9\-]{36}", RegexOptions.IgnoreCase);
+                        // Prefer strong GUID-based match (relative)
+                        var match = Regex.Match(html, @"/en-US/MVP/profile/[a-f0-9\-]{36}", RegexOptions.IgnoreCase);
+                        if (!match.Success)
+                        {
+                            // Absolute URL fallback in page content
+                            match = Regex.Match(html, @"https://mvp\.microsoft\.com/en-US/MVP/profile/[a-f0-9\-]{36}", RegexOptions.IgnoreCase);
+                        }
+                        if (match.Success)
+                        {
+                            var val = match.Value;
+                            profileUrl = val.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? val : $"https://mvp.microsoft.com{val}";
+                            break;
+                        }
                     }
-                    if (match.Success)
-                    {
-                        var val = match.Value;
-                        profileUrl = val.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? val : $"https://mvp.microsoft.com{val}";
-                        break;
-                    }
+                    catch { /* try next */ }
                 }
-                catch { /* try next */ }
             }
 
 
-
-            // If still not found, use Brave web search to find the MVP profile URL
+            // 3) If still not found, use Brave web search to find the MVP profile URL
             if (string.IsNullOrEmpty(profileUrl))
             {
                 try
@@ -107,7 +129,8 @@ public sealed class MvpDirectoryPlugin
             var profileHtml = await presp.Content.ReadAsStringAsync();
 
             // Verify the requested name appears on the profile page to reduce false positives
-            if (!NameAppearsOnProfile(profileHtml, name))
+            // If the profile was found via the official API by identifier, trust it and skip strict name verification.
+            if (!foundViaApi && !NameAppearsOnProfile(profileHtml, name) && (string.IsNullOrWhiteSpace(candidateName) || !NameAppearsOnProfile(profileHtml, candidateName)))
             {
                 _logger.LogInformation("Name '{Name}' did not appear on profile page at {Url}", name, profileUrl);
                 return JsonSerializer.Serialize(new { IsMvp = false, Query = name, CandidateProfileUrl = profileUrl, Links = Array.Empty<object>(), Reason = "Profile name mismatch" }, new JsonSerializerOptions { WriteIndented = true });
@@ -119,8 +142,10 @@ public sealed class MvpDirectoryPlugin
                 IsMvp = true,
                 Name = name,
                 ProfileUrl = profileUrl,
+                UserProfileIdentifier = userProfileIdentifier,
+                CandidateName = candidateName,
                 Links = links,
-                Source = "MVP Directory"
+                Source = string.IsNullOrWhiteSpace(candidateName) ? "MVP Directory" : "Maven Community Leaders API"
             };
             return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
         }
@@ -130,6 +155,114 @@ public sealed class MvpDirectoryPlugin
             return JsonSerializer.Serialize(new { IsMvp = (bool?)null, Name = name, Error = "Lookup failed" }, new JsonSerializerOptions { WriteIndented = true });
         }
     }
+
+    private sealed class CommunityLeaderResult
+    {
+        public string? UserProfileIdentifier { get; init; }
+        public string? DisplayName { get; init; }
+        public string? FirstName { get; init; }
+        public string? LastName { get; init; }
+    }
+
+    private async Task<CommunityLeaderResult?> QueryCommunityLeadersApiAsync(string name)
+    {
+        // Construct minimal payload as observed
+        var payload = new
+        {
+            searchKey = name,
+            academicInstitution = "",
+            program = new[] { "MVP" },
+            countryRegionList = Array.Empty<string>(),
+            academicCountryRegionList = Array.Empty<string>(),
+            industryFocusList = Array.Empty<string>(),
+            languagesList = Array.Empty<string>(),
+            milestonesList = Array.Empty<string>(),
+            stateProvinceList = Array.Empty<string>(),
+            technicalExpertiseList = Array.Empty<string>(),
+            technologyFocusAreaGroupList = Array.Empty<string>(),
+            technologyFocusAreaList = Array.Empty<string>(),
+            pageIndex = 1,
+            pageSize = 3
+        };
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, CommunityLeadersSearchUrl)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
+        };
+        req.Headers.UserAgent.ParseAdd("ContentDiscovery/1.0");
+
+        using var resp = await _http.SendAsync(req);
+        resp.EnsureSuccessStatusCode();
+        var json = await resp.Content.ReadAsStringAsync();
+
+        // Extract userProfileIdentifier with resilient parsing
+        var candidates = new List<CommunityLeaderResult>();
+        using var doc = JsonDocument.Parse(json);
+        CollectCandidates(doc.RootElement, candidates);
+        if (candidates.Count == 0) return null;
+
+        // Choose best by name match score
+        var target = Normalize(name);
+        CommunityLeaderResult? best = null; int bestScore = int.MinValue;
+        foreach (var c in candidates)
+        {
+            var display = !string.IsNullOrWhiteSpace(c.DisplayName) ? c.DisplayName :
+                (!string.IsNullOrWhiteSpace(c.FirstName) || !string.IsNullOrWhiteSpace(c.LastName) ? ($"{c.FirstName} {c.LastName}").Trim() : null);
+            int score = 0;
+            if (!string.IsNullOrWhiteSpace(display))
+            {
+                var cand = Normalize(display!);
+                if (cand == target) score = 100;
+                else
+                {
+                    // token overlap
+                    var t1 = target.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
+                    var t2 = cand.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
+                    var overlap = t1.Intersect(t2).Count();
+                    score = overlap * 10 - Math.Abs(t2.Count - t1.Count);
+                }
+            }
+            if (score > bestScore)
+            {
+                bestScore = score; best = c;
+            }
+        }
+        return best;
+    }
+
+    private static void CollectCandidates(JsonElement element, List<CommunityLeaderResult> acc)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            string? upi = null; string? display = null; string? first = null; string? last = null;
+            foreach (var p in element.EnumerateObject())
+            {
+                var n = p.Name;
+                if (upi is null && EqualsIgnoreCase(n, "userProfileIdentifier")) upi = p.Value.GetString();
+                else if (display is null && (EqualsIgnoreCase(n, "displayName") || EqualsIgnoreCase(n, "fullName") || EqualsIgnoreCase(n, "name"))) display = p.Value.GetString();
+                else if (first is null && EqualsIgnoreCase(n, "firstName")) first = p.Value.GetString();
+                else if (last is null && EqualsIgnoreCase(n, "lastName")) last = p.Value.GetString();
+            }
+            if (!string.IsNullOrWhiteSpace(upi))
+            {
+                acc.Add(new CommunityLeaderResult { UserProfileIdentifier = upi, DisplayName = display, FirstName = first, LastName = last });
+            }
+
+            // Recurse into properties
+            foreach (var p in element.EnumerateObject())
+            {
+                CollectCandidates(p.Value, acc);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var e in element.EnumerateArray()) CollectCandidates(e, acc);
+        }
+    }
+
+    private static bool EqualsIgnoreCase(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    private static string Normalize(string s)
+        => string.Join(' ', Regex.Split(s.Trim(), "\\s+").Select(x => x.ToLowerInvariant()));
 
     private static List<object> ExtractLinks(string html)
     {
@@ -177,44 +310,44 @@ public sealed class MvpDirectoryPlugin
     private static bool NameAppearsOnProfile(string html, string name)
     {
         if (string.IsNullOrWhiteSpace(html) || string.IsNullOrWhiteSpace(name)) return false;
-        
+
         var cleanedName = name.Trim();
         var tokens = Regex.Split(cleanedName, @"\s+")
             .Where(t => t.Length >= 2)
             .Select(t => t.ToLowerInvariant())
             .ToList();
-            
+
         if (tokens.Count == 0) return false;
-        
+
         var lower = html.ToLowerInvariant();
-        
+
         // Enhanced name matching strategies
-        
+
         // Strategy 1: Exact full name match (case insensitive)
         if (lower.Contains(cleanedName.ToLowerInvariant()))
         {
             return true;
         }
-        
+
         // Strategy 2: First and last name exact match
         if (tokens.Count >= 2)
         {
             var firstName = tokens[0];
             var lastName = tokens[tokens.Count - 1];
-            
+
             // Look for "FirstName LastName" or "LastName, FirstName" patterns
             var firstLastPattern = $"{firstName} {lastName}";
             var lastFirstPattern = $"{lastName}, {firstName}";
             var lastFirstPattern2 = $"{lastName} {firstName}";
-            
-            if (lower.Contains(firstLastPattern) || 
-                lower.Contains(lastFirstPattern) || 
+
+            if (lower.Contains(firstLastPattern) ||
+                lower.Contains(lastFirstPattern) ||
                 lower.Contains(lastFirstPattern2))
             {
                 return true;
             }
         }
-        
+
         // Strategy 3: Fuzzy matching - require most tokens to appear
         if (tokens.Count >= 3)
         {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence, Variants, useReducedMotion } from 'framer-motion';
 
 interface LearnMascotProps {
   message?: string;
@@ -20,6 +20,8 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentMessage, setCurrentMessage] = useState(message);
+  const prefersReducedMotion = useReducedMotion();
+  const [isInteracting, setIsInteracting] = useState(false); // hover or focus
 
   // Contextual messages based on help context
   const contextualMessages = {
@@ -198,6 +200,8 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
           animate={isAnimating ? "animate" : "initial"}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
+          onHoverStart={() => setIsInteracting(true)}
+          onHoverEnd={() => setIsInteracting(false)}
           role="button"
           tabIndex={0}
           aria-label="Microsoft Learn Mascot assistant - Click for help"
@@ -206,6 +210,8 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               handleMascotClick();
             }
           }}
+          onFocus={() => setIsInteracting(true)}
+          onBlur={() => setIsInteracting(false)}
         >
           {/* Microsoft Learn Mascot body - Modern minimalist design */}
           <div
@@ -234,21 +240,76 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               }}
             />
             
-            {/* Arms - gray simple lines */}
-            <div
+            {/* LEFT ARM (waves on hover/focus) */}
+            <motion.div
+              aria-hidden
               style={{
                 position: 'absolute',
                 left: '8%',
                 top: '50%',
-                width: '15%',
-                height: '3px',
-                background: 'linear-gradient(to right, #666666, #888888)',
-                borderRadius: '2px',
-                transform: 'rotate(-20deg)',
+                width: '16%',
+                height: '10%',
                 transformOrigin: 'right center',
                 zIndex: 1
               }}
-            />
+              initial={{ rotate: -20 }}
+              animate={
+                prefersReducedMotion
+                  ? { rotate: -20 }
+                  : isInteracting
+                    ? { rotate: [-15, -40, -15] }
+                    : { rotate: -20 }
+              }
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : isInteracting
+                    ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.2 }
+              }
+            >
+              {/* upper arm line */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: '50%',
+                  width: '100%',
+                  height: '3px',
+                  background: 'linear-gradient(to right, #666666, #888888)',
+                  borderRadius: '2px',
+                  transform: 'translateY(-50%)'
+                }}
+              />
+              {/* hand (waving) */}
+              <motion.div
+                style={{
+                  position: 'absolute',
+                  right: '-3%',
+                  top: '50%',
+                  width: '10%',
+                  height: '10%',
+                  background: 'radial-gradient(circle at 30% 30%, #9aa0a6, #6b7280)',
+                  borderRadius: '50%',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.25)'
+                }}
+                initial={{ rotate: 0 }}
+                animate={
+                  prefersReducedMotion
+                    ? { rotate: 0 }
+                    : isInteracting
+                      ? { rotate: [0, 20, 0, -10, 0] }
+                      : { rotate: 0 }
+                }
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : isInteracting
+                      ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 0.1 }
+                      : { duration: 0.2 }
+                }
+              />
+            </motion.div>
             <div
               style={{
                 position: 'absolute',
@@ -318,37 +379,56 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               }}
             />
 
-            {/* Messenger bag/satchel - brown/tan */}
+            {/* Book in right hand */}
             <div
+              aria-hidden
               style={{
                 position: 'absolute',
-                left: '55%',
+                right: '1.5%',
                 top: '42%',
-                width: '18%',
-                height: '25%',
-                background: 'linear-gradient(135deg, #D2B48C, #CD853F)',
+                width: '16%',
+                height: '22%',
+                background: 'linear-gradient(135deg, #E7CFA4, #C9973E)',
                 borderRadius: '4px',
                 boxShadow: '0 3px 8px rgba(0,0,0,0.15)',
                 border: '1px solid #B8860B',
+                transform: 'rotate(10deg)',
+                transformOrigin: 'center',
                 zIndex: 3
               }}
             />
-            
-            {/* Bag strap */}
+            {/* Book spine */}
             <div
+              aria-hidden
               style={{
                 position: 'absolute',
-                left: '45%',
-                top: '35%',
-                width: '2px',
-                height: '25%',
-                background: 'linear-gradient(to bottom, #8B4513, #A0522D)',
-                borderRadius: '1px',
-                transform: 'rotate(25deg)',
-                transformOrigin: 'top center',
-                zIndex: 2
+                right: '13%',
+                top: '43%',
+                width: '2%',
+                height: '20%',
+                background: 'linear-gradient(180deg, #B8860B, #8B5A2B)',
+                borderRadius: '2px',
+                transform: 'rotate(10deg)',
+                zIndex: 3
               }}
             />
+
+            {/* Right hand gripping book */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '4%',
+                top: '49%',
+                width: '6%',
+                height: '6%',
+                background: 'radial-gradient(circle at 30% 30%, #9aa0a6, #6b7280)',
+                borderRadius: '50%',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.25)',
+                zIndex: 4
+              }}
+            />
+            {/* Left hand & pen removed; replaced by waving animation above */}
           </div>
           
           {/* Round glasses - key feature of the new design */}

@@ -56,3 +56,8 @@ hooks:
       Write-Host "API URL: $env:API_URI"
       Write-Host "Health Check: $env:API_URI/health"
     continueOnError: true
+
+workflows:
+  up:
+    - azd: provision
+    - azd: deploy --service web
