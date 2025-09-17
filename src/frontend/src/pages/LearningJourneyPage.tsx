@@ -389,13 +389,22 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
           </div>
           <div className={styles.formField}>
             <Label htmlFor="language">Language</Label>
-            <Input 
+            <Dropdown 
               id="language"
-              value={language} 
-              onChange={(e, data) => setLanguage(data.value)}
+              value={language}
+              selectedOptions={[language]}
+              onOptionSelect={(e, data) => setLanguage(data.optionValue || 'en')}
               size={controlSize as any}
-              style={hasMotorSupport ? { minHeight: 44 } : undefined}
-            />
+            >
+              <Option value="en">English</Option>
+              <Option value="es">Spanish</Option>
+              <Option value="fr">French</Option>
+              <Option value="de">German</Option>
+              <Option value="ja">Japanese</Option>
+              <Option value="pt">Portuguese</Option>
+              <Option value="zh">Chinese (Simplified)</Option>
+              <Option value="hi">Hindi</Option>
+            </Dropdown>
           </div>
           <div className={styles.formField}>
             <Label htmlFor="currentLevel">Current level</Label>
@@ -688,6 +697,65 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                       </div>
                     )}
 
+                    {/* Phase-specific Learning Resources - Inside the phase card */}
+                    <div style={{ marginTop: tokens.spacingVerticalL }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tokens.spacingVerticalS }}>
+                        <Title3 style={{ color: tokens.colorBrandForeground1 }}>📖 Learning Resources for {result.learningJourney.phases[activePhase]?.phase}</Title3>
+                        <Button
+                          appearance={showSources ? 'primary' : 'secondary'}
+                          icon={<BookInformationFilled />}
+                          onClick={() => setShowSources(!showSources)}
+                          size="small"
+                        >
+                          {showSources ? 'Hide' : 'Show'} ({getPhaseRelevantResources(activePhase).length})
+                        </Button>
+                      </div>
+                      
+                      {showSources && (
+                        <div style={{ display: 'grid', gap: tokens.spacingVerticalS, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', marginBottom: tokens.spacingVerticalM }}>
+                          {getPhaseRelevantResources(activePhase).map((source, i) => (
+                            <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard} style={{ padding: tokens.spacingVerticalS }}>
+                              <CardHeader
+                                header={<Text weight="semibold" size={200} style={{ color: tokens.colorBrandForeground1 }}>📚 {source.title}</Text>}
+                                description={<Text size={100} style={{ lineHeight: '1.3' }}>{source.description}</Text>}
+                              />
+                              <CardFooter>
+                                <div style={{ display: 'flex', gap: tokens.spacingHorizontalXS, alignItems: 'center', flexWrap: 'wrap' }}>
+                                  <Button 
+                                    as="a"
+                                    href={source.url} 
+                                    target="_blank" 
+                                    rel="noreferrer"
+                                    appearance="primary"
+                                    icon={<PlayFilled />}
+                                    size="small"
+                                  >
+                                    Learn
+                                  </Button>
+                                  {hasHearingSupport && (
+                                    <Button 
+                                      appearance="subtle"
+                                      icon={<SpeakerMuteFilled />}
+                                      onClick={() => speakText(`${source.title}. ${source.description}`)}
+                                      size="small"
+                                    />
+                                  )}
+                                  <Badge appearance="outline" size="small">
+                                    {source.source}
+                                  </Badge>
+                                </div>
+                              </CardFooter>
+                            </Card>
+                          ))}
+                          {getPhaseRelevantResources(activePhase).length === 0 && (
+                            <Text style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
+                              No specific resources found for this phase. Check the complete resources list below.
+                            </Text>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     {/* Action Buttons */}
                     <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalXL : tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL, flexWrap: 'wrap' }}>
                       <Button
@@ -730,7 +798,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               </Card>
             )}
 
-            {/* Phase Navigation with Learning Resources */}
+            {/* Phase Navigation */}
             <div style={{ marginBottom: tokens.spacingVerticalL }}>
               <Title3>🧭 Navigate Phases</Title3>
               <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalM : tokens.spacingHorizontalS, flexWrap: 'wrap' }}>
@@ -749,65 +817,6 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                     {getPhaseIcon(phase.phase)} {phase.phase}
                   </Button>
                 ))}
-              </div>
-              
-              {/* Phase-specific Learning Resources */}
-              <div style={{ marginTop: tokens.spacingVerticalM }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tokens.spacingVerticalS }}>
-                  <Title3>📖 Learning Resources for {result.learningJourney.phases[activePhase]?.phase}</Title3>
-                  <Button
-                    appearance={showSources ? 'primary' : 'secondary'}
-                    icon={<BookInformationFilled />}
-                    onClick={() => setShowSources(!showSources)}
-                    size="small"
-                  >
-                    {showSources ? 'Hide' : 'Show'} ({getPhaseRelevantResources(activePhase).length})
-                  </Button>
-                </div>
-                
-                {showSources && (
-                  <div style={{ display: 'grid', gap: tokens.spacingVerticalS, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
-                    {getPhaseRelevantResources(activePhase).map((source, i) => (
-                      <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard} style={{ padding: tokens.spacingVerticalS }}>
-                        <CardHeader
-                          header={<Text weight="semibold" size={200} style={{ color: tokens.colorBrandForeground1 }}>📚 {source.title}</Text>}
-                          description={<Text size={100} style={{ lineHeight: '1.3' }}>{source.description}</Text>}
-                        />
-                        <CardFooter>
-                          <div style={{ display: 'flex', gap: tokens.spacingHorizontalXS, alignItems: 'center', flexWrap: 'wrap' }}>
-                            <Button 
-                              as="a"
-                              href={source.url} 
-                              target="_blank" 
-                              rel="noreferrer"
-                              appearance="primary"
-                              icon={<PlayFilled />}
-                              size="small"
-                            >
-                              Learn
-                            </Button>
-                            {hasHearingSupport && (
-                              <Button 
-                                appearance="subtle"
-                                icon={<SpeakerMuteFilled />}
-                                onClick={() => speakText(`${source.title}. ${source.description}`)}
-                                size="small"
-                              />
-                            )}
-                            <Badge appearance="outline" size="small">
-                              {source.source}
-                            </Badge>
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    ))}
-                    {getPhaseRelevantResources(activePhase).length === 0 && (
-                      <Text style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
-                        No specific resources found for this phase. Check the complete resources list below.
-                      </Text>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
 
