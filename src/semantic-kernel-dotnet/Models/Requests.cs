@@ -169,3 +169,120 @@ public class QuizValidationRequest
     [JsonPropertyName("language")]
     public string? Language { get; set; } = "en";
 }
+
+/// <summary>
+/// Request for contextual learning hints from the AI companion
+/// </summary>
+public class ContextualHintRequest
+{
+    [JsonPropertyName("currentContext")]
+    public string CurrentContext { get; set; } = string.Empty;
+
+    [JsonPropertyName("learningStyle")]
+    public string? LearningStyle { get; set; } = "mixed";
+
+    [JsonPropertyName("comfortLevel")]
+    public string? ComfortLevel { get; set; } = "moderate";
+
+    [JsonPropertyName("timeSpent")]
+    public int TimeSpent { get; set; } = 5;
+
+    [JsonPropertyName("accessibilityNeeds")]
+    public string? AccessibilityNeeds { get; set; } = "";
+}
+
+/// <summary>
+/// Request for learning pattern analysis and personalization
+/// </summary>
+public class LearningPatternRequest
+{
+    [JsonPropertyName("interactionHistory")]
+    public string InteractionHistory { get; set; } = string.Empty;
+
+    [JsonPropertyName("topic")]
+    public string? Topic { get; set; } = "general";
+
+    [JsonPropertyName("accessibilityNeeds")]
+    public string? AccessibilityNeeds { get; set; } = "";
+
+    [JsonPropertyName("language")]
+    public string? Language { get; set; } = "en";
+}
+
+/// <summary>
+/// Request for accessibility analysis of content
+/// </summary>
+public class AccessibilityAnalysisRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("accessibilityNeeds")]
+    public string? AccessibilityNeeds { get; set; } = "";
+
+    [JsonPropertyName("contentType")]
+    public string? ContentType { get; set; } = "mixed";
+
+    [JsonPropertyName("targetLevel")]
+    public string? TargetLevel { get; set; } = "AA";
+}
+
+/// <summary>
+/// Request for learning wellness monitoring
+/// </summary>
+public class WellnessMonitoringRequest
+{
+    [JsonPropertyName("sessionData")]
+    public string? SessionData { get; set; } = "{}";
+
+    [JsonPropertyName("energyLevel")]
+    public int EnergyLevel { get; set; } = 7;
+
+    [JsonPropertyName("stressIndicators")]
+    public string? StressIndicators { get; set; } = "";
+
+    [JsonPropertyName("environmentFactors")]
+    public string? EnvironmentFactors { get; set; } = "";
+
+    [JsonPropertyName("timePreferences")]
+    public string? TimePreferences { get; set; } = "";
+}
+
+/// <summary>
+/// Request for personalized encouragement generation
+/// </summary>
+public class EncouragementRequest
+{
+    [JsonPropertyName("emotionalState")]
+    public string? EmotionalState { get; set; } = "neutral";
+
+    [JsonPropertyName("recentProgress")]
+    public string? RecentProgress { get; set; } = "";
+
+    [JsonPropertyName("personalGoals")]
+    public string? PersonalGoals { get; set; } = "";
+
+    [JsonPropertyName("learningStreak")]
+    public string? LearningStreak { get; set; } = "";
+
+    [JsonPropertyName("culturalBackground")]
+    public string? CulturalBackground { get; set; } = "general";
+}
+
+/// <summary>
+/// Request for learning environment optimization
+/// </summary>
+public class EnvironmentOptimizationRequest
+{
+    [JsonPropertyName("currentEnvironment")]
+    public string? CurrentEnvironment { get; set; } = "{}";
+
+    [JsonPropertyName("accessibilityProfile")]
+    public string? AccessibilityProfile { get; set; } = "";
+
+    [JsonPropertyName("sessionDuration")]
+    public int SessionDuration { get; set; } = 60;
+
+    [JsonPropertyName("energyLevel")]
+    public int EnergyLevel { get; set; } = 7;
+}

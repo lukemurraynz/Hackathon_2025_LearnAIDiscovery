@@ -142,6 +142,11 @@ builder.Services.AddSingleton<MicrosoftLearnMCPPlugin>();
 builder.Services.AddSingleton<BraveSearchPlugin>();
 builder.Services.AddSingleton<MvpDirectoryPlugin>();
 
+// Add new agentic plugins for enhanced learning experience
+builder.Services.AddSingleton<AdaptiveLearningAgentPlugin>();
+builder.Services.AddSingleton<AccessibilityIntelligencePlugin>();
+builder.Services.AddSingleton<LearningCompanionPlugin>();
+
 // Add HttpClient for MCP plugin
 builder.Services.AddHttpClient<MicrosoftLearnMCPPlugin>();
 builder.Services.AddHttpClient<BraveSearchPlugin>();
@@ -171,6 +176,11 @@ using (var scope = app.Services.CreateScope())
     var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
     var bravePlugin = scope.ServiceProvider.GetRequiredService<BraveSearchPlugin>();
     var mvpPlugin = scope.ServiceProvider.GetRequiredService<MvpDirectoryPlugin>();
+    
+    // Register new agentic plugins
+    var adaptiveLearningPlugin = scope.ServiceProvider.GetRequiredService<AdaptiveLearningAgentPlugin>();
+    var accessibilityPlugin = scope.ServiceProvider.GetRequiredService<AccessibilityIntelligencePlugin>();
+    var companionPlugin = scope.ServiceProvider.GetRequiredService<LearningCompanionPlugin>();
 
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
@@ -178,6 +188,11 @@ using (var scope = app.Services.CreateScope())
     kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
     kernel.Plugins.AddFromObject(bravePlugin, "BraveSearch");
     kernel.Plugins.AddFromObject(mvpPlugin, "MvpDirectory");
+    
+    // Register agentic plugins for enhanced learning experience
+    kernel.Plugins.AddFromObject(adaptiveLearningPlugin, "AdaptiveLearning");
+    kernel.Plugins.AddFromObject(accessibilityPlugin, "AccessibilityIntelligence");
+    kernel.Plugins.AddFromObject(companionPlugin, "LearningCompanion");
 }
 
 // Configure the HTTP request pipeline
