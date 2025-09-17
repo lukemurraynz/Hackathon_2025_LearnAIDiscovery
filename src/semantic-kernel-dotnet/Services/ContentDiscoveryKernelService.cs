@@ -2043,9 +2043,10 @@ public sealed class ContentDiscoveryKernelService
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\\s+", " ").Trim();
 
         // Limit length to reasonable display size
-        if (cleaned.Length > 300)
+        const int MaxDescriptionLength = 300;
+        if (cleaned.Length > MaxDescriptionLength)
         {
-            cleaned = cleaned.Substring(0, 297) + "...";
+            cleaned = cleaned.Substring(0, MaxDescriptionLength - 3) + "...";
         }
 
         return cleaned;
