@@ -49,6 +49,9 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<LearningJourneyResponse | null>(null);
+  const [activePhase, setActivePhase] = React.useState(0);
+  const [completedPhases, setCompletedPhases] = React.useState<number[]>([]);
+  const [showSources, setShowSources] = React.useState(false);
 
   const toggleAcc = (need: string) => {
     setAccessibilityNeeds((prev) => prev.includes(need) ? prev.filter(n => n !== need) : [...prev, need]);
@@ -58,6 +61,8 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     setLoading(true);
     setError(null);
     setResult(null);
+    setActivePhase(0);
+    setCompletedPhases([]);
     try {
       const res = await axios.post('/api/contentdiscovery/learning-journey', {
         topic,
@@ -78,6 +83,43 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     } finally {
       setLoading(false);
     }
+  };
+
+  const markPhaseCompleted = (phaseIndex: number) => {
+    if (!completedPhases.includes(phaseIndex)) {
+      setCompletedPhases(prev => [...prev, phaseIndex]);
+    }
+    // Auto-advance to next phase if available
+    if (result && phaseIndex < result.learningJourney.phases.length - 1) {
+      setActivePhase(phaseIndex + 1);
+    }
+  };
+
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.8;
+      utterance.pitch = 1;
+      speechSynthesis.speak(utterance);
+    }
+  };
+
+  const hasHearingSupport = accessibilityNeeds.includes('hearing');
+  const hasVisualSupport = accessibilityNeeds.includes('visual');
+
+  const getPhaseIcon = (phase: string) => {
+    switch (phase.toLowerCase()) {
+      case 'foundation': return '🏗️';
+      case 'skill building': return '⚡';
+      case 'mastery': return '🎯';
+      default: return '📚';
+    }
+  };
+
+  const getPhaseColor = (phaseIndex: number) => {
+    if (completedPhases.includes(phaseIndex)) return '#28a745'; // Green for completed
+    if (phaseIndex === activePhase) return '#007bff'; // Blue for active
+    return '#6c757d'; // Gray for future
   };
 
   return (
@@ -151,55 +193,444 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
 
       {result && (
         <div style={{ marginTop: 24 }}>
-          <h3>Plan</h3>
-          <p><strong>Topic:</strong> {result.learningJourney.topic}</p>
-          <p><strong>Time:</strong> {result.learningJourney.totalEstimatedTime} | <strong>Confidence:</strong> {result.learningJourney.confidenceLevel}</p>
-          {result.learningJourney.prerequisites.length > 0 && (
-            <div>
-              <strong>Prerequisites:</strong>
-              <ul>{result.learningJourney.prerequisites.map((p,i) => <li key={i}>{p}</li>)}</ul>
+          {/* Journey Overview */}
+          <div style={{ 
+            background: hasVisualSupport ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f8f9fa',
+            color: hasVisualSupport ? 'white' : 'black',
+            padding: '20px', 
+            borderRadius: '12px', 
+            marginBottom: '24px',
+            border: hasVisualSupport ? '3px solid #ffd700' : '1px solid #ddd'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.5em' }}>📋 {result.learningJourney.topic}</h3>
+                <p style={{ margin: '8px 0 0 0', opacity: 0.9 }}>
+                  ⏱️ {result.learningJourney.totalEstimatedTime} • 
+                  🎯 Confidence: {result.learningJourney.confidenceLevel}
+                </p>
+              </div>
+              {hasHearingSupport && (
+                <button 
+                  onClick={() => speakText(`Learning journey for ${result.learningJourney.topic}. Duration: ${result.learningJourney.totalEstimatedTime}. Confidence level: ${result.learningJourney.confidenceLevel}`)}
+                  style={{ 
+                    background: 'rgba(255,255,255,0.2)', 
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: hasVisualSupport ? 'white' : 'black',
+                    padding: '8px 12px', 
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                  title="Read overview aloud"
+                >
+                  🔊 Speak
+                </button>
+              )}
             </div>
-          )}
-          <div>
-            {result.learningJourney.phases.map((ph, idx) => (
-              <section key={idx} style={{ border: '1px solid #ddd', padding: 12, borderRadius: 8, marginBottom: 12 }}>
-                <h4>{ph.phase} ({ph.difficultyRange})</h4>
-                <p>Estimated: {ph.estimatedDuration}</p>
-                {ph.learningObjectives.length > 0 && (
-                  <>
-                    <strong>Objectives</strong>
-                    <ul>{ph.learningObjectives.map((o,i) => <li key={i}>{o}</li>)}</ul>
-                  </>
-                )}
-                {ph.contentTypes.length > 0 && (
-                  <>
-                    <strong>Content types</strong>
-                    <ul>{ph.contentTypes.map((c,i) => <li key={i}>{c}</li>)}</ul>
-                  </>
-                )}
-                {ph.assessmentMethods.length > 0 && (
-                  <>
-                    <strong>Assessments</strong>
-                    <ul>{ph.assessmentMethods.map((a,i) => <li key={i}>{a}</li>)}</ul>
-                  </>
-                )}
-                {ph.accessibilityFeatures.length > 0 && (
-                  <>
-                    <strong>Accessibility</strong>
-                    <ul>{ph.accessibilityFeatures.map((a,i) => <li key={i}>{a}</li>)}</ul>
-                  </>
-                )}
-              </section>
-            ))}
           </div>
-          {result.sources.length > 0 && (
-            <div>
-              <h3>Sources</h3>
-              <ul>
-                {result.sources.map((s, i) => (
-                  <li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> – {s.source}</li>
+
+          {/* Progress Bar */}
+          <div style={{ marginBottom: '24px' }}>
+            <h4>📊 Your Progress</h4>
+            <div style={{ 
+              display: 'flex', 
+              gap: '8px', 
+              marginBottom: '12px',
+              padding: hasVisualSupport ? '12px' : '8px',
+              background: hasVisualSupport ? '#f0f8ff' : 'transparent',
+              borderRadius: hasVisualSupport ? '8px' : '0',
+              border: hasVisualSupport ? '2px dashed #007bff' : 'none'
+            }}>
+              {result.learningJourney.phases.map((phase, idx) => (
+                <div key={idx} style={{ flex: 1, textAlign: 'center' }}>
+                  <div style={{
+                    width: '100%',
+                    height: hasVisualSupport ? '12px' : '8px',
+                    background: getPhaseColor(idx),
+                    borderRadius: '6px',
+                    marginBottom: '4px',
+                    transition: 'all 0.3s ease',
+                    boxShadow: hasVisualSupport ? '0 2px 4px rgba(0,0,0,0.1)' : 'none'
+                  }} />
+                  <div style={{ fontSize: '12px', fontWeight: idx === activePhase ? 'bold' : 'normal' }}>
+                    {getPhaseIcon(phase.phase)} {phase.phase}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666' }}>
+              {completedPhases.length} of {result.learningJourney.phases.length} phases completed
+            </div>
+          </div>
+
+          {/* Prerequisites (if not completed any phases yet) */}
+          {completedPhases.length === 0 && result.learningJourney.prerequisites.length > 0 && (
+            <div style={{ 
+              background: '#fff3cd', 
+              border: '1px solid #ffeaa7', 
+              padding: '16px', 
+              borderRadius: '8px', 
+              marginBottom: '24px' 
+            }}>
+              <h4 style={{ margin: '0 0 12px 0' }}>📋 Prerequisites</h4>
+              <ul style={{ margin: 0 }}>
+                {result.learningJourney.prerequisites.map((p, i) => (
+                  <li key={i} style={{ marginBottom: '4px' }}>{p}</li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* Active Phase */}
+          {result.learningJourney.phases[activePhase] && (
+            <div style={{ 
+              background: hasVisualSupport ? 'linear-gradient(145deg, #f0f8ff, #e6f3ff)' : 'white',
+              border: hasVisualSupport ? '3px solid #007bff' : '2px solid #007bff',
+              borderRadius: '12px',
+              padding: '24px',
+              marginBottom: '24px',
+              boxShadow: hasVisualSupport ? '0 8px 16px rgba(0,123,255,0.15)' : '0 4px 8px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <h3 style={{ 
+                  margin: 0, 
+                  fontSize: hasVisualSupport ? '1.8em' : '1.5em',
+                  color: '#007bff'
+                }}>
+                  {getPhaseIcon(result.learningJourney.phases[activePhase].phase)} 
+                  {result.learningJourney.phases[activePhase].phase} 
+                  ({result.learningJourney.phases[activePhase].difficultyRange})
+                </h3>
+                {hasHearingSupport && (
+                  <button 
+                    onClick={() => speakText(`${result.learningJourney.phases[activePhase].phase} phase. ${result.learningJourney.phases[activePhase].learningObjectives.join('. ')}`)}
+                    style={{ 
+                      background: '#007bff',
+                      color: 'white',
+                      border: 'none',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                    title="Read phase aloud"
+                  >
+                    🔊 Speak
+                  </button>
+                )}
+              </div>
+              
+              <p style={{ 
+                fontSize: hasVisualSupport ? '1.1em' : '1em',
+                color: '#28a745',
+                fontWeight: 'bold',
+                marginBottom: '16px'
+              }}>
+                ⏱️ Estimated Duration: {result.learningJourney.phases[activePhase].estimatedDuration}
+              </p>
+
+              {/* Learning Objectives */}
+              <div style={{ marginBottom: '20px' }}>
+                <h4 style={{ color: '#007bff', marginBottom: '12px' }}>🎯 Learning Objectives</h4>
+                <div style={{ display: 'grid', gap: '8px' }}>
+                  {result.learningJourney.phases[activePhase].learningObjectives.map((obj, i) => (
+                    <div key={i} style={{ 
+                      background: hasVisualSupport ? '#e8f4f8' : '#f8f9fa',
+                      padding: '12px',
+                      borderRadius: '6px',
+                      borderLeft: hasVisualSupport ? '4px solid #17a2b8' : '3px solid #007bff'
+                    }}>
+                      ✅ {obj}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Content Types */}
+              <div style={{ marginBottom: '20px' }}>
+                <h4 style={{ color: '#007bff', marginBottom: '12px' }}>📚 Content Types</h4>
+                <div style={{ 
+                  display: 'flex', 
+                  flexWrap: 'wrap', 
+                  gap: '8px' 
+                }}>
+                  {result.learningJourney.phases[activePhase].contentTypes.map((type, i) => (
+                    <span key={i} style={{ 
+                      background: hasVisualSupport ? 'linear-gradient(45deg, #28a745, #20c997)' : '#28a745',
+                      color: 'white',
+                      padding: '6px 12px',
+                      borderRadius: '20px',
+                      fontSize: '14px',
+                      fontWeight: 'bold',
+                      boxShadow: hasVisualSupport ? '0 2px 4px rgba(40,167,69,0.3)' : 'none'
+                    }}>
+                      {type}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Assessment Methods */}
+              <div style={{ marginBottom: '20px' }}>
+                <h4 style={{ color: '#007bff', marginBottom: '12px' }}>📝 Assessment Methods</h4>
+                <div style={{ 
+                  display: 'flex', 
+                  flexWrap: 'wrap', 
+                  gap: '8px' 
+                }}>
+                  {result.learningJourney.phases[activePhase].assessmentMethods.map((method, i) => (
+                    <span key={i} style={{ 
+                      background: hasVisualSupport ? 'linear-gradient(45deg, #fd7e14, #e63946)' : '#fd7e14',
+                      color: 'white',
+                      padding: '6px 12px',
+                      borderRadius: '20px',
+                      fontSize: '14px',
+                      fontWeight: 'bold',
+                      boxShadow: hasVisualSupport ? '0 2px 4px rgba(253,126,20,0.3)' : 'none'
+                    }}>
+                      {method}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Accessibility Features */}
+              {result.learningJourney.phases[activePhase].accessibilityFeatures.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h4 style={{ color: '#007bff', marginBottom: '12px' }}>♿ Accessibility Features</h4>
+                  <div style={{ 
+                    display: 'flex', 
+                    flexWrap: 'wrap', 
+                    gap: '6px' 
+                  }}>
+                    {result.learningJourney.phases[activePhase].accessibilityFeatures.map((feature, i) => (
+                      <span key={i} style={{ 
+                        background: hasVisualSupport ? 'linear-gradient(45deg, #6f42c1, #e83e8c)' : '#6f42c1',
+                        color: 'white',
+                        padding: '4px 8px',
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        fontWeight: 'bold'
+                      }}>
+                        {feature}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div style={{ 
+                display: 'flex', 
+                gap: '12px', 
+                marginTop: '24px',
+                flexWrap: 'wrap'
+              }}>
+                <button
+                  onClick={() => markPhaseCompleted(activePhase)}
+                  disabled={completedPhases.includes(activePhase)}
+                  style={{
+                    background: completedPhases.includes(activePhase) ? '#28a745' : hasVisualSupport ? 'linear-gradient(45deg, #007bff, #0056b3)' : '#007bff',
+                    color: 'white',
+                    border: 'none',
+                    padding: hasVisualSupport ? '12px 24px' : '10px 20px',
+                    borderRadius: '8px',
+                    fontSize: hasVisualSupport ? '16px' : '14px',
+                    fontWeight: 'bold',
+                    cursor: completedPhases.includes(activePhase) ? 'default' : 'pointer',
+                    boxShadow: hasVisualSupport ? '0 4px 8px rgba(0,123,255,0.3)' : 'none',
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  {completedPhases.includes(activePhase) ? '✅ Completed' : '✅ Mark as Completed'}
+                </button>
+
+                {activePhase > 0 && (
+                  <button
+                    onClick={() => setActivePhase(activePhase - 1)}
+                    style={{
+                      background: hasVisualSupport ? 'linear-gradient(45deg, #6c757d, #495057)' : '#6c757d',
+                      color: 'white',
+                      border: 'none',
+                      padding: hasVisualSupport ? '12px 24px' : '10px 20px',
+                      borderRadius: '8px',
+                      fontSize: hasVisualSupport ? '16px' : '14px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      boxShadow: hasVisualSupport ? '0 4px 8px rgba(108,117,125,0.3)' : 'none'
+                    }}
+                  >
+                    ⬅️ Previous Phase
+                  </button>
+                )}
+
+                {activePhase < result.learningJourney.phases.length - 1 && (
+                  <button
+                    onClick={() => setActivePhase(activePhase + 1)}
+                    style={{
+                      background: hasVisualSupport ? 'linear-gradient(45deg, #17a2b8, #138496)' : '#17a2b8',
+                      color: 'white',
+                      border: 'none',
+                      padding: hasVisualSupport ? '12px 24px' : '10px 20px',
+                      borderRadius: '8px',
+                      fontSize: hasVisualSupport ? '16px' : '14px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      boxShadow: hasVisualSupport ? '0 4px 8px rgba(23,162,184,0.3)' : 'none'
+                    }}
+                  >
+                    Next Phase ➡️
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Phase Navigation */}
+          <div style={{ marginBottom: '24px' }}>
+            <h4>🧭 Navigate Phases</h4>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {result.learningJourney.phases.map((phase, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActivePhase(idx)}
+                  style={{
+                    background: idx === activePhase ? '#007bff' : completedPhases.includes(idx) ? '#28a745' : '#e9ecef',
+                    color: idx === activePhase || completedPhases.includes(idx) ? 'white' : '#495057',
+                    border: hasVisualSupport ? '2px solid' : '1px solid',
+                    borderColor: idx === activePhase ? '#007bff' : completedPhases.includes(idx) ? '#28a745' : '#dee2e6',
+                    padding: '8px 16px',
+                    borderRadius: '20px',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  {getPhaseIcon(phase.phase)} {phase.phase}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sources Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h4 style={{ margin: 0 }}>📖 Learning Resources</h4>
+              <button
+                onClick={() => setShowSources(!showSources)}
+                style={{
+                  background: showSources ? '#28a745' : '#007bff',
+                  color: 'white',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 'bold'
+                }}
+              >
+                {showSources ? '🔼 Hide Resources' : '🔽 Show Resources'} ({result.sources.length})
+              </button>
+            </div>
+            
+            {showSources && (
+              <div style={{ 
+                display: 'grid', 
+                gap: '12px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
+              }}>
+                {result.sources.map((source, i) => (
+                  <div key={i} style={{ 
+                    background: hasVisualSupport ? 'linear-gradient(135deg, #fff, #f8f9fa)' : 'white',
+                    border: hasVisualSupport ? '2px solid #dee2e6' : '1px solid #dee2e6',
+                    borderRadius: '12px',
+                    padding: '16px',
+                    boxShadow: hasVisualSupport ? '0 4px 8px rgba(0,0,0,0.1)' : '0 2px 4px rgba(0,0,0,0.05)',
+                    transition: 'transform 0.2s ease'
+                  }}>
+                    <h5 style={{ margin: '0 0 8px 0', color: '#007bff' }}>
+                      📚 {source.title}
+                    </h5>
+                    <p style={{ margin: '0 0 12px 0', fontSize: '14px', color: '#666' }}>
+                      {source.description}
+                    </p>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <a 
+                        href={source.url} 
+                        target="_blank" 
+                        rel="noreferrer"
+                        style={{
+                          background: hasVisualSupport ? 'linear-gradient(45deg, #007bff, #0056b3)' : '#007bff',
+                          color: 'white',
+                          textDecoration: 'none',
+                          padding: hasVisualSupport ? '10px 16px' : '8px 12px',
+                          borderRadius: '6px',
+                          fontSize: '14px',
+                          fontWeight: 'bold',
+                          display: 'inline-block',
+                          boxShadow: hasVisualSupport ? '0 2px 4px rgba(0,123,255,0.3)' : 'none'
+                        }}
+                      >
+                        🔗 Start Learning
+                      </a>
+                      {hasHearingSupport && (
+                        <button 
+                          onClick={() => speakText(`${source.title}. ${source.description}`)}
+                          style={{ 
+                            background: '#17a2b8',
+                            color: 'white',
+                            border: 'none',
+                            padding: '8px 12px',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                          title="Read resource aloud"
+                        >
+                          🔊
+                        </button>
+                      )}
+                      <span style={{ 
+                        background: '#e9ecef',
+                        color: '#495057',
+                        padding: '4px 8px',
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        fontWeight: 'bold'
+                      }}>
+                        {source.source}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Completion and Next Steps */}
+          {completedPhases.length === result.learningJourney.phases.length && (
+            <div style={{ 
+              background: 'linear-gradient(135deg, #28a745, #20c997)',
+              color: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              textAlign: 'center',
+              marginBottom: '24px'
+            }}>
+              <h3 style={{ margin: '0 0 16px 0' }}>🎉 Congratulations!</h3>
+              <p style={{ margin: '0 0 16px 0', fontSize: '18px' }}>
+                You've completed your learning journey for {result.learningJourney.topic}!
+              </p>
+              {result.learningJourney.nextSteps.length > 0 && (
+                <div>
+                  <h4 style={{ margin: '0 0 12px 0' }}>🚀 Next Steps</h4>
+                  <ul style={{ textAlign: 'left', maxWidth: '600px', margin: '0 auto' }}>
+                    {result.learningJourney.nextSteps.map((step, i) => (
+                      <li key={i} style={{ marginBottom: '8px' }}>{step}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>
