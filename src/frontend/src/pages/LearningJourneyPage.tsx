@@ -323,6 +323,45 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     return tokens.colorNeutralBackground3;
   };
 
+  // Filter learning resources relevant to the current phase
+  const getPhaseRelevantResources = (phaseIndex: number) => {
+    if (!result?.sources) return [];
+    
+    const currentPhase = result.learningJourney.phases[phaseIndex];
+    if (!currentPhase) return [];
+    
+    const phaseKeywords = [
+      currentPhase.phase.toLowerCase(),
+      ...currentPhase.contentTypes.map(t => t.toLowerCase()),
+      ...currentPhase.learningObjectives.map(obj => obj.toLowerCase().split(' ')).flat()
+    ];
+    
+    // Score resources based on relevance to current phase
+    const scoredResources = result.sources.map(source => {
+      let relevanceScore = 0;
+      const sourceText = `${source.title} ${source.description}`.toLowerCase();
+      
+      phaseKeywords.forEach(keyword => {
+        if (sourceText.includes(keyword)) {
+          relevanceScore += 1;
+        }
+      });
+      
+      // Boost Microsoft Learn sources slightly
+      if (source.source.toLowerCase().includes('microsoft learn')) {
+        relevanceScore += 0.5;
+      }
+      
+      return { ...source, phaseRelevanceScore: relevanceScore };
+    });
+    
+    // Return top 3 most relevant resources for the phase
+    return scoredResources
+      .filter(s => s.phaseRelevanceScore > 0)
+      .sort((a, b) => b.phaseRelevanceScore - a.phaseRelevanceScore)
+      .slice(0, 3);
+  };
+
   // Control sizes for accessibility
   const controlSize = hasMotorSupport ? 'large' : 'medium';
 
@@ -590,41 +629,62 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                       </div>
                     </div>
 
-                    {/* Content Types */}
-                    <div style={{ marginBottom: tokens.spacingVerticalL }}>
-                      <Title3 style={{ color: tokens.colorBrandForeground1 }}>📚 Content Types</Title3>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS }}>
-                        {result.learningJourney.phases[activePhase].contentTypes.map((type, i) => (
-                          <Badge key={i} appearance="filled" className={styles.contentTypesBadge}>
-                            {type}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
+                    {/* Supplementary Information - More Compact */}
+                    {!hasCognitiveSupport && (
+                      <div style={{ marginBottom: tokens.spacingVerticalM }}>
+                        <details style={{ 
+                          border: `1px solid ${tokens.colorNeutralStroke2}`, 
+                          borderRadius: tokens.borderRadiusMedium,
+                          padding: tokens.spacingVerticalS 
+                        }}>
+                          <summary style={{ 
+                            cursor: 'pointer', 
+                            fontWeight: tokens.fontWeightSemibold,
+                            color: tokens.colorBrandForeground1,
+                            marginBottom: tokens.spacingVerticalXS
+                          }}>
+                            📚 Content Types & Assessment Details
+                          </summary>
+                          <div style={{ display: 'grid', gap: tokens.spacingVerticalS, marginTop: tokens.spacingVerticalS }}>
+                            {/* Content Types */}
+                            <div>
+                              <Text size={200} weight="semibold" style={{ color: tokens.colorBrandForeground1 }}>Content Types:</Text>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, marginTop: tokens.spacingVerticalXXS }}>
+                                {result.learningJourney.phases[activePhase].contentTypes.map((type, i) => (
+                                  <Badge key={i} appearance="tint" size="small" className={styles.contentTypesBadge}>
+                                    {type}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
 
-                    {/* Assessment Methods */}
-                    <div style={{ marginBottom: tokens.spacingVerticalL }}>
-                      <Title3 style={{ color: tokens.colorBrandForeground1 }}>📝 Assessment Methods</Title3>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS }}>
-                        {result.learningJourney.phases[activePhase].assessmentMethods.map((method, i) => (
-                          <Badge key={i} appearance="filled" className={styles.assessmentBadge}>
-                            {method}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
+                            {/* Assessment Methods */}
+                            <div>
+                              <Text size={200} weight="semibold" style={{ color: tokens.colorBrandForeground1 }}>Assessment Methods:</Text>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, marginTop: tokens.spacingVerticalXXS }}>
+                                {result.learningJourney.phases[activePhase].assessmentMethods.map((method, i) => (
+                                  <Badge key={i} appearance="tint" size="small" className={styles.assessmentBadge}>
+                                    {method}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
 
-                    {/* Accessibility Features */}
-                    {result.learningJourney.phases[activePhase].accessibilityFeatures.length > 0 && (
-                      <div style={{ marginBottom: tokens.spacingVerticalL }}>
-                        <Title3 style={{ color: tokens.colorBrandForeground1 }}>♿ Accessibility Features</Title3>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingVerticalXS }}>
-                          {result.learningJourney.phases[activePhase].accessibilityFeatures.map((feature, i) => (
-                            <Badge key={i} appearance="filled" className={styles.accessibilityBadge}>
-                              {feature}
-                            </Badge>
-                          ))}
-                        </div>
+                            {/* Accessibility Features */}
+                            {result.learningJourney.phases[activePhase].accessibilityFeatures.length > 0 && (
+                              <div>
+                                <Text size={200} weight="semibold" style={{ color: tokens.colorBrandForeground1 }}>Accessibility Features:</Text>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, marginTop: tokens.spacingVerticalXXS }}>
+                                  {result.learningJourney.phases[activePhase].accessibilityFeatures.map((feature, i) => (
+                                    <Badge key={i} appearance="tint" size="small" className={styles.accessibilityBadge}>
+                                      {feature}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </details>
                       </div>
                     )}
 
@@ -670,7 +730,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               </Card>
             )}
 
-            {/* Phase Navigation */}
+            {/* Phase Navigation with Learning Resources */}
             <div style={{ marginBottom: tokens.spacingVerticalL }}>
               <Title3>🧭 Navigate Phases</Title3>
               <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalM : tokens.spacingHorizontalS, flexWrap: 'wrap' }}>
@@ -690,61 +750,116 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                   </Button>
                 ))}
               </div>
+              
+              {/* Phase-specific Learning Resources */}
+              <div style={{ marginTop: tokens.spacingVerticalM }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tokens.spacingVerticalS }}>
+                  <Title3>📖 Learning Resources for {result.learningJourney.phases[activePhase]?.phase}</Title3>
+                  <Button
+                    appearance={showSources ? 'primary' : 'secondary'}
+                    icon={<BookInformationFilled />}
+                    onClick={() => setShowSources(!showSources)}
+                    size="small"
+                  >
+                    {showSources ? 'Hide' : 'Show'} ({getPhaseRelevantResources(activePhase).length})
+                  </Button>
+                </div>
+                
+                {showSources && (
+                  <div style={{ display: 'grid', gap: tokens.spacingVerticalS, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+                    {getPhaseRelevantResources(activePhase).map((source, i) => (
+                      <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard} style={{ padding: tokens.spacingVerticalS }}>
+                        <CardHeader
+                          header={<Text weight="semibold" size={200} style={{ color: tokens.colorBrandForeground1 }}>📚 {source.title}</Text>}
+                          description={<Text size={100} style={{ lineHeight: '1.3' }}>{source.description}</Text>}
+                        />
+                        <CardFooter>
+                          <div style={{ display: 'flex', gap: tokens.spacingHorizontalXS, alignItems: 'center', flexWrap: 'wrap' }}>
+                            <Button 
+                              as="a"
+                              href={source.url} 
+                              target="_blank" 
+                              rel="noreferrer"
+                              appearance="primary"
+                              icon={<PlayFilled />}
+                              size="small"
+                            >
+                              Learn
+                            </Button>
+                            {hasHearingSupport && (
+                              <Button 
+                                appearance="subtle"
+                                icon={<SpeakerMuteFilled />}
+                                onClick={() => speakText(`${source.title}. ${source.description}`)}
+                                size="small"
+                              />
+                            )}
+                            <Badge appearance="outline" size="small">
+                              {source.source}
+                            </Badge>
+                          </div>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                    {getPhaseRelevantResources(activePhase).length === 0 && (
+                      <Text style={{ color: tokens.colorNeutralForeground3, fontStyle: 'italic' }}>
+                        No specific resources found for this phase. Check the complete resources list below.
+                      </Text>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Sources Section */}
-            <div style={{ marginBottom: tokens.spacingVerticalL }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tokens.spacingVerticalM }}>
-                <Title3>📖 Learning Resources</Title3>
-                <Button
-                  appearance={showSources ? 'primary' : 'secondary'}
-                  icon={<BookInformationFilled />}
-                  onClick={() => setShowSources(!showSources)}
-                >
-                  {showSources ? 'Hide Resources' : 'Show Resources'} ({result.sources.length})
-                </Button>
-              </div>
+            {/* Complete Learning Resources (Fallback) */}
+            <details style={{ marginBottom: tokens.spacingVerticalL }}>
+              <summary style={{ 
+                cursor: 'pointer', 
+                marginBottom: tokens.spacingVerticalM,
+                fontSize: tokens.fontSizeBase300,
+                fontWeight: tokens.fontWeightSemibold,
+                color: tokens.colorBrandForeground1 
+              }}>
+                📚 All Learning Resources ({result.sources.length} total)
+              </summary>
               
-              {showSources && (
-                <div style={{ display: 'grid', gap: tokens.spacingVerticalM, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-                  {result.sources.map((source, i) => (
-                    <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard}>
-                      <CardHeader
-                        header={<Text weight="semibold" style={{ color: tokens.colorBrandForeground1 }}>📚 {source.title}</Text>}
-                        description={<Text size={200}>{source.description}</Text>}
-                      />
-                      <CardFooter>
-                        <div style={{ display: 'flex', gap: tokens.spacingHorizontalS, alignItems: 'center' }}>
+              <div style={{ display: 'grid', gap: tokens.spacingVerticalS, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+                {result.sources.map((source, i) => (
+                  <Card key={i} className={hasVisualSupport ? styles.resourceCardEnhanced : styles.resourceCard} style={{ padding: tokens.spacingVerticalS }}>
+                    <CardHeader
+                      header={<Text weight="semibold" size={200} style={{ color: tokens.colorBrandForeground1 }}>📚 {source.title}</Text>}
+                      description={<Text size={100} style={{ lineHeight: '1.3' }}>{source.description}</Text>}
+                    />
+                    <CardFooter>
+                      <div style={{ display: 'flex', gap: tokens.spacingHorizontalXS, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Button 
+                          as="a"
+                          href={source.url} 
+                          target="_blank" 
+                          rel="noreferrer"
+                          appearance="primary"
+                          icon={<PlayFilled />}
+                          size="small"
+                        >
+                          Start Learning
+                        </Button>
+                        {hasHearingSupport && (
                           <Button 
-                            as="a"
-                            href={source.url} 
-                            target="_blank" 
-                            rel="noreferrer"
-                            appearance="primary"
-                            icon={<PlayFilled />}
-                            className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
-                            size={controlSize as any}
-                          >
-                            Start Learning
-                          </Button>
-                          {hasHearingSupport && (
-                            <Button 
-                              appearance="subtle"
-                              icon={<SpeakerMuteFilled />}
-                              onClick={() => speakText(`${source.title}. ${source.description}`)}
-                              size={controlSize as any}
-                            />
-                          )}
-                          <Badge appearance="outline">
-                            {source.source}
-                          </Badge>
-                        </div>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
+                            appearance="subtle"
+                            icon={<SpeakerMuteFilled />}
+                            onClick={() => speakText(`${source.title}. ${source.description}`)}
+                            size="small"
+                          />
+                        )}
+                        <Badge appearance="outline" size="small">
+                          {source.source}
+                        </Badge>
+                      </div>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            </details>
 
             {/* Completion */}
             {completedPhases.length === result.learningJourney.phases.length && (
