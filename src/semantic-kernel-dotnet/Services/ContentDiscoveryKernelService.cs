@@ -2156,6 +2156,7 @@ public sealed class ContentDiscoveryKernelService
     private static readonly Regex LinkedInProfileRegex = new Regex(@"linkedin\.com/in/([^/?]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private async Task<List<ContentSource>> HarvestLinkedInContentAsync(string linkedInUrl, string authorName, string? productFilter, int maxItems)
+    {
         var sources = new List<ContentSource>();
         
         try
