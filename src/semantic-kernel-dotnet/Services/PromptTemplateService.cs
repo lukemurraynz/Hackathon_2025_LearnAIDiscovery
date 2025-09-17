@@ -243,7 +243,8 @@ public static class PromptTemplateService
   }
 
   /// <summary>
-  /// Creates an optimized learning journey prompt with clear structure and constraints.
+  /// Creates an optimized learning journey prompt with enhanced accessibility and multilingual support.
+  /// Designed to create beginner-friendly, structured learning paths that adapt to individual needs.
   /// </summary>
   public static string CreateLearningJourneyPrompt(
       string topic,
@@ -259,14 +260,16 @@ public static class PromptTemplateService
     prompt.AppendLine(SystemInstructions);
     prompt.AppendLine();
 
-    prompt.AppendLine("TASK: Learning Journey Architecture");
-    prompt.AppendLine("Design a structured, progressive learning path with accessibility considerations.");
+    prompt.AppendLine("TASK: Accessible Learning Journey Architecture");
+    prompt.AppendLine("Design a comprehensive, inclusive learning path that adapts to diverse needs and abilities.");
+    prompt.AppendLine("Focus on creating digestible, actionable content that empowers learners at every step.");
     prompt.AppendLine();
 
     // Input validation
     var sanitizedTopic = SanitizeInput(topic);
     var sanitizedCurrentLevel = SanitizeInput(currentLevel);
     var sanitizedTargetLevel = SanitizeInput(targetLevel);
+    var accessibilityList = accessibilityNeeds.Select(SanitizeInput).ToList();
 
     prompt.AppendLine("LEARNER PROFILE:");
     prompt.AppendLine($"- Topic: {sanitizedTopic}");
@@ -274,66 +277,191 @@ public static class PromptTemplateService
     prompt.AppendLine($"- Target Level: {sanitizedTargetLevel}");
     prompt.AppendLine($"- Learning Style: {SanitizeInput(learningStyle)}");
     prompt.AppendLine($"- Language: {SanitizeInput(language)}");
-    prompt.AppendLine($"- Accessibility Needs: {string.Join(", ", accessibilityNeeds.Select(SanitizeInput))}");
+    prompt.AppendLine($"- Accessibility Needs: {string.Join(", ", accessibilityList)}");
     prompt.AppendLine($"- Time Constraints: {SanitizeInput(timeConstraints)}");
     prompt.AppendLine();
 
-    prompt.AppendLine("LEARNING JOURNEY STRUCTURE:");
-    prompt.AppendLine("1. PREREQUISITES ASSESSMENT:");
-    prompt.AppendLine("   - Required foundational knowledge");
-    prompt.AppendLine("   - Recommended preparatory resources");
-    prompt.AppendLine("   - Self-assessment checkpoints");
+    // Enhanced accessibility considerations
+    prompt.AppendLine("ACCESSIBILITY INTEGRATION REQUIREMENTS:");
+    foreach (var need in accessibilityList)
+    {
+      switch (need.ToLowerInvariant())
+      {
+        case "visual":
+          prompt.AppendLine("- VISUAL ACCESSIBILITY: Screen reader compatibility, high contrast support, scalable text");
+          prompt.AppendLine("  * Alternative text for all visual content");
+          prompt.AppendLine("  * Audio descriptions for video content");
+          prompt.AppendLine("  * Tactile learning alternatives");
+          break;
+        case "hearing":
+          prompt.AppendLine("- HEARING ACCESSIBILITY: Captions, transcripts, visual alternatives to audio");
+          prompt.AppendLine("  * Full captions for all video/audio content");
+          prompt.AppendLine("  * Written transcripts for spoken explanations");
+          prompt.AppendLine("  * Visual representations of audio concepts");
+          break;
+        case "motor":
+          prompt.AppendLine("- MOTOR ACCESSIBILITY: Keyboard navigation, voice input support");
+          prompt.AppendLine("  * Full keyboard accessibility");
+          prompt.AppendLine("  * Voice-controlled interfaces where available");
+          prompt.AppendLine("  * Flexible timing for interactive content");
+          break;
+        case "cognitive":
+          prompt.AppendLine("- COGNITIVE ACCESSIBILITY: Clear structure, reduced cognitive load");
+          prompt.AppendLine("  * Simplified language and clear instructions");
+          prompt.AppendLine("  * Consistent navigation and layout");
+          prompt.AppendLine("  * Progress indicators and checkpoints");
+          break;
+      }
+    }
     prompt.AppendLine();
 
-    prompt.AppendLine("2. PROGRESSIVE SKILL BUILDING (100-300 Scale):");
-    prompt.AppendLine("   - Foundation (100-150): Core concepts and basic implementation");
-    prompt.AppendLine("   - Intermediate (150-250): Practical application and problem-solving");
-    prompt.AppendLine("   - Advanced (250-300): Optimization, best practices, and mastery");
+    // Enhanced learning style adaptation
+    prompt.AppendLine("LEARNING STYLE OPTIMIZATION:");
+    var style = SanitizeInput(learningStyle).ToLowerInvariant();
+    switch (style)
+    {
+      case "visual":
+        prompt.AppendLine("- VISUAL LEARNER FOCUS:");
+        prompt.AppendLine("  * Emphasize diagrams, flowcharts, mind maps, and infographics");
+        prompt.AppendLine("  * Include architecture visualizations and step-by-step visual guides");
+        prompt.AppendLine("  * Use color coding and visual hierarchies");
+        prompt.AppendLine("  * Provide visual progress tracking");
+        break;
+      case "auditory":
+        prompt.AppendLine("- AUDITORY LEARNER FOCUS:");
+        prompt.AppendLine("  * Prioritize narrated videos, podcasts, and audio explanations");
+        prompt.AppendLine("  * Include discussion forums and verbal practice opportunities");
+        prompt.AppendLine("  * Suggest reading aloud and verbal repetition techniques");
+        prompt.AppendLine("  * Recommend music/rhythm aids for memorization");
+        break;
+      case "kinesthetic":
+        prompt.AppendLine("- KINESTHETIC LEARNER FOCUS:");
+        prompt.AppendLine("  * Emphasize hands-on labs, interactive simulations, and practical exercises");
+        prompt.AppendLine("  * Include real-world projects and experimentation");
+        prompt.AppendLine("  * Break learning into short, action-oriented segments");
+        prompt.AppendLine("  * Provide physical movement breaks and active learning strategies");
+        break;
+      case "reading":
+        prompt.AppendLine("- READING/WRITING LEARNER FOCUS:");
+        prompt.AppendLine("  * Prioritize comprehensive documentation and written guides");
+        prompt.AppendLine("  * Include note-taking templates and reflection exercises");
+        prompt.AppendLine("  * Provide written summaries and bullet-point lists");
+        prompt.AppendLine("  * Suggest journaling and written practice exercises");
+        break;
+      default: // mixed
+        prompt.AppendLine("- MIXED LEARNING APPROACH:");
+        prompt.AppendLine("  * Combine multiple modalities: visual, auditory, kinesthetic, and reading/writing");
+        prompt.AppendLine("  * Offer alternative formats for each learning objective");
+        prompt.AppendLine("  * Allow learners to choose their preferred content types");
+        prompt.AppendLine("  * Provide comprehensive resource variety");
+        break;
+    }
     prompt.AppendLine();
 
-    prompt.AppendLine("3. MULTI-MODAL CONTENT STRATEGY:");
-    prompt.AppendLine("   - Visual: Diagrams, infographics, architecture overviews");
-    prompt.AppendLine("   - Auditory: Narrated content, discussion forums, podcasts");
-    prompt.AppendLine("   - Kinesthetic: Hands-on labs, interactive exercises, sandbox environments");
-    prompt.AppendLine("   - Reading/Writing: Documentation, exercises, reflection prompts");
+    // Language and cultural considerations
+    prompt.AppendLine("MULTILINGUAL AND CULTURAL ADAPTATION:");
+    var lang = SanitizeInput(language).ToLowerInvariant();
+    if (lang != "en")
+    {
+      prompt.AppendLine($"- Primary Language: {language}");
+      prompt.AppendLine("- Provide content in the learner's native language where available");
+      prompt.AppendLine("- Include cultural context and region-specific examples");
+      prompt.AppendLine("- Consider right-to-left reading patterns if applicable");
+      prompt.AppendLine("- Translate technical terms with cultural equivalents");
+    }
+    prompt.AppendLine("- Use inclusive examples that reflect global diversity");
+    prompt.AppendLine("- Avoid cultural assumptions and region-specific references");
     prompt.AppendLine();
 
-    prompt.AppendLine("4. ACCESSIBILITY ACCOMMODATIONS:");
-    prompt.AppendLine("   - Screen reader compatibility for all materials");
-    prompt.AppendLine("   - High contrast and scalable content options");
-    prompt.AppendLine("   - Alternative formats for different abilities");
-    prompt.AppendLine("   - Cognitive load management with clear pacing");
+    prompt.AppendLine("PROGRESSIVE LEARNING ARCHITECTURE:");
+    prompt.AppendLine("Create a journey that builds confidence through achievable milestones:");
     prompt.AppendLine();
 
-    prompt.AppendLine("5. ASSESSMENT STRATEGY:");
-    prompt.AppendLine("   - Knowledge checkpoints with immediate feedback");
-    prompt.AppendLine("   - Practical skill demonstrations");
-    prompt.AppendLine("   - Project-based evaluations");
-    prompt.AppendLine("   - Self-reflection and peer review opportunities");
+    prompt.AppendLine("1. FOUNDATION PHASE (100-150 Difficulty):");
+    prompt.AppendLine("   - Start with 'what' and 'why' before 'how'");
+    prompt.AppendLine("   - Use analogies and real-world examples");
+    prompt.AppendLine("   - Provide clear definitions of all technical terms");
+    prompt.AppendLine("   - Include confidence-building quick wins");
+    prompt.AppendLine("   - Estimated: 20-30% of total time");
+    prompt.AppendLine();
+
+    prompt.AppendLine("2. SKILL BUILDING PHASE (150-250 Difficulty):");
+    prompt.AppendLine("   - Introduce practical application through guided exercises");
+    prompt.AppendLine("   - Connect concepts to previous knowledge");
+    prompt.AppendLine("   - Provide troubleshooting guides and common pitfalls");
+    prompt.AppendLine("   - Include peer learning and community engagement");
+    prompt.AppendLine("   - Estimated: 50-60% of total time");
+    prompt.AppendLine();
+
+    prompt.AppendLine("3. MASTERY PHASE (250-300 Difficulty):");
+    prompt.AppendLine("   - Focus on best practices and optimization");
+    prompt.AppendLine("   - Include real-world project application");
+    prompt.AppendLine("   - Provide advanced troubleshooting scenarios");
+    prompt.AppendLine("   - Connect to career development and next steps");
+    prompt.AppendLine("   - Estimated: 20-30% of total time");
+    prompt.AppendLine();
+
+    prompt.AppendLine("LEARNING EFFECTIVENESS PRINCIPLES:");
+    prompt.AppendLine("- Break complex concepts into 5-7 minute digestible chunks");
+    prompt.AppendLine("- Provide immediate feedback and progress indicators");
+    prompt.AppendLine("- Include spaced repetition and review checkpoints");
+    prompt.AppendLine("- Offer multiple assessment methods (quiz, project, discussion)");
+    prompt.AppendLine("- Connect each lesson to practical, real-world applications");
+    prompt.AppendLine("- Provide clear next steps and career pathway connections");
     prompt.AppendLine();
 
     prompt.AppendLine("OUTPUT FORMAT:");
-    prompt.AppendLine("Provide structured JSON with learning path phases:");
+    prompt.AppendLine("Create a comprehensive, accessible learning journey with the following structure:");
     prompt.AppendLine("""
             {
               "learningJourney": {
                 "topic": "Specified learning topic",
-                "totalEstimatedTime": "PLACEHOLDER: X weeks/months",
+                "totalEstimatedTime": "Realistic timeframe based on constraints",
                 "phases": [
                   {
-                    "phase": "Foundation|Intermediate|Advanced",
+                    "phase": "Foundation|Skill Building|Mastery",
                     "difficultyRange": "100-150|150-250|250-300",
-                    "estimatedDuration": "PLACEHOLDER: X weeks",
-                    "learningObjectives": ["Objective 1", "Objective 2"],
-                    "contentTypes": ["Documentation", "Labs", "Videos"],
-                    "assessmentMethods": ["Quiz", "Project", "Peer Review"],
-                    "accessibilityFeatures": ["Screen Reader", "Captions"]
+                    "estimatedDuration": "Specific timeframe (e.g., '2 weeks', '10 hours')",
+                    "learningObjectives": [
+                      "Clear, measurable objectives using action verbs",
+                      "Objectives that build on previous knowledge"
+                    ],
+                    "contentTypes": [
+                      "Adapted to learning style and accessibility needs",
+                      "Multiple format options for the same content"
+                    ],
+                    "assessmentMethods": [
+                      "Varied assessment types to accommodate different abilities",
+                      "Self-assessment and peer review options"
+                    ],
+                    "accessibilityFeatures": [
+                      "Specific features based on identified needs",
+                      "Alternative formats and accommodations"
+                    ]
                   }
                 ],
-                "prerequisites": ["Required knowledge area 1", "Required skill 2"],
-                "nextSteps": ["Advanced topic 1", "Certification path"],
-                "confidenceLevel": "High|Medium|Low"
-              }
+                "prerequisites": [
+                  "Clearly defined foundational knowledge",
+                  "Self-assessment questions to validate readiness"
+                ],
+                "nextSteps": [
+                  "Specific advancement opportunities",
+                  "Career pathway connections",
+                  "Community engagement options"
+                ],
+                "confidenceLevel": "High|Medium|Low - based on resource availability and learner match"
+              },
+              "sources": [
+                {
+                  "title": "Resource title",
+                  "url": "https://learn.microsoft.com/...",
+                  "description": "Why this resource is valuable for this learner",
+                  "source": "Microsoft Learn",
+                  "type": "documentation|video|lab|interactive",
+                  "relevanceScore": 85,
+                  "accessibilityFeatures": ["Screen Reader", "Captions", "High Contrast"]
+                }
+              ]
             }
             """);
 

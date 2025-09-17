@@ -65,15 +65,7 @@ public sealed class MvpDirectoryPlugin
                 catch { /* try next */ }
             }
 
-            // Demo override: known MVP profiles for demo scenarios
-            if (string.IsNullOrEmpty(profileUrl))
-            {
-                var norm = name.Trim().ToLowerInvariant();
-                if (norm == "luke murray")
-                {
-                    profileUrl = "https://mvp.microsoft.com/en-US/MVP/profile/d34dd21d-04c6-ec11-a7b5-0022482d3c49";
-                }
-            }
+
 
             // If still not found, use Brave web search to find the MVP profile URL
             if (string.IsNullOrEmpty(profileUrl))
@@ -117,6 +109,7 @@ public sealed class MvpDirectoryPlugin
             // Verify the requested name appears on the profile page to reduce false positives
             if (!NameAppearsOnProfile(profileHtml, name))
             {
+                _logger.LogInformation("Name '{Name}' did not appear on profile page at {Url}", name, profileUrl);
                 return JsonSerializer.Serialize(new { IsMvp = false, Query = name, CandidateProfileUrl = profileUrl, Links = Array.Empty<object>(), Reason = "Profile name mismatch" }, new JsonSerializerOptions { WriteIndented = true });
             }
 
@@ -184,15 +177,60 @@ public sealed class MvpDirectoryPlugin
     private static bool NameAppearsOnProfile(string html, string name)
     {
         if (string.IsNullOrWhiteSpace(html) || string.IsNullOrWhiteSpace(name)) return false;
-        var tokens = Regex.Split(name.Trim(), @"\s+").Where(t => t.Length >= 2).Select(t => t.ToLowerInvariant()).ToList();
+        
+        var cleanedName = name.Trim();
+        var tokens = Regex.Split(cleanedName, @"\s+")
+            .Where(t => t.Length >= 2)
+            .Select(t => t.ToLowerInvariant())
+            .ToList();
+            
         if (tokens.Count == 0) return false;
+        
         var lower = html.ToLowerInvariant();
-        // Require all tokens to appear (simple heuristic). Adjust to at least 2 tokens if name has 3+ parts
+        
+        // Enhanced name matching strategies
+        
+        // Strategy 1: Exact full name match (case insensitive)
+        if (lower.Contains(cleanedName.ToLowerInvariant()))
+        {
+            return true;
+        }
+        
+        // Strategy 2: First and last name exact match
+        if (tokens.Count >= 2)
+        {
+            var firstName = tokens[0];
+            var lastName = tokens[tokens.Count - 1];
+            
+            // Look for "FirstName LastName" or "LastName, FirstName" patterns
+            var firstLastPattern = $"{firstName} {lastName}";
+            var lastFirstPattern = $"{lastName}, {firstName}";
+            var lastFirstPattern2 = $"{lastName} {firstName}";
+            
+            if (lower.Contains(firstLastPattern) || 
+                lower.Contains(lastFirstPattern) || 
+                lower.Contains(lastFirstPattern2))
+            {
+                return true;
+            }
+        }
+        
+        // Strategy 3: Fuzzy matching - require most tokens to appear
         if (tokens.Count >= 3)
         {
+            // For 3+ word names, require at least 2 tokens to match
             int present = tokens.Count(t => lower.Contains(t));
-            return present >= 2;
+            return present >= Math.Max(2, tokens.Count - 1);
         }
-        return tokens.All(t => lower.Contains(t));
+        else if (tokens.Count == 2)
+        {
+            // For 2-word names, require both tokens
+            return tokens.All(t => lower.Contains(t));
+        }
+        else
+        {
+            // For single names, require exact match
+            return tokens.All(t => lower.Contains(t));
+        }
     }
 }

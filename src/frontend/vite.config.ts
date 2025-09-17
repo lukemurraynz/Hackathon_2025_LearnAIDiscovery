@@ -40,7 +40,7 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:5240',
+        target: 'http://localhost:5000',
         changeOrigin: true,
         secure: false
       }

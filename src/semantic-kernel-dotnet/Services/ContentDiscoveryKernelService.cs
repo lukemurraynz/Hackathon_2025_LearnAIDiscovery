@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SemanticKernel.ContentDiscovery.Plugins;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SemanticKernel.ContentDiscovery.Services;
 
@@ -298,16 +299,25 @@ public sealed class ContentDiscoveryKernelService
             string content = string.Empty;
             if (_chatService is not null)
             {
-                var history = new ChatHistory();
-                history.AddUserMessage(prompt);
-
-                var exec = new OpenAIPromptExecutionSettings
+                try
                 {
-                    FunctionChoiceBehavior = FunctionChoiceBehavior.Auto()
-                };
+                    var history = new ChatHistory();
+                    history.AddUserMessage(prompt);
 
-                var chatResponse = await _chatService.GetChatMessageContentAsync(history, exec, _kernel);
-                content = chatResponse?.Content is string s ? s : chatResponse?.ToString() ?? string.Empty;
+                    var exec = new OpenAIPromptExecutionSettings
+                    {
+                        FunctionChoiceBehavior = FunctionChoiceBehavior.Auto()
+                    };
+
+                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, exec, _kernel);
+                    content = chatResponse?.Content is string s ? s : chatResponse?.ToString() ?? string.Empty;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "OpenAI API call failed, falling back to deterministic journey creation");
+                    // Clear content to trigger fallback
+                    content = string.Empty;
+                }
             }
 
             // Try to parse JSON with the structure from the prompt. If parsing fails, return a minimal plan.
@@ -319,25 +329,132 @@ public sealed class ContentDiscoveryKernelService
                 var searchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 5, locale);
                 var sources = ExtractSourcesFromMcpSearch(searchJson);
 
-                // Accessibility tailoring
+                // Accessibility tailoring - enhanced logic
                 var acc = request.AccessibilityNeeds?.Select(a => a.ToLowerInvariant()).ToHashSet() ?? new HashSet<string>();
-                bool needsScreenReader = acc.Contains("screenreader") || acc.Contains("visual");
+                bool needsScreenReader = acc.Contains("visual") || acc.Contains("screenreader");
                 bool needsCaptions = acc.Contains("hearing") || acc.Contains("captions");
-                bool needsHighContrast = acc.Contains("highcontrast") || acc.Contains("visual");
+                bool needsHighContrast = acc.Contains("visual") || acc.Contains("highcontrast");
+                bool needsMotorSupport = acc.Contains("motor") || acc.Contains("keyboard");
+                bool needsCognitiveSupport = acc.Contains("cognitive") || acc.Contains("clear");
 
-                // Learning style emphasis
+                // Learning style emphasis - enhanced adaptation
                 var style = (request.LearningStyle ?? "mixed").ToLowerInvariant();
-                List<string> contentTypesFoundation = new() { "Documentation", "Labs" };
-                List<string> contentTypesIntermediate = new() { "Tutorials", "Samples" };
-                if (style == "visual") { contentTypesFoundation.Insert(0, "Diagrams"); contentTypesIntermediate.Insert(0, "Architecture visuals"); }
-                if (style == "auditory") { contentTypesFoundation.Insert(0, "Narrated videos"); }
-                if (style == "kinesthetic") { contentTypesFoundation.Insert(0, "Hands-on"); contentTypesIntermediate.Insert(0, "Projects"); }
-                if (style == "reading") { contentTypesFoundation.Insert(0, "Guides"); }
+                
+                // Build content types based on learning style and accessibility needs
+                List<string> contentTypesFoundation = new();
+                List<string> contentTypesSkillBuilding = new();
+                List<string> contentTypesMastery = new();
+                
+                // Base content types
+                contentTypesFoundation.AddRange(new[] { "Documentation", "Quick Start Guides", "Concept Overviews" });
+                contentTypesSkillBuilding.AddRange(new[] { "Tutorials", "Hands-on Labs", "Sample Projects" });
+                contentTypesMastery.AddRange(new[] { "Best Practices", "Advanced Scenarios", "Case Studies" });
+                
+                // Adapt based on learning style
+                switch (style)
+                {
+                    case "visual":
+                        contentTypesFoundation.InsertRange(0, new[] { "Diagrams", "Flowcharts", "Visual Architecture Guides" });
+                        contentTypesSkillBuilding.InsertRange(0, new[] { "Visual Tutorials", "Interactive Diagrams", "Step-by-step Visual Guides" });
+                        contentTypesMastery.InsertRange(0, new[] { "Architecture Visualizations", "Performance Dashboards" });
+                        break;
+                    case "auditory":
+                        contentTypesFoundation.InsertRange(0, new[] { "Narrated Videos", "Audio Explanations", "Podcasts" });
+                        contentTypesSkillBuilding.InsertRange(0, new[] { "Discussion Forums", "Audio Tutorials", "Verbal Walkthroughs" });
+                        contentTypesMastery.InsertRange(0, new[] { "Expert Interviews", "Audio Case Studies" });
+                        break;
+                    case "kinesthetic":
+                        contentTypesFoundation.InsertRange(0, new[] { "Interactive Demos", "Sandbox Environments", "Quick Experiments" });
+                        contentTypesSkillBuilding.InsertRange(0, new[] { "Hands-on Projects", "Lab Exercises", "Real-world Simulations" });
+                        contentTypesMastery.InsertRange(0, new[] { "Advanced Labs", "Production Simulations", "Performance Tuning Exercises" });
+                        break;
+                    case "reading":
+                        contentTypesFoundation.InsertRange(0, new[] { "Comprehensive Guides", "Reference Documentation", "Study Notes" });
+                        contentTypesSkillBuilding.InsertRange(0, new[] { "Step-by-step Tutorials", "Code Examples", "Written Exercises" });
+                        contentTypesMastery.InsertRange(0, new[] { "Technical Papers", "Detailed Implementation Guides", "Code Reviews" });
+                        break;
+                }
 
-                List<string> accFeaturesBase = new() { "Keyboard Navigation" };
-                if (needsScreenReader) accFeaturesBase.Add("Screen Reader");
-                if (needsCaptions) accFeaturesBase.Add("Captions");
-                if (needsHighContrast) accFeaturesBase.Add("High Contrast");
+                // Build comprehensive accessibility features
+                List<string> accFeaturesBase = new() { "Keyboard Navigation", "WCAG 2.1 AA Compliance" };
+                
+                if (needsScreenReader) 
+                {
+                    accFeaturesBase.AddRange(new[] { "Screen Reader Support", "Alternative Text", "Semantic Markup" });
+                }
+                if (needsCaptions) 
+                {
+                    accFeaturesBase.AddRange(new[] { "Video Captions", "Audio Transcripts", "Visual Audio Indicators" });
+                }
+                if (needsHighContrast) 
+                {
+                    accFeaturesBase.AddRange(new[] { "High Contrast Mode", "Scalable Text", "Color Alternative Indicators" });
+                }
+                if (needsMotorSupport) 
+                {
+                    accFeaturesBase.AddRange(new[] { "Voice Input Support", "Flexible Timing", "Single-Switch Navigation" });
+                }
+                if (needsCognitiveSupport) 
+                {
+                    accFeaturesBase.AddRange(new[] { "Clear Structure", "Progress Indicators", "Simplified Language", "Memory Aids" });
+                }
+
+                // Enhanced assessment methods based on accessibility needs
+                List<string> assessmentFoundation = new() { "Self-Assessment Quiz", "Knowledge Checkpoint" };
+                List<string> assessmentSkillBuilding = new() { "Practical Exercise", "Guided Project" };
+                List<string> assessmentMastery = new() { "Capstone Project", "Peer Review" };
+                
+                if (needsScreenReader || needsMotorSupport)
+                {
+                    assessmentFoundation.Add("Oral Assessment Option");
+                    assessmentSkillBuilding.Add("Alternative Demonstration");
+                }
+                if (needsCognitiveSupport)
+                {
+                    assessmentFoundation.Add("Extended Time Option");
+                    assessmentSkillBuilding.Add("Chunked Assessment");
+                    assessmentMastery.Add("Portfolio Assessment");
+                }
+
+                // Enhanced learning objectives based on current and target levels
+                var foundationObjectives = new List<string>();
+                var skillBuildingObjectives = new List<string>();
+                var masteryObjectives = new List<string>();
+                
+                // Adapt objectives based on current level
+                if (request.CurrentLevel?.ToLowerInvariant() == "beginner")
+                {
+                    foundationObjectives.AddRange(new[] {
+                        $"Understand the fundamental concepts of {request.Topic}",
+                        "Navigate Microsoft Learn documentation confidently",
+                        "Identify key terminology and basic principles",
+                        "Complete your first hands-on exercise successfully"
+                    });
+                }
+                else
+                {
+                    foundationObjectives.AddRange(new[] {
+                        $"Review and solidify {request.Topic} fundamentals",
+                        "Identify knowledge gaps and areas for improvement"
+                    });
+                }
+                
+                skillBuildingObjectives.AddRange(new[] {
+                    $"Apply {request.Topic} concepts in practical scenarios",
+                    "Troubleshoot common issues independently",
+                    "Implement best practices in real projects",
+                    "Connect concepts to business value"
+                });
+                
+                if (request.TargetLevel?.ToLowerInvariant() == "advanced")
+                {
+                    masteryObjectives.AddRange(new[] {
+                        $"Optimize {request.Topic} implementations for production",
+                        "Design scalable and maintainable solutions",
+                        "Mentor others and share knowledge effectively",
+                        "Contribute to community and advanced discussions"
+                    });
+                }
 
                 response = new LearningJourneyResponse
                 {
@@ -351,26 +468,36 @@ public sealed class ContentDiscoveryKernelService
                             {
                                 Phase = "Foundation",
                                 DifficultyRange = "100-150",
-                                EstimatedDuration = "2 weeks",
-                                LearningObjectives = new() { "Understand fundamentals", "Navigate Microsoft Learn docs" },
+                                EstimatedDuration = CalculatePhaseDuration(request.TimeConstraints, 0.25), // 25% of total time
+                                LearningObjectives = foundationObjectives,
                                 ContentTypes = contentTypesFoundation,
-                                AssessmentMethods = new() { "Quiz" },
+                                AssessmentMethods = assessmentFoundation,
                                 AccessibilityFeatures = new(accFeaturesBase)
                             },
                             new()
                             {
-                                Phase = "Intermediate",
+                                Phase = "Skill Building",
                                 DifficultyRange = "150-250",
-                                EstimatedDuration = "3 weeks",
-                                LearningObjectives = new() { "Apply concepts in a project", "Follow best practices" },
-                                ContentTypes = contentTypesIntermediate,
-                                AssessmentMethods = new() { "Project" },
+                                EstimatedDuration = CalculatePhaseDuration(request.TimeConstraints, 0.50), // 50% of total time
+                                LearningObjectives = skillBuildingObjectives,
+                                ContentTypes = contentTypesSkillBuilding,
+                                AssessmentMethods = assessmentSkillBuilding,
+                                AccessibilityFeatures = new(accFeaturesBase)
+                            },
+                            new()
+                            {
+                                Phase = "Mastery",
+                                DifficultyRange = "250-300",
+                                EstimatedDuration = CalculatePhaseDuration(request.TimeConstraints, 0.25), // 25% of total time
+                                LearningObjectives = masteryObjectives,
+                                ContentTypes = contentTypesMastery,
+                                AssessmentMethods = assessmentMastery,
                                 AccessibilityFeatures = new(accFeaturesBase)
                             }
                         },
-                        Prerequisites = new() { "Basic familiarity with the topic" },
-                        NextSteps = new() { "Certification exploration", "Advanced scenarios" },
-                        ConfidenceLevel = "Medium"
+                        Prerequisites = GeneratePrerequisites(request.Topic, request.CurrentLevel),
+                        NextSteps = GenerateNextSteps(request.Topic, request.TargetLevel),
+                        ConfidenceLevel = sources.Count > 3 ? "High" : sources.Count > 1 ? "Medium" : "Low"
                     },
                     Sources = sources
                 };
@@ -664,5 +791,100 @@ public sealed class ContentDiscoveryKernelService
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Calculates phase duration as a percentage of total time constraints
+    /// </summary>
+    private static string CalculatePhaseDuration(string totalTime, double percentage)
+    {
+        if (string.IsNullOrWhiteSpace(totalTime))
+            return $"{(int)(percentage * 100)}% of total time";
+
+        // Try to extract numeric values and convert
+        var match = Regex.Match(totalTime.ToLowerInvariant(), @"(\d+)\s*(week|month|day|hour)s?");
+        if (match.Success && int.TryParse(match.Groups[1].Value, out var value))
+        {
+            var unit = match.Groups[2].Value;
+            var scaledValue = (int)(value * percentage);
+            if (scaledValue == 0) scaledValue = 1; // Minimum 1 unit
+            
+            return $"{scaledValue} {unit}{(scaledValue != 1 ? "s" : "")}";
+        }
+        
+        return $"{(int)(percentage * 100)}% of {totalTime}";
+    }
+
+    /// <summary>
+    /// Generates topic-specific prerequisites based on current level
+    /// </summary>
+    private static List<string> GeneratePrerequisites(string topic, string? currentLevel)
+    {
+        var prerequisites = new List<string>();
+        
+        // Basic prerequisites for all learners
+        prerequisites.Add("Access to a computer and internet connection");
+        prerequisites.Add("Basic computer literacy");
+        
+        // Level-specific prerequisites
+        if (currentLevel?.ToLowerInvariant() != "beginner")
+        {
+            prerequisites.Add("Basic understanding of cloud computing concepts");
+            if (topic.ToLowerInvariant().Contains("azure"))
+            {
+                prerequisites.Add("Familiarity with Azure portal");
+            }
+            if (topic.ToLowerInvariant().Contains("ai") || topic.ToLowerInvariant().Contains("openai"))
+            {
+                prerequisites.Add("Understanding of artificial intelligence basics");
+            }
+        }
+        else
+        {
+            prerequisites.Add("Willingness to learn and experiment");
+            prerequisites.Add("No prior experience required - we'll start from the basics!");
+        }
+        
+        return prerequisites;
+    }
+
+    /// <summary>
+    /// Generates topic-specific next steps based on target level
+    /// </summary>
+    private static List<string> GenerateNextSteps(string topic, string? targetLevel)
+    {
+        var nextSteps = new List<string>();
+        
+        // Always include community engagement
+        nextSteps.Add("Join Microsoft Learn community discussions");
+        nextSteps.Add("Share your learning journey and projects");
+        
+        // Topic-specific advancement
+        if (topic.ToLowerInvariant().Contains("azure"))
+        {
+            nextSteps.Add("Explore Azure certification paths");
+            nextSteps.Add("Build real-world Azure solutions");
+        }
+        
+        if (topic.ToLowerInvariant().Contains("ai") || topic.ToLowerInvariant().Contains("openai"))
+        {
+            nextSteps.Add("Explore advanced AI scenarios and use cases");
+            nextSteps.Add("Contribute to AI community projects");
+        }
+        
+        // Level-specific progression
+        if (targetLevel?.ToLowerInvariant() == "advanced")
+        {
+            nextSteps.Add("Mentor other learners in the community");
+            nextSteps.Add("Speak at conferences or write technical blogs");
+            nextSteps.Add("Contribute to open source projects");
+        }
+        else
+        {
+            nextSteps.Add("Continue to advanced topics and specializations");
+            nextSteps.Add("Apply skills in real-world projects");
+        }
+        
+        return nextSteps;
     }
 }
