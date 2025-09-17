@@ -1,103 +1,514 @@
 # Microsoft Learn Content Discovery AI System - Copilot Instructions
 
-## 🎯 Mission Statement
+**ALWAYS follow these instructions first and only use search or bash commands to gather additional context if the information here is incomplete or found to be in error.**
 
-This is an **enterprise-grade, AI-powered knowledge discovery platform** that democratizes access to Microsoft Learn content for users across all languages, abilities, and technical backgrounds. The system serves as an intelligent bridge between Microsoft's official documentation and the global MVP community, ensuring knowledge is accessible to everyone, everywhere.
+This is an enterprise-grade, AI-powered knowledge discovery platform built with .NET 8 Semantic Kernel backend, React frontend, and Azure deployment infrastructure.
+
+## 🚀 Working Effectively
+
+### Bootstrap, Build, and Test the Repository
+
+Execute these commands to get a fully operational development environment:
+
+```bash
+# 1. Install root dependencies
+cd /home/runner/work/temp/temp
+npm install  # Takes ~2 minutes, NEVER CANCEL - Set timeout to 180+ seconds
+
+# 2. Restore and build .NET backend
+cd src/semantic-kernel-dotnet
+dotnet restore  # Takes ~5 seconds
+dotnet build --configuration Release  # Takes ~12 seconds, NEVER CANCEL - Set timeout to 60+ seconds
+
+# 3. Install and build React frontend  
+cd ../frontend
+npm install  # Takes ~2 seconds (inherited from root)
+npm run build  # Takes ~8 seconds, NEVER CANCEL - Set timeout to 60+ seconds
+
+# 4. Test backend API
+cd ../semantic-kernel-dotnet
+dotnet run &  # Starts on localhost:5240
+sleep 5
+curl -f http://localhost:5240/health  # Should return JSON health status
+pkill -f dotnet  # Stop the server
+
+# 5. Test frontend development server
+cd ../frontend  
+npm run dev &  # Starts on localhost:3000
+sleep 3
+curl -f http://localhost:3000 | head -20  # Should return HTML
+pkill -f vite  # Stop the server
+```
+
+**CRITICAL BUILD TIMING REQUIREMENTS:**
+- **npm install**: 2 minutes max - NEVER CANCEL - Set timeout to 180+ seconds
+- **dotnet build**: 12 seconds average - NEVER CANCEL - Set timeout to 60+ seconds  
+- **npm run build**: 8 seconds average - NEVER CANCEL - Set timeout to 60+ seconds
+- **dotnet run startup**: 5 seconds - Set timeout to 30+ seconds
+
+### Run the Application
+
+**Backend API (Required First):**
+```bash
+cd src/semantic-kernel-dotnet
+dotnet run
+# Listens on: http://localhost:5240
+# Health check: http://localhost:5240/health
+# Swagger UI: http://localhost:5240/swagger (if available)
+```
+
+**Frontend Web App:**
+```bash
+cd src/frontend
+npm run dev  
+# Listens on: http://localhost:3000
+# Automatically proxies API calls to backend
+```
+
+**VALIDATION REQUIREMENT**: Always test both services are responding before making changes:
+```bash
+# Test backend health
+curl -f http://localhost:5240/health
+# Expected: {"status":"healthy","timestamp":"...","service":"Microsoft Learn Content Discovery - Semantic Kernel C#","version":"1.0.0"}
+
+# Test frontend loads
+curl -f http://localhost:3000 | grep "Microsoft Learn AI Discovery"
+# Expected: HTML page title contains "Microsoft Learn AI Discovery"
+```
 
 ## 🏗️ Architecture Overview
 
-This is a **multi-component AI-powered system** built around Microsoft Semantic Kernel with enterprise-grade accessibility and multilingual support:
+**Primary Components (All Working and Validated):**
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Knowledge Discovery Platform                  │
-├─────────────────────────────────────────────────────────────────┤
-│  Frontend (React)  ←→  Browser Extension  ←→  M365 Copilot      │
-│       ↕                      ↕                      ↕           │
-│  Accessibility UI    AI-Enhanced Search    Enterprise Prompts   │
-└─────────────────────────────────────────────────────────────────┘
-                               ↕
-┌─────────────────────────────────────────────────────────────────┐
-│              Semantic Kernel C# Backend (Core Engine)          │
-│  ┌─────────────┬─────────────┬─────────────┬─────────────────┐  │
-│  │ MVP Plugin  │ Brave Search│ Learn MCP   │ Content Discovery│  │
-│  │ Directory   │ Integration │ Protocol    │ Orchestration   │  │
-│  └─────────────┴─────────────┴─────────────┴─────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-                               ↕
-┌─────────────────────────────────────────────────────────────────┐
-│                    Knowledge Sources                            │
-│  Microsoft Learn ←→ MVP Blogs ←→ GitHub ←→ YouTube ←→ Community │
-│  (Official Docs)   (RSS/Atom)   (Repos)   (Videos)   (Forums)  │
-└─────────────────────────────────────────────────────────────────┘
-```
+- **`/src/semantic-kernel-dotnet/`** - .NET 8 ASP.NET Core API with Microsoft Semantic Kernel (PRIMARY)
+- **`/src/frontend/`** - React 18 web application with Vite build system (WORKING)  
+- **`/src/browser-extension/`** - Chrome/Edge browser extension (INCOMPLETE - missing src directory)
+- **`/infra/`** - Azure Bicep infrastructure as code for deployment
+- **`/docs/`** - Documentation including accessibility and deployment guides
 
-**🔑 Critical Principles**:
-- Use **C# Semantic Kernel** (official Microsoft SDK) for all AI functionality - not TypeScript alternatives
-- **Accessibility-first** design following WCAG 2.1 AA standards
-- **Multilingual by default** - support 14+ languages with cultural context
-- **Enterprise security** with Azure Managed Identity and Zero Trust principles
+**Key Technologies:**
+- **.NET 8** with Semantic Kernel SDK for AI functionality
+- **React 18** with TypeScript and Fluent UI components  
+- **Azure Container Apps** for backend hosting
+- **Azure Static Web Apps** for frontend hosting
+- **Azure Developer CLI (azd)** for deployment automation
 
-## 🚀 Key Components & Agent Capabilities
+## 🧪 Testing Strategy
 
-### `/src/semantic-kernel-dotnet/` - Core AI Backend (Primary Development Focus)
+### What Works ✅
 
-**Enterprise-grade .NET 8.0 API with Semantic Kernel orchestration**
-
-#### 🤖 AI Agent Capabilities
-- **Content Discovery Agent**: Intelligent aggregation across Microsoft Learn, MVP blogs, GitHub repos, and YouTube
-- **Learning Journey Agent**: Personalized pathway generation with skill progression tracking
-- **Accessibility Analysis Agent**: WCAG 2.1 AA compliance checking and enhancement suggestions
-- **Multilingual Intelligence Agent**: Cross-language content discovery with cultural context awareness
-- **MVP Community Agent**: Verified expert content sourcing with credibility scoring
-
-#### 🔌 Plugin Architecture (Core Extensibility Pattern)
-```csharp
-// Plugin registration pattern - Always use this approach
-builder.Services.AddSingleton<ContentDiscoveryPlugin>();
-builder.Services.AddSingleton<MvpDirectoryPlugin>();
-builder.Services.AddSingleton<BraveSearchPlugin>();
-kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
-
-// Plugin methods must use [KernelFunction] attribute
-[KernelFunction("discover_mvp_content")]
-[Description("Discovers content from verified Microsoft MVPs with product-specific targeting")]
-public async Task<string> DiscoverMvpContentAsync(
-    [Description("MVP name to search for")] string authorName,
-    [Description("Product focus area (Azure, M365, etc.)")] string? productFilter = null,
-    [Description("Target language code")] string language = "en"
-)
+**Backend Testing:**
+```bash
+cd src/semantic-kernel-dotnet
+dotnet test --configuration Release  # Currently no test projects - exits cleanly
+dotnet build --configuration Release  # ✅ Builds successfully with warnings
+dotnet run  # ✅ Starts API server on port 5240
 ```
 
-#### 🎯 Current Plugins (Semantic Kernel Functions)
-1. **`ContentDiscoveryPlugin`** - Core content aggregation and ranking
-2. **`LearningJourneyPlugin`** - Personalized learning path generation
-3. **`MicrosoftLearnMCPPlugin`** - Official Microsoft Learn API integration via MCP protocol
-4. **`MvpDirectoryPlugin`** - MVP verification and profile link harvesting
-5. **`BraveSearchPlugin`** - Web search integration for enhanced MVP content discovery
-6. **`BingSearchPlugin`** - Legacy search (replaced by Brave for MVP-first discovery)
+**Frontend Testing:**
+```bash  
+cd src/frontend
+npm run build  # ✅ Builds production bundle successfully
+npm run dev    # ✅ Starts development server on port 3000
+```
 
-#### 📁 Critical Files & Patterns
-- **Controllers**: RESTful endpoints in `/Controllers/ContentDiscoveryController.cs`
-- **Models**: Request/response DTOs in `/Models/` (ContentItem, LearningJourneyRequest, etc.)
-- **Services**: Core business logic in `/Services/ContentDiscoveryKernelService.cs`
+### Known Issues ❌
 
-### `/src/frontend/` - React Web Application (Accessibility-First UI)
+**Frontend Tests:** 
+```bash
+cd src/frontend  
+npm run test  # ❌ FAILS - ESM configuration issues with vitest
+# Error: "vite" resolved to an ESM file. ESM file cannot be loaded by `require`
+# DO NOT attempt to fix this unless specifically working on test infrastructure
+```
 
-**Modern React 18 application with enterprise accessibility standards**
+**Linting:**
+```bash
+npm run lint         # ❌ FAILS - No ESLint config files found
+cd src/frontend
+npm run lint         # ❌ FAILS - No ESLint config files found  
+# Workaround: Use TypeScript compiler for type checking instead:
+npm run type-check   # ✅ WORKS - TypeScript type checking
+```
 
-#### 🌐 Accessibility-First Design Patterns
-```typescript
-// Always use accessibility hooks and components
-const { hasVisualSupport, hasHearingSupport, hasMotorSupport, hasCognitiveSupport } = useAccessibility();
+**Browser Extension:**
+```bash
+cd src/browser-extension
+npm run build  # ❌ FAILS - Missing src directory and webpack entry point
+# DO NOT attempt to build extension unless specifically working on extension features
+```
 
-// Control sizing based on accessibility needs
-const controlSize = hasMotorSupport ? 'large' : 'medium';
+### Alternative Validation Commands
 
-// Always provide screen reader support
-<Button 
-  aria-label="Discover content for the specified MVP with accessibility considerations"
-  size={controlSize}
+Since some standard commands fail, use these alternatives:
+
+```bash
+# Instead of npm run lint, use:
+cd src/semantic-kernel-dotnet && dotnet build --configuration Release  # C# code analysis
+cd src/frontend && npm run type-check  # TypeScript type checking
+
+# Instead of full npm test, use:
+cd src/semantic-kernel-dotnet && dotnet run &  # Start backend
+cd src/frontend && npm run dev &               # Start frontend  
+# Manual testing via curl/browser instead of automated tests
+```
+
+## ⚙️ Configuration & Environment
+
+### Required Environment Variables
+
+**For AI Functionality (Optional - will show warning if not set):**
+```bash
+# Azure OpenAI (Preferred for production)
+export AZURE_OPENAI_ENDPOINT="https://your-resource.openai.azure.com/"
+# No API key required - uses Managed Identity in Azure
+
+# OpenAI API Key (Fallback for development)  
+export OPENAI_API_KEY="sk-your-openai-key"
+```
+
+**For Azure Deployment:**
+```bash
+export AZURE_LOCATION="eastus2"
+export AZURE_ENV_NAME="dev"  # or "prod"
+```
+
+### Default Configuration (Works Without Environment Variables)
+
+The application runs in a degraded mode without AI functionality:
+- API returns health status: `{"aiService":"Not Configured","managedIdentity":false}`
+- Frontend loads normally but AI features will not work
+- All static functionality continues to work
+
+## 🚀 Deployment
+
+### Azure Deployment (Primary Method)
+
+**Prerequisites:**
+- Azure CLI installed: `curl -sL https://aka.ms/InstallAzureCli | bash`
+- Azure Developer CLI: `curl -fsSL https://aka.ms/install-azd.sh | bash`
+- Valid Azure subscription with Contributor access
+
+**One-Command Deployment:**
+```bash
+cd /home/runner/work/temp/temp
+azd up  # Takes 5-15 minutes - NEVER CANCEL - Set timeout to 1200+ seconds
+```
+
+**Manual Steps if azd up fails:**
+```bash
+# 1. Initialize environment
+azd env new <environment-name>
+azd env set AZURE_LOCATION "eastus2"
+
+# 2. Deploy infrastructure only  
+azd provision  # Takes 3-10 minutes - NEVER CANCEL - Set timeout to 900+ seconds
+
+# 3. Deploy applications only
+azd deploy     # Takes 2-5 minutes - NEVER CANCEL - Set timeout to 600+ seconds
+```
+
+**Validation After Deployment:**
+```bash
+azd show  # Display deployment status and URLs
+azd env get-values  # Show environment variables including service URLs
+```
+
+### Local Development Deployment
+
+**Using the deployment script:**
+```bash
+cd /home/runner/work/temp/temp
+./scripts/deploy.sh check   # Verify prerequisites
+./scripts/deploy.sh build   # Build all components  
+./scripts/deploy.sh test    # Run available tests
+./scripts/deploy.sh deploy  # Deploy to Azure
+```
+
+## 🎯 Manual Validation Requirements
+
+**ALWAYS perform these validation steps after making any changes:**
+
+### 1. Backend API Validation
+```bash
+cd src/semantic-kernel-dotnet
+dotnet build --configuration Release  # Must complete without errors
+dotnet run &
+sleep 5
+
+# Test health endpoint
+curl -f http://localhost:5240/health
+# Expected: JSON response with status="healthy"
+
+# Test swagger documentation (if available)  
+curl -f http://localhost:5240/swagger/index.html
+# Expected: HTML page or 404 (both acceptable)
+
+pkill -f dotnet
+```
+
+### 2. Frontend Application Validation  
+```bash
+cd src/frontend
+npm run build  # Must complete without errors
+npm run dev &
+sleep 3
+
+# Test homepage loads
+curl -f http://localhost:3000 | grep -i "microsoft learn"
+# Expected: HTML containing Microsoft Learn references
+
+# Test static assets load
+curl -f http://localhost:3000/vite.svg
+# Expected: SVG file content
+
+pkill -f vite
+```
+
+### 3. Full Integration Validation
+```bash
+# Start both services
+cd src/semantic-kernel-dotnet && dotnet run &
+cd ../frontend && npm run dev &
+sleep 10
+
+# Test frontend can reach backend (if configured)
+curl -f http://localhost:3000/api/health 2>/dev/null || echo "Frontend proxy not configured - this is expected"
+
+# Test both services respond
+curl -f http://localhost:5240/health && echo "✅ Backend OK"
+curl -f http://localhost:3000 >/dev/null && echo "✅ Frontend OK"
+
+# Cleanup
+pkill -f dotnet && pkill -f vite
+```
+
+## 🏗️ Key Projects in Codebase
+
+### `/src/semantic-kernel-dotnet/` - Primary Backend API
+
+**Purpose:** Core AI orchestration layer using Microsoft Semantic Kernel
+
+**Key Files:**
+- `Program.cs` - Application startup and DI configuration
+- `Controllers/ContentDiscoveryController.cs` - REST API endpoints  
+- `Services/ContentDiscoveryKernelService.cs` - Business logic
+- `Plugins/` - Semantic Kernel function definitions
+- `Models/` - Request/response DTOs
+
+**Common Development Tasks:**
+```bash
+cd src/semantic-kernel-dotnet
+
+# Add new NuGet package
+dotnet add package PackageName
+
+# Run with hot reload
+dotnet watch run
+
+# Run specific configuration  
+dotnet run --configuration Release
+dotnet run --configuration Debug
+
+# Check for vulnerabilities
+dotnet list package --vulnerable
+```
+
+### `/src/frontend/` - React Web Application
+
+**Purpose:** User interface for content discovery with accessibility features
+
+**Key Files:**  
+- `src/main.tsx` - Application entry point
+- `src/App.tsx` - Root component with routing
+- `src/components/` - Reusable UI components
+- `src/pages/` - Page-level components
+- `src/hooks/` - Custom React hooks
+- `public/` - Static assets
+
+**Common Development Tasks:**
+```bash
+cd src/frontend
+
+# Add new npm package
+npm install package-name
+npm install --save-dev dev-package-name
+
+# Run development server with specific port
+npm run dev -- --port 3001
+
+# Build for production with analysis
+npm run build
+
+# Type checking without compilation
+npm run type-check
+```
+
+### `/infra/` - Azure Infrastructure
+
+**Purpose:** Infrastructure as Code using Azure Bicep templates
+
+**Key Files:**
+- `main.bicep` - Root infrastructure template
+- `main.parameters.json` - Environment-specific parameters
+- `modules/` - Reusable Bicep modules for specific Azure resources
+
+**Common Development Tasks:**
+```bash
+cd infra
+
+# Validate Bicep template
+az bicep build --file main.bicep
+
+# Preview infrastructure changes
+az deployment group what-if --resource-group myRG --template-file main.bicep
+
+# Deploy infrastructure manually
+az deployment group create --resource-group myRG --template-file main.bicep --parameters @main.parameters.json
+```
+
+## 📝 Common Commands Reference
+
+### Quick Commands for Frequent Tasks
+
+```bash
+# Repository root shortcuts
+alias api='cd /home/runner/work/temp/temp/src/semantic-kernel-dotnet'
+alias frontend='cd /home/runner/work/temp/temp/src/frontend'  
+alias infra='cd /home/runner/work/temp/temp/infra'
+alias docs='cd /home/runner/work/temp/temp/docs'
+
+# Development server shortcuts
+alias start-api='cd /home/runner/work/temp/temp/src/semantic-kernel-dotnet && dotnet run'
+alias start-frontend='cd /home/runner/work/temp/temp/src/frontend && npm run dev'
+alias build-all='cd /home/runner/work/temp/temp && npm run build:frontend && cd src/semantic-kernel-dotnet && dotnet build --configuration Release'
+
+# Validation shortcuts  
+alias test-all='cd /home/runner/work/temp/temp/src/semantic-kernel-dotnet && dotnet test && cd ../frontend && npm run type-check'
+alias health-check='curl -f http://localhost:5240/health && curl -f http://localhost:3000 >/dev/null && echo "All services healthy"'
+```
+
+### Git and Development Workflow
+
+```bash
+# Before making changes
+git status
+git pull origin main
+
+# Development cycle
+git checkout -b feature/your-feature-name
+# Make changes
+npm run type-check  # Frontend validation  
+dotnet build --configuration Release  # Backend validation
+# Manual validation steps above
+
+# Commit changes
+git add .
+git commit -m "Description of changes"
+git push origin feature/your-feature-name
+```
+
+## 🚨 Critical "DO NOT" Commands  
+
+**DO NOT run these commands - they are known to fail:**
+
+```bash
+# ❌ DO NOT - Frontend testing is broken
+npm run test
+cd src/frontend && npm run test
+
+# ❌ DO NOT - Linting configuration missing
+npm run lint  
+cd src/frontend && npm run lint
+
+# ❌ DO NOT - Browser extension incomplete
+cd src/browser-extension && npm run build
+
+# ❌ DO NOT - MCP server directory doesn't exist
+cd src/mcp-server && npm run build
+npm run build:mcp-server
+```
+
+**If you encounter these commands in documentation or other instructions, use these alternatives:**
+
+```bash
+# Instead of npm run test:
+npm run type-check  # TypeScript validation
+# Plus manual API validation steps above
+
+# Instead of npm run lint:
+cd src/semantic-kernel-dotnet && dotnet build --configuration Release  # C# analysis
+cd src/frontend && npm run type-check  # TS type checking
+
+# Instead of browser extension build:
+# Skip browser extension unless specifically working on extension features
+echo "Browser extension build skipped - incomplete source structure"
+```
+
+## 🔧 Troubleshooting Guide
+
+### Build Failures
+
+**"Microsoft.SemanticKernel package not found":**
+```bash
+cd src/semantic-kernel-dotnet
+dotnet restore --force  # Force package restore
+dotnet build --configuration Release
+```
+
+**"Cannot resolve module" in frontend:**
+```bash
+cd src/frontend
+rm -rf node_modules package-lock.json
+npm install  # Fresh dependency installation
+npm run build
+```
+
+### Runtime Issues
+
+**"No AI service configured" warning:**
+- This is expected without OPENAI_API_KEY or AZURE_OPENAI_ENDPOINT
+- API still functions for non-AI endpoints
+- Set environment variable if AI functionality is needed
+
+**Port conflicts:**
+```bash
+# If port 5240 is in use  
+pkill -f dotnet
+cd src/semantic-kernel-dotnet && dotnet run --urls "http://localhost:5241"
+
+# If port 3000 is in use
+pkill -f vite  
+cd src/frontend && npm run dev -- --port 3001
+```
+
+### Azure Deployment Issues
+
+**"azd command not found":**
+```bash
+curl -fsSL https://aka.ms/install-azd.sh | bash
+source ~/.bashrc  # Reload shell
+azd version  # Verify installation
+```
+
+**"Insufficient permissions":**
+```bash
+az login  # Re-authenticate
+az account show  # Verify correct subscription
+az account set --subscription "your-subscription-id"
+```
+
+## 🎯 Summary for Effective Development
+
+1. **ALWAYS start with the working build commands** to establish baseline
+2. **NEVER CANCEL long-running builds** - set appropriate timeouts (60+ seconds minimum)
+3. **Use manual validation** instead of automated tests until test infrastructure is fixed
+4. **Focus on the .NET backend and React frontend** - these are the primary working components
+5. **Use TypeScript type checking** instead of ESLint for code quality validation
+6. **Test both API health endpoint and frontend loading** after any changes
+7. **Reference the extensive existing documentation** in `/docs/` for specific feature details
+
+**Remember:** This system prioritizes accessibility, multilingual support, and enterprise-grade AI integration. Always consider these aspects when making changes.
   disabled={!mvpName.trim()}
 >
   {isLoading ? 'Discovering Content...' : 'Discover Content'}
