@@ -27,10 +27,12 @@ public static class PromptTemplateService
   {
     "",
     "IMPORTANT CONSTRAINTS:",
-    "- Only reference actual, verifiable sources; include clickable URLs",
-  "- Prefer Brave Web Search for discovery; include Microsoft Learn when official docs are required",
-    "- Clearly distinguish confirmed facts (with citations) from suggestions",
-    "- If uncertain about specific details, explicitly state \"Information requires verification\""
+    "- MUST use MicrosoftLearnMCP.microsoft_docs_search to find real Microsoft Learn content",
+    "- Only reference actual, verifiable sources with real URLs from MCP results",
+    "- Include all actual URLs from MCP search results in your sources array",
+    "- Clearly distinguish confirmed facts (with MCP citations) from general guidance",
+    "- If MCP returns no results, clearly state \"Limited official Microsoft Learn content available for this topic\"",
+    "- Adapt learning phases based on the actual content difficulty and availability found via MCP"
   });
 
   /// <summary>
@@ -264,6 +266,10 @@ public static class PromptTemplateService
     prompt.AppendLine("Design a comprehensive, inclusive learning path that adapts to diverse needs and abilities.");
     prompt.AppendLine("Focus on creating digestible, actionable content that empowers learners at every step.");
     prompt.AppendLine();
+    prompt.AppendLine("CRITICAL: Use Microsoft Learn MCP API to find REAL, current resources for this specific topic.");
+    prompt.AppendLine("Call MicrosoftLearnMCP.microsoft_docs_search with relevant queries to get authentic Microsoft Learn content.");
+    prompt.AppendLine("Base your learning journey on actual available resources, not hypothetical content.");
+    prompt.AppendLine();
 
     // Input validation
     var sanitizedTopic = SanitizeInput(topic);
@@ -376,6 +382,15 @@ public static class PromptTemplateService
     prompt.AppendLine("PROGRESSIVE LEARNING ARCHITECTURE:");
     prompt.AppendLine("Create a journey that builds confidence through achievable milestones:");
     prompt.AppendLine();
+    prompt.AppendLine("BEFORE CREATING THE JOURNEY:");
+    prompt.AppendLine("1. Call MicrosoftLearnMCP.microsoft_docs_search multiple times with queries like:");
+    prompt.AppendLine($"   - '{sanitizedTopic} fundamentals'");
+    prompt.AppendLine($"   - '{sanitizedTopic} getting started'");
+    prompt.AppendLine($"   - '{sanitizedTopic} tutorial'");
+    prompt.AppendLine($"   - '{sanitizedTopic} advanced'");
+    prompt.AppendLine("2. Use the actual URLs and titles from MCP results in your sources array");
+    prompt.AppendLine("3. Structure learning phases based on the difficulty progression of actual available content");
+    prompt.AppendLine();
 
     prompt.AppendLine("1. FOUNDATION PHASE (100-150 Difficulty):");
     prompt.AppendLine("   - Start with 'what' and 'why' before 'how'");
@@ -453,9 +468,9 @@ public static class PromptTemplateService
               },
               "sources": [
                 {
-                  "title": "Resource title",
-                  "url": "https://learn.microsoft.com/...",
-                  "description": "Why this resource is valuable for this learner",
+                  "title": "EXACT title from MCP search results",
+                  "url": "EXACT URL from MCP search results - https://learn.microsoft.com/...",
+                  "description": "Why this MCP-sourced resource is valuable for this learner",
                   "source": "Microsoft Learn",
                   "type": "documentation|video|lab|interactive",
                   "relevanceScore": 85,

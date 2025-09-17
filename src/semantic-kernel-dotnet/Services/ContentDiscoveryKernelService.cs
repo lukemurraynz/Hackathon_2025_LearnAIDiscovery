@@ -789,7 +789,29 @@ public sealed class ContentDiscoveryKernelService
         try
         {
             using var doc = JsonDocument.Parse(json);
-            if (doc.RootElement.TryGetProperty("SearchResults", out var sr) &&
+            
+            // Try new format first (search_results array)
+            if (doc.RootElement.TryGetProperty("search_results", out var searchResults) && 
+                searchResults.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in searchResults.EnumerateArray())
+                {
+                    var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                    if (string.IsNullOrEmpty(url)) continue;
+                    sources.Add(new ContentSource
+                    {
+                        Type = item.TryGetProperty("contentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
+                        Title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                        Url = url,
+                        Description = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                        Source = "Microsoft Learn",
+                        RelevanceScore = 90,
+                        AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
+                    });
+                }
+            }
+            // Try old format (SearchResults.Results)
+            else if (doc.RootElement.TryGetProperty("SearchResults", out var sr) &&
                 sr.TryGetProperty("Results", out var res) && res.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in res.EnumerateArray())

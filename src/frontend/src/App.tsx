@@ -7,7 +7,6 @@ import i18n from './i18n/config';
 import LearnMascot from './components/LearnMascot';
 import Header from './components/Header';
 import SearchPage from './pages/SearchPage';
-import AccessibilityPage from './pages/AccessibilityPage';
 import LearningJourneyPage from './pages/LearningJourneyPage';
 import './App.css';
 
@@ -87,14 +86,6 @@ const App: React.FC = () => {
                     path="/search" 
                     element={
                       <SearchPage 
-                        onMascotContextChange={setMascotContext}
-                      />
-                    } 
-                  />
-                  <Route 
-                    path="/accessibility" 
-                    element={
-                      <AccessibilityPage 
                         onMascotContextChange={setMascotContext}
                       />
                     } 
