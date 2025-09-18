@@ -2056,109 +2056,43 @@ public sealed class ContentDiscoveryKernelService
     }
 
     /// <summary>
-    /// Direct HTTP client for Azure OpenAI API to handle API version compatibility issues
+    /// Uses Semantic Kernel's chat service which properly handles managed identity authentication
     /// </summary>
     private async Task<string> CallAzureOpenAIDirectAsync(string prompt, double temperature = 0.3, int maxTokens = 2000)
     {
-        if (_httpClient == null) 
+        if (_chatService == null)
         {
-            _logger.LogWarning("HTTP client is null in CallAzureOpenAIDirectAsync");
+            _logger.LogWarning("Chat service is null - Azure OpenAI not properly configured");
             return string.Empty;
         }
 
-        // Use the values from appsettings.Development.json for testing
-        var endpoint = "https://aodevm2ixeejf.openai.azure.com/";
-        var apiKey = "8c783ed187a24a4f9c275181044a4353";
-
-        if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
-        {
-            _logger.LogWarning("Azure OpenAI configuration missing - Endpoint: {EndpointExists}, ApiKey: {ApiKeyExists}", 
-                !string.IsNullOrEmpty(endpoint), !string.IsNullOrEmpty(apiKey));
-            return string.Empty;
-        }
-
-        _logger.LogInformation("Calling Azure OpenAI directly. Prompt length: {Length}, MaxTokens: {MaxTokens}", 
+        _logger.LogInformation("Calling Azure OpenAI via Semantic Kernel. Prompt length: {Length}, MaxTokens: {MaxTokens}", 
             prompt.Length, maxTokens);
 
         try
         {
-            var requestBody = new
+            // Use Semantic Kernel's chat service which handles managed identity automatically
+            var chatHistory = new ChatHistory();
+            chatHistory.AddUserMessage(prompt);
+
+            var executionSettings = new OpenAIPromptExecutionSettings
             {
-                messages = new[]
-                {
-                    new { role = "user", content = prompt }
-                },
-                max_tokens = maxTokens,
-                temperature = temperature
+                Temperature = temperature,
+                MaxTokens = maxTokens
             };
 
-            var json = JsonSerializer.Serialize(requestBody);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _chatService.GetChatMessageContentAsync(chatHistory, executionSettings);
+            
+            _logger.LogInformation("Azure OpenAI response received. Content length: {Length}", 
+                response.Content?.Length ?? 0);
 
-            _logger.LogInformation("Azure OpenAI Request Body Length: {Length}", json.Length);
-            _logger.LogDebug("Azure OpenAI Request Body: {RequestBody}", json);
-
-            // Handle both full URL endpoints and base endpoints
-            string requestUrl;
-            if (endpoint.Contains("/chat/completions"))
-            {
-                // Full URL provided (like the new credentials)
-                requestUrl = endpoint;
-            }
-            else
-            {
-                // Base endpoint - build the full URL  
-                var modelId = "gpt4o"; // Use the correct deployment name from appsettings
-                requestUrl = $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview";
-            }
-
-            _logger.LogInformation("Azure OpenAI Request URL: {Url}", requestUrl);
-
-            var request = new HttpRequestMessage(HttpMethod.Post, requestUrl);
-            request.Headers.Add("api-key", apiKey);
-            request.Content = content;
-
-            var response = await _httpClient.SendAsync(request);
-            var responseContent = await response.Content.ReadAsStringAsync();
-
-            _logger.LogInformation("Azure OpenAI Response Status: {StatusCode}, Content Length: {Length}", 
-                response.StatusCode, responseContent.Length);
-            _logger.LogDebug("Azure OpenAI Response Content: {ResponseContent}", responseContent);
-
-            if (response.IsSuccessStatusCode)
-            {
-                using var doc = JsonDocument.Parse(responseContent);
-                var choices = doc.RootElement.GetProperty("choices");
-                
-                _logger.LogInformation("Azure OpenAI Response choices count: {Count}", choices.GetArrayLength());
-                
-                if (choices.GetArrayLength() > 0)
-                {
-                    var firstChoice = choices[0];
-                    var message = firstChoice.GetProperty("message");
-                    var extractedContent = message.GetProperty("content").GetString() ?? string.Empty;
-                    
-                    _logger.LogInformation("Azure OpenAI Extracted content length: {Length}", extractedContent.Length);
-                    _logger.LogDebug("Azure OpenAI Extracted content: {Content}", extractedContent);
-                    
-                    return extractedContent;
-                }
-                else
-                {
-                    _logger.LogWarning("Azure OpenAI returned no choices in successful response");
-                }
-            }
-            else
-            {
-                _logger.LogWarning("Azure OpenAI API call failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
-            }
+            return response.Content ?? string.Empty;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Direct Azure OpenAI API call failed");
+            _logger.LogWarning(ex, "Semantic Kernel Azure OpenAI call failed");
+            return string.Empty;
         }
-
-        return string.Empty;
     }
 
     /// <summary>
