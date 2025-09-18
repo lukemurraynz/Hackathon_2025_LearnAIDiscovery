@@ -62,6 +62,7 @@ public class ContentDiscoveryController : ControllerBase
                 success = true,
                 response = result.Response,
                 sources = result.Sources,
+                mvpContentTable = result.MvpContentTable,
                 culturalContext = result.CulturalContext,
                 accessibilityNotes = result.AccessibilityNotes,
                 multilingualOptions = result.MultilingualOptions

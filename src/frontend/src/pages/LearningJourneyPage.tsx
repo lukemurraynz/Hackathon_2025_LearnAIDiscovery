@@ -324,9 +324,10 @@ const useStyles = makeStyles({
 
 interface LearningJourneyPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onVisualSupportChange?: (hasVisualSupport: boolean) => void;
 }
 
-const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotContextChange }) => {
+const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotContextChange, onVisualSupportChange }) => {
   const styles = useStyles();
   
   React.useEffect(() => {
@@ -359,6 +360,13 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
   const hasVisualSupport = accessibilityNeeds.includes('visual');
   const hasMotorSupport = accessibilityNeeds.includes('motor');
   const hasCognitiveSupport = accessibilityNeeds.includes('cognitive');
+
+  // Notify parent component about Visual Support status changes
+  React.useEffect(() => {
+    if (onVisualSupportChange) {
+      onVisualSupportChange(hasVisualSupport);
+    }
+  }, [hasVisualSupport, onVisualSupportChange]);
 
   const toggleAcc = (need: string) => {
     setAccessibilityNeeds((prev) => prev.includes(need) ? prev.filter(n => n !== need) : [...prev, need]);

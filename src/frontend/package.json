@@ -22,7 +22,8 @@
     "react-dom": "^18.2.0",
     "react-i18next": "^15.7.3",
     "react-query": "^3.39.0",
-    "react-router-dom": "^7.9.1"
+    "react-router-dom": "^7.9.1",
+    "scheduler": "^0.23.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.13",

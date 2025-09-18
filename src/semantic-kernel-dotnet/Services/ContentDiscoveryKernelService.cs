@@ -1978,6 +1978,7 @@ public sealed class ContentDiscoveryKernelService
             if (root.TryGetProperty("mvpContentTable", out var mvpTable) && mvpTable.ValueKind == JsonValueKind.Array)
             {
                 var outputSources = new List<ContentSource>();
+                var mvpTableData = new List<object>();
                 bool allValid = true;
                 foreach (var s in mvpTable.EnumerateArray())
                 {
@@ -1995,6 +1996,7 @@ public sealed class ContentDiscoveryKernelService
                         s.TryGetProperty("contentLevel", out cl) &&
                         s.TryGetProperty("points", out points) &&
                         s.TryGetProperty("summary", out sum);
+                    
                     if (!hasAllFields) { allValid = false; break; }
 
                     string url = u.ValueKind != JsonValueKind.Undefined ? u.GetString() ?? string.Empty : string.Empty;
@@ -2005,7 +2007,7 @@ public sealed class ContentDiscoveryKernelService
                     string publishedDateStr = pd.ValueKind != JsonValueKind.Undefined ? pd.GetString() ?? string.Empty : string.Empty;
                     string popularityStr = pop.ValueKind != JsonValueKind.Undefined ? pop.GetString() ?? string.Empty : string.Empty;
                     string contentLevelStr = cl.ValueKind != JsonValueKind.Undefined ? cl.GetString() ?? string.Empty : string.Empty;
-                    string pointsStr = points.ValueKind != JsonValueKind.Undefined ? points.GetString() ?? string.Empty : string.Empty;
+                    string pointsStr = points.ValueKind != JsonValueKind.Undefined ? points.ToString() : string.Empty;
 
                     if (string.IsNullOrEmpty(url)) continue;
 
@@ -2016,8 +2018,13 @@ public sealed class ContentDiscoveryKernelService
 
                     // Parse Popularity
                     double popularity = 0.0;
-                    if (!string.IsNullOrWhiteSpace(popularityStr) && double.TryParse(popularityStr, out var dpop))
-                        popularity = dpop;
+                    if (!string.IsNullOrWhiteSpace(popularityStr))
+                    {
+                        // Extract numbers from popularity strings like "1.2K views", "500 likes"
+                        var popMatch = Regex.Match(popularityStr, @"([\d,\.]+)");
+                        if (popMatch.Success && double.TryParse(popMatch.Value, out var dpop))
+                            popularity = dpop;
+                    }
 
                     // Parse ContentLevel
                     int contentLevel = 100;
@@ -2028,6 +2035,22 @@ public sealed class ContentDiscoveryKernelService
                     int pointsVal = 0;
                     if (!string.IsNullOrWhiteSpace(pointsStr) && int.TryParse(pointsStr, out var ipoints))
                         pointsVal = ipoints;
+
+                    // Create MVP table row object for frontend display
+                    var mvpRow = new
+                    {
+                        contentType = ct.GetString() ?? string.Empty,
+                        productType = pt.GetString() ?? string.Empty,
+                        learnTaxonomy = lt.GetString() ?? string.Empty,
+                        url = url,
+                        author = author,
+                        publishedDate = publishedDateStr,
+                        popularity = popularityStr,
+                        contentLevel = contentLevelStr,
+                        points = pointsVal,
+                        summary = description
+                    };
+                    mvpTableData.Add(mvpRow);
 
                     outputSources.Add(new ContentSource
                     {
@@ -2050,6 +2073,7 @@ public sealed class ContentDiscoveryKernelService
                     {
                         Response = responseText,
                         Sources = outputSources,
+                        MvpContentTable = mvpTableData,
                         CulturalContext = CreateCulturalContext(preferences),
                         AccessibilityNotes = ExtractAccessibilityNotes(responseText),
                         MultilingualOptions = CreateMultilingualOptions(preferences)
@@ -2087,6 +2111,7 @@ public sealed class ContentDiscoveryKernelService
             {
                 Response = responseText,
                 Sources = outputSourcesLegacy,
+                MvpContentTable = new List<object>(), // Empty MVP table for non-MVP flows
                 CulturalContext = CreateCulturalContext(preferences),
                 AccessibilityNotes = ExtractAccessibilityNotes(responseText),
                 MultilingualOptions = CreateMultilingualOptions(preferences)

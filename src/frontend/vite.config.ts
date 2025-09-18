@@ -35,6 +35,10 @@ export default defineConfig({
       }
     })
   ],
+  optimizeDeps: {
+    include: ['scheduler'],
+    exclude: []
+  },
   server: {
     port: 3000,
     host: true,

@@ -24,6 +24,7 @@ const App: React.FC = () => {
   const [showMascot, setShowMascot] = useState(true);
   const [currentPage, setCurrentPage] = useState('search');
   const [mascotContext, setMascotContext] = useState<'search' | 'accessibility' | 'journey' | 'general'>('general');
+  const [hasVisualSupport, setHasVisualSupport] = useState(false);
 
   // Check user's theme preference
   useEffect(() => {
@@ -79,6 +80,7 @@ const App: React.FC = () => {
                     element={
                       <SearchPage 
                         onMascotContextChange={setMascotContext}
+                        onVisualSupportChange={setHasVisualSupport}
                       />
                     } 
                   />
@@ -87,6 +89,7 @@ const App: React.FC = () => {
                     element={
                       <SearchPage 
                         onMascotContextChange={setMascotContext}
+                        onVisualSupportChange={setHasVisualSupport}
                       />
                     } 
                   />
@@ -95,23 +98,24 @@ const App: React.FC = () => {
                     element={
                       <LearningJourneyPage 
                         onMascotContextChange={setMascotContext}
+                        onVisualSupportChange={setHasVisualSupport}
                       />
                     } 
                   />
                 </Routes>
               </main>
 
-              {/* Microsoft Learn Mascot Assistant */}
+              {/* Microsoft Learn Mascot Assistant - Hidden when Visual Support is enabled */}
               <LearnMascot
-                visible={showMascot}
+                visible={showMascot && !hasVisualSupport}
                 onClose={() => setShowMascot(false)}
                 position="bottom-right"
                 size="medium"
                 helpContext={mascotContext}
               />
 
-              {/* Show Learn Mascot toggle button when hidden */}
-              {!showMascot && (
+              {/* Show Learn Mascot toggle button when hidden and Visual Support is not enabled */}
+              {!showMascot && !hasVisualSupport && (
                 <button
                   className="show-mascot-btn"
                   onClick={() => setShowMascot(true)}

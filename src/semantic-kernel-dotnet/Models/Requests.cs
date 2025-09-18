@@ -37,6 +37,9 @@ public class UserPreferences
     [JsonPropertyName("contentTypes")]
     public List<string> PreferredContentTypes { get; set; } = new();
 
+    [JsonPropertyName("productFilter")]
+    public string ProductFilter { get; set; } = string.Empty;
+
     // Deprecated: tool selection handled by SK function-calling
 }
 
@@ -47,6 +50,7 @@ public class ChatResponse
 {
     public string Response { get; set; } = string.Empty;
     public List<ContentSource> Sources { get; set; } = new();
+    public List<object> MvpContentTable { get; set; } = new(); // MVP table for structured display
     public CulturalContextInfo? CulturalContext { get; set; }
     public List<string> AccessibilityNotes { get; set; } = new();
     public MultilingualOptions? MultilingualOptions { get; set; }

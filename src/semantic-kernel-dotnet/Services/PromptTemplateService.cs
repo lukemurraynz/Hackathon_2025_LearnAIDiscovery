@@ -162,6 +162,8 @@ public static class PromptTemplateService
     prompt.AppendLine($"CULTURAL CONTEXT: {SanitizeInput(cultural)}");
     prompt.AppendLine($"LEARNING STYLE: {SanitizeInput(preferences?.LearningStyle ?? "mixed")}");
     prompt.AppendLine($"EXPERIENCE LEVEL: {SanitizeInput(preferences?.ExperienceLevel ?? "intermediate")}");
+    var productFocus = preferences?.ProductFilter ?? "All Microsoft Products";
+    prompt.AppendLine($"PRODUCT FOCUS: {SanitizeInput(productFocus)}");
     prompt.AppendLine();
 
     prompt.AppendLine("AVAILABLE TOOLS (use function-calls as needed):");
@@ -187,7 +189,7 @@ public static class PromptTemplateService
   prompt.AppendLine();
   prompt.AppendLine("STRICT FILTERING AND VALIDATION RULES:");
   prompt.AppendLine("- ONLY include content that is BOTH authored by the validated MVP AND directly related to Microsoft Products. If you cannot verify both, do NOT include the item.");
-  prompt.AppendLine("- Product Type MUST be matched to the Product Focus provided in the query or user preferences. If not matched, omit the item.");
+  prompt.AppendLine("- Product Type filtering: If a specific Product Focus is provided (not 'All Products'), ONLY include content that matches that specific product. If 'All Products' or no specific product is mentioned, include content for ANY Microsoft product (Azure, Microsoft 365, Power Platform, Visual Studio, Teams, SharePoint, etc.).");
   prompt.AppendLine("- STRICT LIMIT: You MUST return a maximum of 15 content items/pages. If more are available, select the 15 most relevant or popular.");
   prompt.AppendLine("- If you cannot find at least one real, verifiable MVP content item, return an empty table and a clear message: 'No verifiable MVP-authored Microsoft Product content found.'");
   prompt.AppendLine("- If any field is missing, leave it blank but do NOT invent data. NEVER fabricate URLs, dates, or popularity metrics.");

@@ -213,9 +213,10 @@ const useStyles = makeStyles({
 
 interface SearchPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onVisualSupportChange?: (hasVisualSupport: boolean) => void;
 }
 
-const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
+const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisualSupportChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -262,6 +263,13 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   React.useEffect(() => {
     onMascotContextChange('search');
   }, [onMascotContextChange]);
+
+  // Notify parent component about Visual Support status changes
+  React.useEffect(() => {
+    if (onVisualSupportChange) {
+      onVisualSupportChange(hasVisualSupport);
+    }
+  }, [hasVisualSupport, onVisualSupportChange]);
 
   const handleSearch = async () => {
     if (!filters.mvpName.trim()) return;
@@ -329,7 +337,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
       }
 
   // 2) Also call chat to augment with Learn/community sources discovered by SK
-      const message = `Find high-quality content authored by ${filters.mvpName}${filters.productFilter ? ` about ${filters.productFilter}` : ''}. Prefer official sources and include accessibility considerations.`;
+      const productFocus = filters.productFilter && filters.productFilter !== "" ? filters.productFilter : "All Microsoft Products";
+      const message = `Find high-quality content authored by ${filters.mvpName} about ${productFocus}. For MVP authors, prioritize verified MVP-authored content and create a structured table with content details. Include accessibility considerations.`;
       const payload = {
         message,
         preferences: {
@@ -337,7 +346,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
           culturalContext: 'global',
           accessibilityNeeds: filters.accessibilityNeeds || [],
           learningStyle: 'mixed',
-          experienceLevel: 'intermediate'
+          experienceLevel: 'intermediate',
+          productFilter: productFocus // Add product filter to preferences
         }
       };
 
@@ -801,56 +811,274 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
 
       {/* Strict MVP Table Results Section */}
       {mvpTable.length > 0 && (
-        <div>
-          <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>
-            🏆 MVP-Authored Microsoft Product Content ({mvpTable.length} found)
-          </h3>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '24px' }}>
+        <Card className={hasVisualSupport ? styles.visualCard : ''} style={{ marginBottom: '24px' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <h3 className={hasVisualSupport ? styles.visualHeading : ''} style={!hasVisualSupport ? { 
+              fontSize: '20px', 
+              fontWeight: 600, 
+              marginBottom: '16px', 
+              color: '#323130' 
+            } : undefined}>
+              🏆 MVP-Authored Microsoft Product Content ({mvpTable.length} found)
+            </h3>
+            {hasVisualSupport && (
+              <Text className={styles.visualText} style={{ marginBottom: '16px' }}>
+                Verified content created by the Microsoft MVP, organized by product and content type for easy discovery.
+              </Text>
+            )}
+          </div>
+          <div style={{ 
+            overflowX: 'auto',
+            border: hasVisualSupport ? `3px solid ${tokens.colorBrandStroke1}` : '1px solid #e1dfdd',
+            borderRadius: tokens.borderRadiusMedium,
+            backgroundColor: tokens.colorNeutralBackground1
+          }}>
+            <table style={{ 
+              width: '100%', 
+              borderCollapse: 'collapse',
+              fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+              lineHeight: hasVisualSupport ? '1.6' : 'normal'
+            }}>
               <thead>
-                <tr style={{ background: '#f3f2f1' }}>
-                  <th>Content Type</th>
-                  <th>Product Type</th>
-                  <th>Learn Taxonomy</th>
-                  <th>URL</th>
-                  <th>Author</th>
-                  <th>Published Date</th>
-                  <th>Popularity</th>
-                  <th>Content Level</th>
-                  <th>Points</th>
-                  <th>Summary</th>
+                <tr style={{ 
+                  background: hasVisualSupport ? tokens.colorBrandBackground : '#f3f2f1',
+                  color: hasVisualSupport ? tokens.colorNeutralForegroundOnBrand : 'inherit'
+                }}>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Content Type</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Product</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Title</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Link</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Author</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Published</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Level</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Points</th>
                 </tr>
               </thead>
               <tbody>
                 {mvpTable.map((item, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid #e1dfdd' }}>
-                    <td>{item.contentType}</td>
-                    <td>{item.productType}</td>
-                    <td>{item.learnTaxonomy}</td>
-                    <td>
-                      {item.url ? (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>
-                      ) : ''}
+                  <tr key={idx} style={{ 
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorNeutralStroke2}` : '1px solid #e1dfdd',
+                    backgroundColor: idx % 2 === 0 ? 
+                      (hasVisualSupport ? tokens.colorNeutralBackground2 : '#fafafa') : 
+                      'transparent'
+                  }}>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
+                      <Badge appearance="outline" style={{ 
+                        fontSize: hasVisualSupport ? tokens.fontSizeBase200 : 'inherit' 
+                      }}>
+                        {item.contentType || 'N/A'}
+                      </Badge>
                     </td>
-                    <td>{item.author}</td>
-                    <td>{item.publishedDate}</td>
-                    <td>{item.popularity}</td>
-                    <td>{item.contentLevel}</td>
-                    <td>{item.points}</td>
-                    <td>{item.summary}</td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top',
+                      fontWeight: tokens.fontWeightSemibold,
+                      color: tokens.colorBrandForeground1
+                    }}>
+                      {item.productType || 'N/A'}
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top',
+                      maxWidth: '200px'
+                    }}>
+                      <Text weight="semibold" style={{ 
+                        color: tokens.colorNeutralForeground1,
+                        fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                      }}>
+                        {item.learnTaxonomy || item.summary || 'N/A'}
+                      </Text>
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
+                      {item.url ? (
+                        <a 
+                          href={item.url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          style={{ 
+                            color: tokens.colorBrandForeground1,
+                            textDecoration: 'underline',
+                            fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                            fontWeight: hasVisualSupport ? tokens.fontWeightSemibold : 'normal'
+                          }}
+                          aria-label={`View content: ${item.learnTaxonomy || 'MVP content'}`}
+                        >
+                          View Content
+                        </a>
+                      ) : (
+                        <Text style={{ 
+                          color: tokens.colorNeutralForeground3,
+                          fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                        }}>
+                          No URL
+                        </Text>
+                      )}
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
+                      {item.author || 'N/A'}
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
+                      {item.publishedDate || 'N/A'}
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
+                      <Badge 
+                        appearance="filled" 
+                        color={
+                          (item.points >= 250) ? 'danger' : 
+                          (item.points >= 200) ? 'warning' : 
+                          (item.points >= 150) ? 'brand' : 'success'
+                        }
+                        style={{ 
+                          fontSize: hasVisualSupport ? tokens.fontSizeBase200 : 'inherit' 
+                        }}
+                      >
+                        {item.contentLevel || 'Beginner'}
+                      </Badge>
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top',
+                      fontWeight: tokens.fontWeightBold,
+                      color: tokens.colorBrandForeground1
+                    }}>
+                      {item.points || 100}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+          {hasHearingSupport && mvpTable.length > 0 && (
+            <div style={{ marginTop: '16px' }}>
+              <Button 
+                appearance="subtle"
+                icon={<SpeakerMuteFilled />}
+                onClick={() => speakText(`MVP content table contains ${mvpTable.length} items covering various Microsoft products and content types.`)}
+                size={controlSize as any}
+                className={hasVisualSupport ? styles.buttonPrimaryEnhanced : ''}
+              >
+                Read Table Summary
+              </Button>
+            </div>
+          )}
+        </Card>
       )}
       {/* No MVP content found message */}
       {mvpTable && mvpTable.length === 0 && mvpInfo?.isMvp && (
-        <Card style={{ marginBottom: '16px', padding: '16px', background: '#fffbe6', border: '1px solid #f8d568' }}>
-          <Text size={300} style={{ color: '#8a6d3b' }}>
-            No verifiable MVP-authored Microsoft Product content found.
-          </Text>
+        <Card 
+          className={hasVisualSupport ? styles.visualCard : ''}
+          style={{ 
+            marginBottom: '16px', 
+            padding: hasVisualSupport ? tokens.spacingVerticalXL : '16px', 
+            background: hasVisualSupport ? 'linear-gradient(145deg, #fffbe6, #fff8d1)' : '#fffbe6', 
+            border: hasVisualSupport ? `3px solid #f8d568` : '1px solid #f8d568',
+            borderRadius: tokens.borderRadiusMedium
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <Text 
+              size={hasVisualSupport ? 400 : 300} 
+              style={{ 
+                color: '#8a6d3b',
+                fontSize: hasVisualSupport ? tokens.fontSizeBase400 : 'inherit',
+                fontWeight: hasVisualSupport ? tokens.fontWeightSemibold : 'normal'
+              }}
+            >
+              ⚠️ No verifiable MVP-authored Microsoft Product content found for the specified criteria.
+            </Text>
+          </div>
+          {hasVisualSupport && (
+            <Text style={{ 
+              marginTop: '8px',
+              color: '#8a6d3b',
+              fontSize: tokens.fontSizeBase300,
+              fontStyle: 'italic'
+            }}>
+              Try adjusting the product filter or checking the MVP's profile links below for community content.
+            </Text>
+          )}
+          {hasHearingSupport && (
+            <Button 
+              appearance="subtle"
+              icon={<SpeakerMuteFilled />}
+              onClick={() => speakText('No verifiable MVP-authored Microsoft Product content found for the specified criteria. Try adjusting the product filter or checking community content below.')}
+              style={{ marginTop: '8px' }}
+              size={controlSize as any}
+            >
+              Read Message
+            </Button>
+          )}
         </Card>
       )}
       {/* Fallback: generic results for non-MVP flows */}
