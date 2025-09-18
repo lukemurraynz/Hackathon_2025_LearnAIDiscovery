@@ -64,6 +64,13 @@ public class ContentSource
     public string Source { get; set; } = string.Empty; // "Microsoft Learn", "YouTube", "GitHub", etc.
     public int RelevanceScore { get; set; }
     public List<string> AccessibilityFeatures { get; set; } = new();
+
+    // Additional fields for strict MVP table output
+    public string Author { get; set; } = string.Empty;
+    public DateTime? PublishedDate { get; set; }
+    public double Popularity { get; set; } = 0.0;
+    public int ContentLevel { get; set; } = 100;
+    public int Points { get; set; } = 0;
 }
 
 /// <summary>

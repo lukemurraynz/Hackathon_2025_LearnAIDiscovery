@@ -1973,38 +1973,129 @@ public sealed class ContentDiscoveryKernelService
             var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             var responseText = root.TryGetProperty("response", out var r) ? r.GetString() ?? string.Empty : string.Empty;
-            var outputSources = new List<ContentSource>();
+
+            // Strict MVP Table Parsing
+            if (root.TryGetProperty("mvpContentTable", out var mvpTable) && mvpTable.ValueKind == JsonValueKind.Array)
+            {
+                var outputSources = new List<ContentSource>();
+                bool allValid = true;
+                foreach (var s in mvpTable.EnumerateArray())
+                {
+                    // Declare variables
+                    JsonElement ct = default, pt = default, lt = default, u = default, a = default, pd = default, pop = default, cl = default, points = default, sum = default;
+                    // Validate all required fields and assign them
+                    bool hasAllFields =
+                        s.TryGetProperty("contentType", out ct) &&
+                        s.TryGetProperty("productType", out pt) &&
+                        s.TryGetProperty("learnTaxonomy", out lt) &&
+                        s.TryGetProperty("url", out u) &&
+                        s.TryGetProperty("author", out a) &&
+                        s.TryGetProperty("publishedDate", out pd) &&
+                        s.TryGetProperty("popularity", out pop) &&
+                        s.TryGetProperty("contentLevel", out cl) &&
+                        s.TryGetProperty("points", out points) &&
+                        s.TryGetProperty("summary", out sum);
+                    if (!hasAllFields) { allValid = false; break; }
+
+                    string url = u.ValueKind != JsonValueKind.Undefined ? u.GetString() ?? string.Empty : string.Empty;
+                    string title = lt.ValueKind != JsonValueKind.Undefined ? lt.GetString() ?? string.Empty : string.Empty;
+                    string description = sum.ValueKind != JsonValueKind.Undefined ? sum.GetString() ?? string.Empty : string.Empty;
+                    string source = pt.ValueKind != JsonValueKind.Undefined ? pt.GetString() ?? string.Empty : string.Empty;
+                    string author = a.ValueKind != JsonValueKind.Undefined ? a.GetString() ?? string.Empty : string.Empty;
+                    string publishedDateStr = pd.ValueKind != JsonValueKind.Undefined ? pd.GetString() ?? string.Empty : string.Empty;
+                    string popularityStr = pop.ValueKind != JsonValueKind.Undefined ? pop.GetString() ?? string.Empty : string.Empty;
+                    string contentLevelStr = cl.ValueKind != JsonValueKind.Undefined ? cl.GetString() ?? string.Empty : string.Empty;
+                    string pointsStr = points.ValueKind != JsonValueKind.Undefined ? points.GetString() ?? string.Empty : string.Empty;
+
+                    if (string.IsNullOrEmpty(url)) continue;
+
+                    // Parse PublishedDate
+                    DateTime? publishedDate = null;
+                    if (!string.IsNullOrWhiteSpace(publishedDateStr) && DateTime.TryParse(publishedDateStr, out var dt))
+                        publishedDate = dt;
+
+                    // Parse Popularity
+                    double popularity = 0.0;
+                    if (!string.IsNullOrWhiteSpace(popularityStr) && double.TryParse(popularityStr, out var dpop))
+                        popularity = dpop;
+
+                    // Parse ContentLevel
+                    int contentLevel = 100;
+                    if (!string.IsNullOrWhiteSpace(contentLevelStr) && int.TryParse(contentLevelStr, out var icl))
+                        contentLevel = icl;
+
+                    // Parse Points
+                    int pointsVal = 0;
+                    if (!string.IsNullOrWhiteSpace(pointsStr) && int.TryParse(pointsStr, out var ipoints))
+                        pointsVal = ipoints;
+
+                    outputSources.Add(new ContentSource
+                    {
+                        Type = ct.ValueKind != JsonValueKind.Undefined ? ct.GetString() ?? string.Empty : string.Empty,
+                        Title = title,
+                        Url = url,
+                        Description = description,
+                        Source = source,
+                        Author = author,
+                        PublishedDate = publishedDate,
+                        Popularity = popularity,
+                        ContentLevel = contentLevel,
+                        Points = pointsVal,
+                        AccessibilityFeatures = new List<string>()
+                    });
+                }
+                if (outputSources.Count > 0 && allValid)
+                {
+                    return new ChatResponse
+                    {
+                        Response = responseText,
+                        Sources = outputSources,
+                        CulturalContext = CreateCulturalContext(preferences),
+                        AccessibilityNotes = ExtractAccessibilityNotes(responseText),
+                        MultilingualOptions = CreateMultilingualOptions(preferences)
+                    };
+                }
+                // If table present but invalid, log and return null
+                // Log raw LLM output for debugging
+                try { System.IO.File.AppendAllText("llm_output_debug.log", $"\n---\nInvalid mvpContentTable: {content}\n"); } catch { }
+                return null;
+            }
+
+            // Fallback: legacy sources array (for non-MVP flows)
+            var outputSourcesLegacy = new List<ContentSource>();
             if (root.TryGetProperty("sources", out var srcEl) && srcEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (var s in srcEl.EnumerateArray())
                 {
                     var url = s.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
                     if (string.IsNullOrEmpty(url)) continue;
-                    outputSources.Add(new ContentSource
+                    outputSourcesLegacy.Add(new ContentSource
                     {
                         Title = s.TryGetProperty("title", out var ti) ? ti.GetString() ?? string.Empty : string.Empty,
                         Url = url,
                         Description = s.TryGetProperty("description", out var de) ? de.GetString() ?? string.Empty : string.Empty,
                         Source = s.TryGetProperty("source", out var so) ? so.GetString() ?? string.Empty : string.Empty,
                         Type = s.TryGetProperty("type", out var ty) ? ty.GetString() ?? "documentation" : "documentation",
-                        RelevanceScore = s.TryGetProperty("relevanceScore", out var rs) && rs.TryGetInt32(out var v) ? v : 0,
+                        RelevanceScore = s.TryGetProperty("relevanceScore", out var v) && v.TryGetInt32(out var vv) ? vv : 0,
                         AccessibilityFeatures = new List<string>()
                     });
                 }
             }
-            if (outputSources.Count == 0) outputSources = sources;
+            if (outputSourcesLegacy.Count == 0) outputSourcesLegacy = sources;
 
             return new ChatResponse
             {
                 Response = responseText,
-                Sources = outputSources,
+                Sources = outputSourcesLegacy,
                 CulturalContext = CreateCulturalContext(preferences),
                 AccessibilityNotes = ExtractAccessibilityNotes(responseText),
                 MultilingualOptions = CreateMultilingualOptions(preferences)
             };
         }
-        catch
+        catch (Exception ex)
         {
+            // Log raw LLM output for debugging
+            try { System.IO.File.AppendAllText("llm_output_debug.log", $"\n---\nParse error: {ex.Message}\nContent: {content}\n"); } catch { }
             return null;
         }
     }
