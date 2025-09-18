@@ -25,7 +25,7 @@ public sealed class AgenticLearningPlugin
 
     [KernelFunction("provide_contextual_hint")]
     [Description("Provides intelligent, contextual hints when learners are stuck or confused")]
-    public async Task<string> ProvideContextualHintAsync(
+    public Task<string> ProvideContextualHintAsync(
         [Description("Current learning context and where user is stuck")] string currentContext,
         [Description("User's learning style preference")] string learningStyle = "mixed",
         [Description("Difficulty level user is comfortable with")] string comfortLevel = "moderate",
@@ -35,7 +35,7 @@ public sealed class AgenticLearningPlugin
     {
         try
         {
-            _logger.LogInformation("Providing contextual hint for {LearningStyle} learner after {TimeSpent} minutes", 
+            _logger.LogInformation("Providing contextual hint for {LearningStyle} learner after {TimeSpent} minutes",
                 learningStyle, timeSpent);
 
             var result = new
@@ -48,18 +48,18 @@ public sealed class AgenticLearningPlugin
                 confidenceBuilder = GenerateConfidenceMessage(comfortLevel)
             };
 
-            return JsonSerializer.Serialize(result, _jsonOptions);
+            return Task.FromResult(JsonSerializer.Serialize(result, _jsonOptions));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to provide contextual hint");
-            return JsonSerializer.Serialize(new { Error = "Contextual hint generation failed", Success = false });
+            return Task.FromResult(JsonSerializer.Serialize(new { Error = "Contextual hint generation failed", Success = false }));
         }
     }
 
     [KernelFunction("analyze_learning_patterns")]
     [Description("Analyzes user learning patterns and provides personalized recommendations")]
-    public async Task<string> AnalyzeLearningPatternsAsync(
+    public Task<string> AnalyzeLearningPatternsAsync(
         [Description("User interaction history as JSON")] string interactionHistory,
         [Description("Current learning topic")] string topic,
         [Description("User's accessibility needs")] string accessibilityNeeds = "",
@@ -70,29 +70,44 @@ public sealed class AgenticLearningPlugin
         {
             _logger.LogInformation("Analyzing learning patterns for topic: {Topic}", topic);
 
+            var analytics = ParseInteractionHistory(interactionHistory);
+            var learningStyle = InferLearningStyle(analytics);
+            var engagement = ComputeEngagementMetrics(analytics);
+            var pace = RecommendPace(engagement, analytics);
+
             var result = new
             {
-                learningStyle = DetermineLearningStyle(interactionHistory),
-                engagementLevel = CalculateEngagementLevel(interactionHistory),
-                recommendedPace = RecommendLearningPace(interactionHistory),
+                learningStyle,
+                engagementLevel = engagement.Level,
+                engagementScore = engagement.Score,
+                metrics = new
+                {
+                    engagement.TotalSessions,
+                    engagement.TotalMinutes,
+                    engagement.AverageSessionMinutes,
+                    engagement.ActiveDays,
+                    modalityBreakdown = analytics.ModalityCounts,
+                    completionRate = engagement.CompletionRate
+                },
+                recommendedPace = pace,
                 adaptiveRecommendations = GenerateAdaptiveRecommendations(topic, accessibilityNeeds),
                 personalizedPath = CreatePersonalizedPath(topic, language),
                 accessibilityOptimizations = GetAccessibilityOptimizations(accessibilityNeeds),
                 nextOptimalAction = DetermineNextAction(interactionHistory, topic)
             };
 
-            return JsonSerializer.Serialize(result, _jsonOptions);
+            return Task.FromResult(JsonSerializer.Serialize(result, _jsonOptions));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to analyze learning patterns");
-            return JsonSerializer.Serialize(new { Error = "Learning pattern analysis failed", Success = false });
+            return Task.FromResult(JsonSerializer.Serialize(new { Error = "Learning pattern analysis failed", Success = false }));
         }
     }
 
     [KernelFunction("generate_encouragement")]
     [Description("Generates personalized encouragement based on learner's progress and emotional state")]
-    public async Task<string> GenerateEncouragementAsync(
+    public Task<string> GenerateEncouragementAsync(
         [Description("Current emotional state or mood")] string emotionalState = "neutral",
         [Description("Recent learning progress and achievements")] string recentProgress = "",
         [Description("Personal goals and motivations")] string personalGoals = "",
@@ -114,18 +129,18 @@ public sealed class AgenticLearningPlugin
                 culturallyAdapted = AdaptForCulture(culturalBackground)
             };
 
-            return JsonSerializer.Serialize(result, _jsonOptions);
+            return Task.FromResult(JsonSerializer.Serialize(result, _jsonOptions));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate encouragement");
-            return JsonSerializer.Serialize(new { Error = "Encouragement generation failed", Success = false });
+            return Task.FromResult(JsonSerializer.Serialize(new { Error = "Encouragement generation failed", Success = false }));
         }
     }
 
     [KernelFunction("check_learning_wellness")]
     [Description("Monitors learner's wellbeing and suggests breaks, adjustments, or support")]
-    public async Task<string> CheckLearningWellnessAsync(
+    public Task<string> CheckLearningWellnessAsync(
         [Description("Current learning session data")] string sessionData,
         [Description("User's energy level (1-10)")] int energyLevel = 7,
         [Description("Stress or frustration indicators")] string stressIndicators = "",
@@ -147,18 +162,18 @@ public sealed class AgenticLearningPlugin
                 supportSuggestions = GetSupportSuggestions(stressIndicators)
             };
 
-            return JsonSerializer.Serialize(result, _jsonOptions);
+            return Task.FromResult(JsonSerializer.Serialize(result, _jsonOptions));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to check learning wellness");
-            return JsonSerializer.Serialize(new { Error = "Learning wellness check failed", Success = false });
+            return Task.FromResult(JsonSerializer.Serialize(new { Error = "Learning wellness check failed", Success = false }));
         }
     }
 
     [KernelFunction("optimize_accessibility")]
     [Description("Provides accessibility optimization recommendations")]
-    public async Task<string> OptimizeAccessibilityAsync(
+    public Task<string> OptimizeAccessibilityAsync(
         [Description("Content to analyze")] string content,
         [Description("User's accessibility needs")] string accessibilityNeeds = "",
         [Description("Content type")] string contentType = "mixed"
@@ -179,12 +194,12 @@ public sealed class AgenticLearningPlugin
                 wcagCompliance = CheckWCAGCompliance(content)
             };
 
-            return JsonSerializer.Serialize(result, _jsonOptions);
+            return Task.FromResult(JsonSerializer.Serialize(result, _jsonOptions));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to optimize accessibility");
-            return JsonSerializer.Serialize(new { Error = "Accessibility optimization failed", Success = false });
+            return Task.FromResult(JsonSerializer.Serialize(new { Error = "Accessibility optimization failed", Success = false }));
         }
     }
 
@@ -504,12 +519,125 @@ public sealed class AgenticLearningPlugin
             areas = new[]
             {
                 "Perceivable: Good",
-                "Operable: Good", 
+                "Operable: Good",
                 "Understandable: Needs improvement",
                 "Robust: Good"
             }
         };
     }
+
+    // ---------------- Real Analytics Enhancements -----------------
+    private sealed record InteractionEvent(
+        DateTime Timestamp,
+        string? Type,
+        string? Modality,
+        double? DurationMinutes,
+        bool? Completed,
+        string? Style);
+
+    private sealed class InteractionAnalytics
+    {
+        public List<InteractionEvent> Events { get; } = new();
+        public Dictionary<string, int> ModalityCounts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static InteractionAnalytics ParseInteractionHistory(string json)
+    {
+        var analytics = new InteractionAnalytics();
+        if (string.IsNullOrWhiteSpace(json)) return analytics;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var e in doc.RootElement.EnumerateArray())
+                {
+                    DateTime ts = DateTime.UtcNow;
+                    if (e.TryGetProperty("timestamp", out var tsProp) && tsProp.ValueKind is JsonValueKind.String && DateTime.TryParse(tsProp.GetString(), out var parsed))
+                        ts = parsed;
+                    string? type = e.TryGetProperty("type", out var tProp) ? tProp.GetString() : null;
+                    string? modality = e.TryGetProperty("modality", out var mProp) ? mProp.GetString() : null;
+                    double? duration = e.TryGetProperty("durationMinutes", out var dProp) && dProp.TryGetDouble(out var dVal) ? dVal : null;
+                    bool? completed = e.TryGetProperty("completed", out var cProp) && cProp.ValueKind is JsonValueKind.True or JsonValueKind.False ? cProp.GetBoolean() : null;
+                    string? style = e.TryGetProperty("style", out var sProp) ? sProp.GetString() : null;
+                    var ie = new InteractionEvent(ts, type, modality, duration, completed, style);
+                    analytics.Events.Add(ie);
+                    if (!string.IsNullOrWhiteSpace(modality))
+                    {
+                        analytics.ModalityCounts[modality] = analytics.ModalityCounts.TryGetValue(modality, out var count) ? count + 1 : 1;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Swallow parse errors, return whatever collected (empty on failure)
+        }
+        return analytics;
+    }
+
+    private sealed class EngagementSummary
+    {
+        public string Level { get; set; } = "low";
+        public double Score { get; set; }
+        public int TotalSessions { get; set; }
+        public double TotalMinutes { get; set; }
+        public double AverageSessionMinutes { get; set; }
+        public int ActiveDays { get; set; }
+        public double CompletionRate { get; set; }
+    }
+
+    private static EngagementSummary ComputeEngagementMetrics(InteractionAnalytics analytics)
+    {
+        var summary = new EngagementSummary();
+        if (analytics.Events.Count == 0) return summary;
+        summary.TotalSessions = analytics.Events.Count;
+        summary.TotalMinutes = analytics.Events.Sum(e => e.DurationMinutes ?? 0);
+        summary.AverageSessionMinutes = summary.TotalMinutes / summary.TotalSessions;
+        summary.ActiveDays = analytics.Events.Select(e => e.Timestamp.Date).Distinct().Count();
+        var completed = analytics.Events.Count(e => e.Completed == true);
+        summary.CompletionRate = summary.TotalSessions == 0 ? 0 : (double)completed / summary.TotalSessions;
+
+        // Simple scoring formula
+        summary.Score = Math.Min(100,
+            (summary.TotalMinutes * 0.5) +
+            (summary.AverageSessionMinutes * 1.2) +
+            (summary.ActiveDays * 5) +
+            (summary.CompletionRate * 30));
+
+        summary.Level = summary.Score switch
+        {
+            >= 75 => "high",
+            >= 40 => "moderate",
+            _ => "low"
+        };
+        return summary;
+    }
+
+    private static string InferLearningStyle(InteractionAnalytics analytics)
+    {
+        if (analytics.ModalityCounts.Count == 0) return "mixed";
+        var top = analytics.ModalityCounts
+            .OrderByDescending(kv => kv.Value)
+            .First().Key.ToLowerInvariant();
+        return top switch
+        {
+            "video" => "auditory",
+            "hands_on" or "lab" => "kinesthetic",
+            "reading" or "article" => "reading",
+            _ => "mixed"
+        };
+    }
+
+    private static string RecommendPace(EngagementSummary engagement, InteractionAnalytics analytics)
+    {
+        if (engagement.TotalSessions == 0) return "Start with 25-30 minute focused sessions and short breaks.";
+        var avg = engagement.AverageSessionMinutes;
+        if (avg < 20) return "Increase session length to 30-40 minutes to deepen focus, with 5-7 minute breaks.";
+        if (avg <= 50) return "Maintain 30-45 minute sessions with 8-10 minute breaks (current pace is healthy).";
+        return "Consider shortening sessions to ~45 minutes to avoid cognitive fatigue and maintain retention.";
+    }
+
 
     #endregion
 }
