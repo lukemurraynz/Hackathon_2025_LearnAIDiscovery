@@ -691,24 +691,37 @@ public sealed class ContentDiscoveryKernelService
                 var locale = ToLocale(request.Language);
                 var allSources = new List<ContentSource>();
 
-                // Get phase-specific content for better learning progression
+                // Get phase-specific content for better learning progression with proper deduplication
                 var phases = new[] { "Foundation", "Skill Building", "Mastery" };
+                var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var phaseSourcesMap = new Dictionary<string, List<ContentSource>>();
 
                 foreach (var phase in phases)
                 {
+                    var phaseSources = new List<ContentSource>();
+
                     try
                     {
                         // Use learning style-optimized search for better content targeting
                         var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsLearningStyleAsync(
-                            request.Topic, request.LearningStyle ?? "mixed", phase, 8, locale);
-                        var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
+                            request.Topic, request.LearningStyle ?? "mixed", phase, 12, request.Language);
+                        var rawSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
 
                         // Apply HTML cleanup and enhance content based on learning style
-                        phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
+                        rawSources = EnhancePhaseSourcesForLearningStyle(rawSources, request.LearningStyle, phase);
 
-                        allSources.AddRange(phaseSources);
+                        // Add unique sources only (deduplicate across phases)
+                        foreach (var source in rawSources)
+                        {
+                            if (!string.IsNullOrWhiteSpace(source.Url) && !seenUrls.Contains(source.Url))
+                            {
+                                seenUrls.Add(source.Url);
+                                phaseSources.Add(source);
+                            }
+                        }
 
-                        _logger.LogInformation("Found {SourceCount} learning style-optimized sources for phase {Phase}", phaseSources.Count, phase);
+                        _logger.LogInformation("Found {SourceCount} unique learning style-optimized sources for phase {Phase} (filtered from {RawCount})",
+                            phaseSources.Count, phase, rawSources.Count);
                     }
                     catch (Exception ex)
                     {
@@ -717,15 +730,24 @@ public sealed class ContentDiscoveryKernelService
                         try
                         {
                             // Fallback to phase-specific search
-                            var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 8, locale);
-                            var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
+                            var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 12, request.Language);
+                            var rawSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
 
                             // Apply same enhancement for phase-specific sources
-                            phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
+                            rawSources = EnhancePhaseSourcesForLearningStyle(rawSources, request.LearningStyle, phase);
 
-                            allSources.AddRange(phaseSources);
+                            // Add unique sources only
+                            foreach (var source in rawSources)
+                            {
+                                if (!string.IsNullOrWhiteSpace(source.Url) && !seenUrls.Contains(source.Url))
+                                {
+                                    seenUrls.Add(source.Url);
+                                    phaseSources.Add(source);
+                                }
+                            }
 
-                            _logger.LogInformation("Found {SourceCount} phase-specific sources for phase {Phase}", phaseSources.Count, phase);
+                            _logger.LogInformation("Found {SourceCount} unique phase-specific sources for phase {Phase} (filtered from {RawCount})",
+                                phaseSources.Count, phase, rawSources.Count);
                         }
                         catch (Exception phaseEx)
                         {
@@ -734,18 +756,31 @@ public sealed class ContentDiscoveryKernelService
                             // Final fallback to general search if phase-specific fails
                             if (phase == "Foundation") // Only do general search once
                             {
-                                var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 8, locale);
-                                var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson, "", request.Topic);
+                                var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 12, "en-us");
+                                var rawSources = ExtractSourcesFromMcpSearch(generalSearchJson, "", request.Topic);
 
                                 // Apply same enhancement for general sources
-                                generalSources = EnhancePhaseSourcesForLearningStyle(generalSources, request.LearningStyle, "general");
+                                rawSources = EnhancePhaseSourcesForLearningStyle(rawSources, request.LearningStyle, "general");
 
-                                allSources.AddRange(generalSources);
+                                // Add unique sources only
+                                foreach (var source in rawSources)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(source.Url) && !seenUrls.Contains(source.Url))
+                                    {
+                                        seenUrls.Add(source.Url);
+                                        phaseSources.Add(source);
+                                    }
+                                }
 
-                                _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
+                                _logger.LogInformation("Found {SourceCount} unique general sources for topic {Topic} (filtered from {RawCount})",
+                                    phaseSources.Count, request.Topic, rawSources.Count);
                             }
                         }
                     }
+
+                    // Store phase sources for later distribution
+                    phaseSourcesMap[phase] = phaseSources;
+                    allSources.AddRange(phaseSources);
                 }
 
                 // Apply language-based filtering and ranking
@@ -938,19 +973,19 @@ public sealed class ContentDiscoveryKernelService
 
             _logger.LogInformation("Learning journey created for topic: {Topic}", request.Topic);
 
-            // Enhance sources with LLM cleanup and translation before final processing
+            // Apply language translation if non-English language is requested
+            if (request.Language != "en" && _chatService != null)
+            {
+                _logger.LogInformation("Translating learning journey to {Language} for better user experience", request.Language);
+
+                // Translate the learning journey structure (phases, objectives, etc.)
+                response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
+            }
+
+            // Enhance and translate sources (this handles both LLM cleanup and translation)
             if (response.Sources?.Count > 0)
             {
                 response.Sources = await EnhanceSourcesWithLLMAsync(response.Sources, request.Language, request.Topic);
-            }
-
-            // Apply translation validation if non-English language is requested
-            if (request.Language != "en" && _chatService != null)
-            {
-                response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
-
-                // Also translate content source descriptions and titles
-                response.Sources = await TranslateContentSourcesAsync(response.Sources, request.Language);
             }
 
             return response;
@@ -2099,120 +2134,254 @@ public sealed class ContentDiscoveryKernelService
                 .Concat(response.LearningJourney.Prerequisites)
                 .Concat(response.LearningJourney.NextSteps));
 
-            // Simple language detection heuristic
-            var hasTargetLanguageCharacters = targetLanguage switch
-            {
-                "ja" => contentToCheck.Any(c => c >= 0x3040 && c <= 0x309F) || contentToCheck.Any(c => c >= 0x30A0 && c <= 0x30FF) || contentToCheck.Any(c => c >= 0x4E00 && c <= 0x9FAF),
-                "zh" => contentToCheck.Any(c => c >= 0x4E00 && c <= 0x9FAF),
-                "ar" => contentToCheck.Any(c => c >= 0x0600 && c <= 0x06FF),
-                "hi" => contentToCheck.Any(c => c >= 0x0900 && c <= 0x097F),
-                _ => false // For European languages, check if it's predominantly English words
+            // More aggressive language detection - check for ANY common English words
+            var commonEnglishWords = new[] {
+                "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that",
+                "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation", "Foundation",
+                "Skill", "Building", "Mastery", "Prerequisites", "Assessment", "Learning", "Objectives",
+                "understand", "implement", "create", "develop", "use", "configure", "deploy", "manage",
+                "advanced", "basic", "introduction", "concepts", "practices", "methods", "features"
             };
 
-            // For European languages, check if content seems to be in English
-            if (!hasTargetLanguageCharacters)
+            var contentWords = contentToCheck.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
+            var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
+
+            _logger.LogInformation("Language validation: {EnglishWords}/{TotalWords} = {Ratio} English ratio. Target: {Language}",
+                englishWordCount, contentWords.Length, englishRatio, targetLanguage);
+
+            // If more than 3% are common English words, likely needs translation (more aggressive threshold)
+            if (englishRatio > 0.03)
             {
-                var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation", "Foundation", "Skill", "Building", "Mastery", "Prerequisites", "Assessment", "Learning", "Objectives" };
-                var contentWords = contentToCheck.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
-                var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
+                _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
-                // If more than 5% are common English words, likely needs translation (more aggressive threshold)
-                if (englishRatio > 0.05)
-                {
-                    _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
+                var translationPrompt = $@"CRITICAL TRANSLATION TASK: You MUST translate this entire learning journey to {GetLanguageName(targetLanguage)} while maintaining EXACT JSON structure.
 
-                    var translationPrompt = $@"MANDATORY TRANSLATION: Translate this learning journey to {GetLanguageName(targetLanguage)} while maintaining EXACT JSON property names.
+MANDATORY REQUIREMENTS:
+1. Translate EVERY text value to fluent, natural {GetLanguageName(targetLanguage)} 
+2. Keep ALL JSON property names unchanged (topic, phases, prerequisites, etc.)
+3. MUST translate phase names: ""Foundation"" -> appropriate {GetLanguageName(targetLanguage)} term
+4. MUST translate phase names: ""Skill Building"" -> appropriate {GetLanguageName(targetLanguage)} term  
+5. MUST translate phase names: ""Mastery"" -> appropriate {GetLanguageName(targetLanguage)} term
+6. Translate ALL learning objectives, content types, assessment methods
+7. Use educational terminology natural to {GetLanguageName(targetLanguage)}
+8. Return ONLY JSON - no markdown, no explanations
 
-CRITICAL REQUIREMENTS:
-1. Translate ONLY the text content to {GetLanguageName(targetLanguage)}
-2. Keep ALL JSON property names in English (topic, prerequisites, phases, etc.)
-3. Return valid JSON with NO markdown formatting
-4. Use natural {GetLanguageName(targetLanguage)} educational terminology
-5. IMPORTANT TRANSLATIONS:
-   - ""Foundation"" -> Translate to {GetLanguageName(targetLanguage)} equivalent (e.g., ""Fundamentos"" in Spanish)
-   - ""Skill Building"" -> Translate to {GetLanguageName(targetLanguage)} equivalent
-   - ""Mastery"" -> Translate to {GetLanguageName(targetLanguage)} equivalent
-   - ""Learning Objectives"" -> Translate completely
-   - ""Prerequisites"" -> Translate completely
-   - ""Assessment Methods"" -> Translate completely
-
-CONTENT TO TRANSLATE:
+LEARNING JOURNEY TO TRANSLATE:
 Topic: {response.LearningJourney.Topic}
+Total Time: {response.LearningJourney.TotalEstimatedTime}
+Confidence: {response.LearningJourney.ConfidenceLevel}
 
 Prerequisites:
 {string.Join("\n", response.LearningJourney.Prerequisites.Select((p, i) => $"{i + 1}. {p}"))}
 
-Learning Phases:
-{string.Join("\n\n", response.LearningJourney.Phases.Select((phase, i) => $"Phase {i + 1}: {phase.Phase}\nDuration: {phase.EstimatedDuration}\nObjectives:\n{string.Join("\n", phase.LearningObjectives.Select(o => $"- {o}"))}\nContent Types:\n{string.Join("\n", phase.ContentTypes.Select(c => $"- {c}"))}\nAssessment Methods:\n{string.Join("\n", phase.AssessmentMethods.Select(a => $"- {a}"))}"))}
+Phases:
+{string.Join("\n\n", response.LearningJourney.Phases.Select((phase, i) => $"Phase {i + 1}: {phase.Phase}\nDuration: {phase.EstimatedDuration}\nDifficulty: {phase.DifficultyRange}\n\nLearning Objectives:\n{string.Join("\n", phase.LearningObjectives.Select((o, j) => $"  {j + 1}. {o}"))}\n\nContent Types:\n{string.Join("\n", phase.ContentTypes.Select((c, j) => $"  {j + 1}. {c}"))}\n\nAssessment Methods:\n{string.Join("\n", phase.AssessmentMethods.Select((a, j) => $"  {j + 1}. {a}"))}\n\nAccessibility Features:\n{string.Join("\n", phase.AccessibilityFeatures.Select((a, j) => $"  {j + 1}. {a}"))}"))}
 
 Next Steps:
 {string.Join("\n", response.LearningJourney.NextSteps.Select((n, i) => $"{i + 1}. {n}"))}
 
-Return as this EXACT JSON structure (translate only text values, keep property names):
+RETURN EXACTLY THIS JSON STRUCTURE WITH ALL TEXT TRANSLATED TO {GetLanguageName(targetLanguage).ToUpper()}:
 {{
-  ""topic"": ""translated topic"",
-  ""totalEstimatedTime"": ""translated time"",
+  ""topic"": ""translated topic text"",
+  ""totalEstimatedTime"": ""translated time description"",
+  ""confidenceLevel"": ""translated confidence level"",
+  ""prerequisites"": [""translated prerequisite 1"", ""translated prerequisite 2""],
   ""phases"": [
     {{
-      ""phase"": ""translated phase name"",
-      ""difficultyRange"": ""translated difficulty"",
+      ""phase"": ""translated phase name (e.g., Fundamentos for Foundation in Spanish)"",
+      ""difficultyRange"": ""translated or keep as is if numerical"",
       ""estimatedDuration"": ""translated duration"",
       ""learningObjectives"": [""translated objective 1"", ""translated objective 2""],
-      ""contentTypes"": [""translated type 1"", ""translated type 2""],
-      ""assessmentMethods"": [""translated method 1""],
-      ""accessibilityFeatures"": [""translated feature 1""]
+      ""contentTypes"": [""translated content type 1"", ""translated content type 2""],
+      ""assessmentMethods"": [""translated assessment method 1""],
+      ""accessibilityFeatures"": [""translated accessibility feature 1""]
     }}
   ],
-  ""prerequisites"": [""translated prerequisite 1"", ""translated prerequisite 2""],
-  ""nextSteps"": [""translated step 1"", ""translated step 2""],
-  ""confidenceLevel"": ""translated confidence""
+  ""nextSteps"": [""translated next step 1"", ""translated next step 2""]
 }}
 
-RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
+TRANSLATE NOW - RETURN ONLY THE JSON:";
 
-                    // Use direct API call to avoid API version conflicts
-                    var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.3, 3000);
+                // Use direct API call to avoid API version conflicts
+                var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.2, 4000);
 
-                    if (!string.IsNullOrWhiteSpace(translatedContent))
+                if (!string.IsNullOrWhiteSpace(translatedContent))
+                {
+                    try
                     {
+                        // Clean up markdown formatting if present
+                        var cleanedContent = translatedContent.Trim();
+                        if (cleanedContent.StartsWith("```json"))
+                        {
+                            cleanedContent = cleanedContent.Substring(7);
+                        }
+                        else if (cleanedContent.StartsWith("```"))
+                        {
+                            cleanedContent = cleanedContent.Substring(3);
+                        }
+
+                        if (cleanedContent.EndsWith("```"))
+                        {
+                            cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
+                        }
+
+                        cleanedContent = cleanedContent.Trim();
+
+                        // Try to parse the cleaned translated content as a JSON object
                         try
                         {
-                            // Clean up markdown formatting if present
-                            var cleanedContent = translatedContent.Trim();
-                            if (cleanedContent.StartsWith("```json"))
+                            var translatedData = JsonSerializer.Deserialize<JsonElement>(cleanedContent);
+
+                            // Reconstruct the learning journey from translated data
+                            var translatedJourney = new LearningJourneyPlan
                             {
-                                cleanedContent = cleanedContent.Substring(7);
-                            }
-                            else if (cleanedContent.StartsWith("```"))
+                                Topic = translatedData.TryGetProperty("topic", out var topicProp) ? topicProp.GetString() ?? response.LearningJourney.Topic : response.LearningJourney.Topic,
+                                TotalEstimatedTime = translatedData.TryGetProperty("totalEstimatedTime", out var timeProp) ? timeProp.GetString() ?? response.LearningJourney.TotalEstimatedTime : response.LearningJourney.TotalEstimatedTime,
+                                ConfidenceLevel = translatedData.TryGetProperty("confidenceLevel", out var confProp) ? confProp.GetString() ?? response.LearningJourney.ConfidenceLevel : response.LearningJourney.ConfidenceLevel,
+                                Prerequisites = new List<string>(),
+                                NextSteps = new List<string>(),
+                                Phases = new List<LearningPhase>()
+                            };
+
+                            // Extract prerequisites
+                            if (translatedData.TryGetProperty("prerequisites", out var prereqProp) && prereqProp.ValueKind == JsonValueKind.Array)
                             {
-                                cleanedContent = cleanedContent.Substring(3);
+                                foreach (var item in prereqProp.EnumerateArray())
+                                {
+                                    var prereq = item.GetString();
+                                    if (!string.IsNullOrEmpty(prereq))
+                                    {
+                                        translatedJourney.Prerequisites.Add(prereq);
+                                    }
+                                }
                             }
 
-                            if (cleanedContent.EndsWith("```"))
+                            // Extract next steps
+                            if (translatedData.TryGetProperty("nextSteps", out var nextProp) && nextProp.ValueKind == JsonValueKind.Array)
                             {
-                                cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
+                                foreach (var item in nextProp.EnumerateArray())
+                                {
+                                    var step = item.GetString();
+                                    if (!string.IsNullOrEmpty(step))
+                                    {
+                                        translatedJourney.NextSteps.Add(step);
+                                    }
+                                }
                             }
 
-                            cleanedContent = cleanedContent.Trim();
-
-                            // Try to parse the cleaned translated content
-                            if (TryParseLearningJourney(cleanedContent, out var translatedJourney))
+                            // Extract phases
+                            if (translatedData.TryGetProperty("phases", out var phasesProp) && phasesProp.ValueKind == JsonValueKind.Array)
                             {
-                                response.LearningJourney = translatedJourney.LearningJourney;
-                                _logger.LogInformation("Learning journey successfully translated to {Language}", targetLanguage);
+                                foreach (var phaseItem in phasesProp.EnumerateArray())
+                                {
+                                    var phase = new LearningPhase
+                                    {
+                                        Phase = phaseItem.TryGetProperty("phase", out var phaseName) ? phaseName.GetString() ?? "Phase" : "Phase",
+                                        DifficultyRange = phaseItem.TryGetProperty("difficultyRange", out var diffProp) ? diffProp.GetString() ?? "" : "",
+                                        EstimatedDuration = phaseItem.TryGetProperty("estimatedDuration", out var durProp) ? durProp.GetString() ?? "" : "",
+                                        LearningObjectives = new List<string>(),
+                                        ContentTypes = new List<string>(),
+                                        AssessmentMethods = new List<string>(),
+                                        AccessibilityFeatures = new List<string>()
+                                    };
+
+                                    // Extract learning objectives
+                                    if (phaseItem.TryGetProperty("learningObjectives", out var objProp) && objProp.ValueKind == JsonValueKind.Array)
+                                    {
+                                        foreach (var obj in objProp.EnumerateArray())
+                                        {
+                                            var objective = obj.GetString();
+                                            if (!string.IsNullOrEmpty(objective))
+                                            {
+                                                phase.LearningObjectives.Add(objective);
+                                            }
+                                        }
+                                    }
+
+                                    // Extract content types
+                                    if (phaseItem.TryGetProperty("contentTypes", out var ctProp) && ctProp.ValueKind == JsonValueKind.Array)
+                                    {
+                                        foreach (var ct in ctProp.EnumerateArray())
+                                        {
+                                            var contentType = ct.GetString();
+                                            if (!string.IsNullOrEmpty(contentType))
+                                            {
+                                                phase.ContentTypes.Add(contentType);
+                                            }
+                                        }
+                                    }
+
+                                    // Extract assessment methods
+                                    if (phaseItem.TryGetProperty("assessmentMethods", out var amProp) && amProp.ValueKind == JsonValueKind.Array)
+                                    {
+                                        foreach (var am in amProp.EnumerateArray())
+                                        {
+                                            var method = am.GetString();
+                                            if (!string.IsNullOrEmpty(method))
+                                            {
+                                                phase.AssessmentMethods.Add(method);
+                                            }
+                                        }
+                                    }
+
+                                    // Extract accessibility features
+                                    if (phaseItem.TryGetProperty("accessibilityFeatures", out var afProp) && afProp.ValueKind == JsonValueKind.Array)
+                                    {
+                                        foreach (var af in afProp.EnumerateArray())
+                                        {
+                                            var feature = af.GetString();
+                                            if (!string.IsNullOrEmpty(feature))
+                                            {
+                                                phase.AccessibilityFeatures.Add(feature);
+                                            }
+                                        }
+                                    }
+
+                                    translatedJourney.Phases.Add(phase);
+                                }
+                            }
+
+                            // If we have a valid translated journey, use it
+                            if (translatedJourney.Phases.Count > 0)
+                            {
+                                response.LearningJourney = translatedJourney;
+                                _logger.LogInformation("Learning journey successfully translated to {Language} with {PhaseCount} phases", targetLanguage, translatedJourney.Phases.Count);
                             }
                             else
                             {
-                                _logger.LogWarning("Failed to parse translated learning journey, keeping original. Content: {Content}", cleanedContent.Substring(0, Math.Min(200, cleanedContent.Length)));
+                                _logger.LogWarning("Translated learning journey has no phases, keeping original");
                             }
                         }
-                        catch (Exception parseEx)
+                        catch (JsonException parseEx)
                         {
-                            _logger.LogWarning(parseEx, "Error parsing translated learning journey");
+                            _logger.LogWarning(parseEx, "Failed to parse translated learning journey as JSON object, trying fallback parsing");
+
+                            // Fallback: try the old parsing method
+                            if (TryParseLearningJourney(cleanedContent, out var fallbackJourney))
+                            {
+                                response.LearningJourney = fallbackJourney.LearningJourney;
+                                _logger.LogInformation("Learning journey successfully translated to {Language} using fallback parsing", targetLanguage);
+                            }
+                            else
+                            {
+                                _logger.LogWarning("All parsing methods failed, keeping original learning journey. Content: {Content}", cleanedContent.Substring(0, Math.Min(200, cleanedContent.Length)));
+                            }
                         }
                     }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Error processing translated learning journey content");
+                    }
                 }
+                else
+                {
+                    _logger.LogWarning("Translation API returned empty response for learning journey");
+                }
+            }
+            else
+            {
+                _logger.LogInformation("Learning journey appears to already be in {Language} (English ratio: {Ratio}), skipping translation", targetLanguage, englishRatio);
             }
         }
         catch (Exception ex)
@@ -2825,6 +2994,63 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
         }
 
         return sources;
+    }
+
+    /// <summary>
+    /// Distributes unique sources across learning phases to avoid duplication while maintaining relevance
+    /// </summary>
+    private static Dictionary<string, List<ContentSource>> DistributeSourcesAcrossPhases(
+        Dictionary<string, List<ContentSource>> phaseSourcesMap,
+        List<ContentSource> allSources)
+    {
+        var distributedSources = new Dictionary<string, List<ContentSource>>();
+        var usedSources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Initialize distribution lists
+        foreach (var phase in phaseSourcesMap.Keys)
+        {
+            distributedSources[phase] = new List<ContentSource>();
+        }
+
+        // First pass: Assign highly relevant sources to their best-matching phase
+        foreach (var phase in new[] { "Foundation", "Skill Building", "Mastery" })
+        {
+            if (!phaseSourcesMap.ContainsKey(phase)) continue;
+
+            var phaseSources = phaseSourcesMap[phase]
+                .Where(s => !usedSources.Contains(s.Url))
+                .OrderByDescending(s => s.RelevanceScore)
+                .Take(5) // Limit per phase to avoid overwhelming
+                .ToList();
+
+            foreach (var source in phaseSources)
+            {
+                distributedSources[phase].Add(source);
+                usedSources.Add(source.Url);
+            }
+        }
+
+        // Second pass: Fill remaining slots with unused sources
+        var remainingSources = allSources
+            .Where(s => !usedSources.Contains(s.Url))
+            .OrderByDescending(s => s.RelevanceScore)
+            .ToList();
+
+        var phases = new[] { "Foundation", "Skill Building", "Mastery" };
+        var phaseIndex = 0;
+
+        foreach (var source in remainingSources.Take(15)) // Maximum additional sources
+        {
+            var targetPhase = phases[phaseIndex % phases.Length];
+            if (distributedSources[targetPhase].Count < 7) // Max 7 per phase
+            {
+                distributedSources[targetPhase].Add(source);
+                usedSources.Add(source.Url);
+            }
+            phaseIndex++;
+        }
+
+        return distributedSources;
     }
 
     /// <summary>

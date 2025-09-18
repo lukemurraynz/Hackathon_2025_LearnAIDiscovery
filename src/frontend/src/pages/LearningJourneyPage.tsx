@@ -454,8 +454,65 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
     return tokens.colorNeutralBackground3;
   };
 
-  // Filter learning resources relevant to the current phase
+  // Filter learning resources relevant to the current phase with better deduplication
   const getPhaseRelevantResources = (phaseIndex: number) => {
+    if (!result?.sources) return [];
+    
+    const currentPhase = result.learningJourney.phases[phaseIndex];
+    if (!currentPhase) return [];
+    
+    // Create a global set of URLs that have been assigned to previous phases
+    const usedUrls = new Set<string>();
+    for (let i = 0; i < phaseIndex; i++) {
+      const previousPhaseResources = getPhaseResourcesInternal(i);
+      previousPhaseResources.forEach(source => usedUrls.add(source.url));
+    }
+    
+    const phaseKeywords = [
+      currentPhase.phase.toLowerCase(),
+      ...currentPhase.contentTypes.map(t => t.toLowerCase()),
+      ...currentPhase.learningObjectives.map(obj => obj.toLowerCase().split(' ')).flat()
+    ];
+    
+    // Score resources based on relevance to current phase
+    const scoredResources = result.sources
+      .filter(source => !usedUrls.has(source.url)) // Exclude already used resources
+      .map(source => {
+        let relevanceScore = 0;
+        const sourceText = `${source.title} ${source.description}`.toLowerCase();
+        
+        phaseKeywords.forEach(keyword => {
+          if (sourceText.includes(keyword)) {
+            relevanceScore += 1;
+          }
+        });
+        
+        // Phase-specific scoring boost
+        const phaseBoost = currentPhase.phase.toLowerCase() === 'foundation' ? 
+          (sourceText.includes('fundamental') || sourceText.includes('introduction') || sourceText.includes('basic') ? 3 : 0) :
+          currentPhase.phase.toLowerCase() === 'skill building' ?
+          (sourceText.includes('tutorial') || sourceText.includes('practical') || sourceText.includes('implementation') ? 3 : 0) :
+          (sourceText.includes('advanced') || sourceText.includes('expert') || sourceText.includes('optimization') ? 3 : 0);
+        
+        relevanceScore += phaseBoost;
+        
+        // Boost Microsoft Learn sources slightly
+        if (source.source.toLowerCase().includes('microsoft learn')) {
+          relevanceScore += 0.5;
+        }
+        
+        return { ...source, phaseRelevanceScore: relevanceScore };
+      });
+    
+    // Return top 5-7 most relevant resources for the phase, ensuring uniqueness
+    return scoredResources
+      .filter(s => s.phaseRelevanceScore > 0)
+      .sort((a, b) => b.phaseRelevanceScore - a.phaseRelevanceScore)
+      .slice(0, 7);
+  };
+
+  // Internal helper for getting phase resources without affecting used URLs tracking
+  const getPhaseResourcesInternal = (phaseIndex: number) => {
     if (!result?.sources) return [];
     
     const currentPhase = result.learningJourney.phases[phaseIndex];
@@ -467,30 +524,22 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
       ...currentPhase.learningObjectives.map(obj => obj.toLowerCase().split(' ')).flat()
     ];
     
-    // Score resources based on relevance to current phase
-    const scoredResources = result.sources.map(source => {
-      let relevanceScore = 0;
-      const sourceText = `${source.title} ${source.description}`.toLowerCase();
-      
-      phaseKeywords.forEach(keyword => {
-        if (sourceText.includes(keyword)) {
-          relevanceScore += 1;
-        }
-      });
-      
-      // Boost Microsoft Learn sources slightly
-      if (source.source.toLowerCase().includes('microsoft learn')) {
-        relevanceScore += 0.5;
-      }
-      
-      return { ...source, phaseRelevanceScore: relevanceScore };
-    });
-    
-    // Return top 5-7 most relevant resources for the phase (increased from 3)
-    return scoredResources
+    return result.sources
+      .map(source => {
+        let relevanceScore = 0;
+        const sourceText = `${source.title} ${source.description}`.toLowerCase();
+        
+        phaseKeywords.forEach(keyword => {
+          if (sourceText.includes(keyword)) {
+            relevanceScore += 1;
+          }
+        });
+        
+        return { ...source, phaseRelevanceScore: relevanceScore };
+      })
       .filter(s => s.phaseRelevanceScore > 0)
       .sort((a, b) => b.phaseRelevanceScore - a.phaseRelevanceScore)
-      .slice(0, 7); // Increased to show more resources per phase
+      .slice(0, 7);
   };
 
   // Control sizes for accessibility
