@@ -15,17 +15,20 @@ public class ContentDiscoveryController : ControllerBase
     private readonly ILogger<ContentDiscoveryController> _logger;
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly QuizGenerationPlugin _quizPlugin;
+    private readonly AgenticLearningPlugin _agenticPlugin;
 
     public ContentDiscoveryController(
         ContentDiscoveryKernelService kernelService,
         ILogger<ContentDiscoveryController> logger,
         MicrosoftLearnMCPPlugin mcpPlugin,
-        QuizGenerationPlugin quizPlugin)
+        QuizGenerationPlugin quizPlugin,
+        AgenticLearningPlugin agenticPlugin)
     {
         _kernelService = kernelService;
         _logger = logger;
         _mcpPlugin = mcpPlugin;
         _quizPlugin = quizPlugin;
+        _agenticPlugin = agenticPlugin;
     }
 
     /// <summary>
@@ -278,6 +281,182 @@ public class ContentDiscoveryController : ControllerBase
         {
             _logger.LogError(ex, "Error validating quiz answers");
             return StatusCode(500, new { success = false, error = "Quiz validation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Agentic Learning Assistance - Provides intelligent, adaptive learning support
+    /// </summary>
+    [HttpPost("learning-companion/hint")]
+    public async Task<IActionResult> GetContextualHint([FromBody] ContextualHintRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.CurrentContext))
+            {
+                return BadRequest(new { success = false, error = "Current context is required" });
+            }
+
+            var result = await _agenticPlugin.ProvideContextualHintAsync(
+                request.CurrentContext,
+                request.LearningStyle ?? "mixed",
+                request.ComfortLevel ?? "moderate",
+                request.TimeSpent,
+                request.AccessibilityNeeds ?? ""
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error providing contextual hint");
+            return StatusCode(500, new { success = false, error = "Contextual hint generation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Adaptive Learning Analysis - Analyzes learning patterns for personalization
+    /// </summary>
+    [HttpPost("adaptive-learning/analyze-patterns")]
+    public async Task<IActionResult> AnalyzeLearningPatterns([FromBody] LearningPatternRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.InteractionHistory))
+            {
+                return BadRequest(new { success = false, error = "Interaction history is required" });
+            }
+
+            var result = await _agenticPlugin.AnalyzeLearningPatternsAsync(
+                request.InteractionHistory,
+                request.Topic ?? "general",
+                request.AccessibilityNeeds ?? "",
+                request.Language ?? "en"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error analyzing learning patterns");
+            return StatusCode(500, new { success = false, error = "Learning pattern analysis failed" });
+        }
+    }
+
+    /// <summary>
+    /// Accessibility Intelligence - Provides smart accessibility recommendations
+    /// </summary>
+    [HttpPost("accessibility/analyze-content")]
+    public async Task<IActionResult> AnalyzeContentAccessibility([FromBody] AccessibilityAnalysisRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for accessibility analysis" });
+            }
+
+            var result = await _agenticPlugin.OptimizeAccessibilityAsync(
+                request.Content,
+                request.AccessibilityNeeds ?? "",
+                request.ContentType ?? "mixed"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error analyzing content accessibility");
+            return StatusCode(500, new { success = false, error = "Accessibility analysis failed" });
+        }
+    }
+
+    /// <summary>
+    /// Learning Wellness Monitoring - Monitors learner wellbeing and provides support
+    /// </summary>
+    [HttpPost("learning-companion/wellness-check")]
+    public async Task<IActionResult> MonitorLearningWellness([FromBody] WellnessMonitoringRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            var result = await _agenticPlugin.CheckLearningWellnessAsync(
+                request.SessionData ?? "{}",
+                request.EnergyLevel,
+                request.StressIndicators ?? "",
+                60 // Default session duration
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error monitoring learning wellness");
+            return StatusCode(500, new { success = false, error = "Learning wellness monitoring failed" });
+        }
+    }
+
+    /// <summary>
+    /// Personalized Encouragement - Generates contextual encouragement and motivation
+    /// </summary>
+    [HttpPost("learning-companion/encouragement")]
+    public async Task<IActionResult> GenerateEncouragement([FromBody] EncouragementRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            var result = await _agenticPlugin.GenerateEncouragementAsync(
+                request.EmotionalState ?? "neutral",
+                request.RecentProgress ?? "",
+                request.PersonalGoals ?? "",
+                request.CulturalBackground ?? "general"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating encouragement");
+            return StatusCode(500, new { success = false, error = "Encouragement generation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Accessibility Environment Optimization - Optimizes learning environment for accessibility
+    /// </summary>
+    [HttpPost("accessibility/optimize-environment")]
+    public async Task<IActionResult> OptimizeLearningEnvironment([FromBody] EnvironmentOptimizationRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            var result = await _agenticPlugin.OptimizeAccessibilityAsync(
+                request.CurrentEnvironment ?? "{}",
+                request.AccessibilityProfile ?? "",
+                "environment"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error optimizing learning environment");
+            return StatusCode(500, new { success = false, error = "Environment optimization failed" });
         }
     }
 }

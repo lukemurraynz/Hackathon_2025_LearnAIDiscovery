@@ -142,6 +142,9 @@ builder.Services.AddSingleton<MicrosoftLearnMCPPlugin>();
 builder.Services.AddSingleton<BraveSearchPlugin>();
 builder.Services.AddSingleton<MvpDirectoryPlugin>();
 
+// Add new agentic plugin for enhanced learning experience
+builder.Services.AddSingleton<AgenticLearningPlugin>();
+
 // Add HttpClient for MCP plugin
 builder.Services.AddHttpClient<MicrosoftLearnMCPPlugin>();
 builder.Services.AddHttpClient<BraveSearchPlugin>();
@@ -171,6 +174,9 @@ using (var scope = app.Services.CreateScope())
     var mcpPlugin = scope.ServiceProvider.GetRequiredService<MicrosoftLearnMCPPlugin>();
     var bravePlugin = scope.ServiceProvider.GetRequiredService<BraveSearchPlugin>();
     var mvpPlugin = scope.ServiceProvider.GetRequiredService<MvpDirectoryPlugin>();
+    
+    // Register new agentic plugin
+    var agenticPlugin = scope.ServiceProvider.GetRequiredService<AgenticLearningPlugin>();
 
     kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery");
     kernel.Plugins.AddFromObject(journeyPlugin, "LearningJourney");
@@ -178,6 +184,9 @@ using (var scope = app.Services.CreateScope())
     kernel.Plugins.AddFromObject(mcpPlugin, "MicrosoftLearnMCP");
     kernel.Plugins.AddFromObject(bravePlugin, "BraveSearch");
     kernel.Plugins.AddFromObject(mvpPlugin, "MvpDirectory");
+    
+    // Register agentic plugin for enhanced learning experience
+    kernel.Plugins.AddFromObject(agenticPlugin, "AgenticLearning");
 }
 
 // Configure the HTTP request pipeline
