@@ -187,7 +187,7 @@ public sealed class ContentDiscoveryKernelService
         var targetCount = string.IsNullOrWhiteSpace(productFilter) || productFilter.Equals("all", StringComparison.OrdinalIgnoreCase) ? 10 : 10;
         if (allSources.Count < targetCount)
         {
-            var profileSources = await HarvestProfileLinksAsync(links, name, productFilter, targetCount - allSources.Count);
+            var profileSources = await HarvestProfileLinksAsync(links, name, productFilter, language, targetCount - allSources.Count);
             foreach (var source in profileSources.Where(s => !string.IsNullOrEmpty(s.Url) && !seenUrls.Contains(s.Url)))
             {
                 allSources.Add(source);
@@ -307,14 +307,14 @@ public sealed class ContentDiscoveryKernelService
     /// Harvests content from profile links with smart deduplication
     /// Only used when high-confidence search doesn't yield enough results
     /// </summary>
-    private async Task<List<ContentSource>> HarvestProfileLinksAsync(List<ExternalLink> links, string authorName, string? productFilter, int maxResults)
+    private async Task<List<ContentSource>> HarvestProfileLinksAsync(List<ExternalLink> links, string authorName, string? productFilter, string language, int maxResults)
     {
         var sources = new List<ContentSource>();
         var harvestTasks = new List<Task<List<ContentSource>>>();
 
         foreach (var link in links.Take(5)) // Limit to top 5 profile links
         {
-            var harvestTask = HarvestSingleProfileLinkAsync(link, authorName, productFilter, maxResults / Math.Max(links.Count, 1));
+            var harvestTask = HarvestSingleProfileLinkAsync(link, authorName, productFilter, language, maxResults / Math.Max(links.Count, 1));
             harvestTasks.Add(harvestTask);
         }
 
@@ -346,7 +346,7 @@ public sealed class ContentDiscoveryKernelService
     /// <summary>
     /// Harvests content from a single profile link (YouTube, blog, GitHub, etc.)
     /// </summary>
-    private async Task<List<ContentSource>> HarvestSingleProfileLinkAsync(ExternalLink link, string authorName, string? productFilter, int maxResults)
+    private async Task<List<ContentSource>> HarvestSingleProfileLinkAsync(ExternalLink link, string authorName, string? productFilter, string language, int maxResults)
     {
         var sources = new List<ContentSource>();
         var loweredPlatform = link.Platform.ToLowerInvariant();
@@ -370,10 +370,22 @@ public sealed class ContentDiscoveryKernelService
                 var linkedInItems = await HarvestLinkedInContentAsync(link.Url, authorName, productFilter, Math.Min(maxResults, 5));
                 sources.AddRange(linkedInItems);
             }
+            else if (loweredPlatform.Contains("twitter") || loweredPlatform.Contains("x.com"))
+            {
+                var twitterItems = await HarvestTwitterContentAsync(link.Url, authorName, productFilter, Math.Min(maxResults, 5));
+                sources.AddRange(twitterItems);
+            }
             else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
             {
                 var blogItems = await HarvestRssAsync(link.Url, Math.Min(maxResults, 8));
                 sources.AddRange(blogItems);
+                
+                // If RSS harvesting didn't yield results, try web search for blog content
+                if (blogItems.Count == 0)
+                {
+                    var webBlogItems = await HarvestWebsiteContentAsync(link.Url, authorName, productFilter, Math.Min(maxResults, 5));
+                    sources.AddRange(webBlogItems);
+                }
             }
             else if (loweredPlatform.Contains("github"))
             {
@@ -3499,6 +3511,209 @@ Translation to {languageName}:";
         }
 
         return sources;
+    }
+
+    /// <summary>
+    /// Harvests Twitter/X content for an MVP author
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestTwitterContentAsync(string twitterUrl, string authorName, string? productFilter, int maxItems)
+    {
+        var sources = new List<ContentSource>();
+
+        try
+        {
+            // Extract Twitter handle for better search targeting
+            var twitterHandle = ExtractTwitterHandle(twitterUrl);
+            
+            // Search for Twitter/X posts and threads by this MVP
+            var searchQueries = new List<string>();
+
+            // Base Twitter content search
+            if (!string.IsNullOrEmpty(twitterHandle))
+            {
+                searchQueries.Add($"site:twitter.com \"{twitterHandle}\" OR site:x.com \"{twitterHandle}\"");
+                searchQueries.Add($"site:twitter.com from:{twitterHandle} OR site:x.com from:{twitterHandle}");
+            }
+            
+            searchQueries.Add($"site:twitter.com \"{authorName}\" OR site:x.com \"{authorName}\"");
+
+            // Product-specific Twitter content if filter provided
+            if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.IsNullOrEmpty(twitterHandle))
+                {
+                    searchQueries.Add($"site:twitter.com \"{twitterHandle}\" \"{productFilter}\" OR site:x.com \"{twitterHandle}\" \"{productFilter}\"");
+                }
+                searchQueries.Add($"site:twitter.com \"{authorName}\" \"{productFilter}\" Microsoft OR site:x.com \"{authorName}\" \"{productFilter}\" Microsoft");
+            }
+
+            foreach (var query in searchQueries.Take(3)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 4, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson, "", $"{authorName} {productFilter}");
+
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually Twitter/X content
+                        if (result.Url.Contains("twitter.com", StringComparison.OrdinalIgnoreCase) ||
+                            result.Url.Contains("x.com", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var twitterSource = new ContentSource
+                            {
+                                Type = "social",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = result.Url.Contains("x.com") ? "X" : "Twitter",
+                                RelevanceScore = 75,
+                                AccessibilityFeatures = new List<string> { "Text-based social content", "Short-form content" }
+                            };
+
+                            // Boost relevance for product-specific content
+                            if (!string.IsNullOrWhiteSpace(productFilter) &&
+                                (twitterSource.Title.Contains(productFilter, StringComparison.OrdinalIgnoreCase) ||
+                                 twitterSource.Description.Contains(productFilter, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                twitterSource.RelevanceScore = Math.Min(twitterSource.RelevanceScore + 15, 100);
+                            }
+
+                            sources.Add(twitterSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search Twitter content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} Twitter/X content items for {Author}", sources.Count, authorName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Twitter content harvesting failed for {Author}", authorName);
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Harvests content from websites/blogs that don't have RSS feeds
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestWebsiteContentAsync(string websiteUrl, string authorName, string? productFilter, int maxItems)
+    {
+        var sources = new List<ContentSource>();
+
+        try
+        {
+            // Extract domain for targeted search
+            var domain = ExtractDomainFromUrl(websiteUrl);
+            if (string.IsNullOrEmpty(domain))
+                return sources;
+
+            // Search for content from this website/blog
+            var searchQueries = new List<string>();
+
+            // Base website content search
+            searchQueries.Add($"site:{domain} \"{authorName}\"");
+            searchQueries.Add($"site:{domain} author:\"{authorName}\"");
+
+            // Product-specific content if filter provided
+            if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                searchQueries.Add($"site:{domain} \"{authorName}\" \"{productFilter}\"");
+                searchQueries.Add($"site:{domain} \"{productFilter}\" Microsoft");
+            }
+
+            foreach (var query in searchQueries.Take(2)) // Limit to prevent too many API calls
+            {
+                try
+                {
+                    var braveJson = await _bravePlugin.WebSearchAsync(query, 4, "us", "moderate");
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson, "", $"{authorName} {productFilter}");
+
+                    foreach (var result in braveResults.Take(maxItems - sources.Count))
+                    {
+                        // Ensure it's actually from the expected domain
+                        if (result.Url.Contains(domain, StringComparison.OrdinalIgnoreCase))
+                        {
+                            var websiteSource = new ContentSource
+                            {
+                                Type = "blog",
+                                Title = RemoveHtml(result.Title),
+                                Url = result.Url,
+                                Description = RemoveHtml(result.Description),
+                                Source = domain,
+                                RelevanceScore = 80,
+                                AccessibilityFeatures = new List<string> { "Text-based content", "Web accessible" }
+                            };
+
+                            // Boost relevance for product-specific content
+                            if (!string.IsNullOrWhiteSpace(productFilter) &&
+                                (websiteSource.Title.Contains(productFilter, StringComparison.OrdinalIgnoreCase) ||
+                                 websiteSource.Description.Contains(productFilter, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                websiteSource.RelevanceScore = Math.Min(websiteSource.RelevanceScore + 15, 100);
+                            }
+
+                            sources.Add(websiteSource);
+                        }
+                    }
+
+                    if (sources.Count >= maxItems)
+                        break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Failed to search website content with query: {Query}", query);
+                }
+            }
+
+            _logger.LogInformation("Found {Count} website content items for {Author} from {Domain}", sources.Count, authorName, domain);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Website content harvesting failed for {Author} from {Url}", authorName, websiteUrl);
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Extracts Twitter handle from a Twitter URL
+    /// </summary>
+    private static string ExtractTwitterHandle(string twitterUrl)
+    {
+        try
+        {
+            var match = Regex.Match(twitterUrl, @"(?:twitter\.com|x\.com)/([^/?]+)", RegexOptions.IgnoreCase);
+            return match.Success ? match.Groups[1].Value : "";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    /// <summary>
+    /// Extracts domain from a URL
+    /// </summary>
+    private static string ExtractDomainFromUrl(string url)
+    {
+        try
+        {
+            var uri = new Uri(url);
+            return uri.Host;
+        }
+        catch
+        {
+            return "";
+        }
     }
 
     /// <summary>
