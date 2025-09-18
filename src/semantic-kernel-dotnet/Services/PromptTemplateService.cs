@@ -175,7 +175,7 @@ public static class PromptTemplateService
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
     prompt.AppendLine($$"""
             {
-              "response": "CRITICAL: Final answer MUST be written completely in {{language}} language ({{SanitizeInput(cultural)}} cultural context). Do NOT use English if {{language}} is not English. Translate all technical terms and provide culturally appropriate examples. Write every single word in {{language}} language, including technical explanations.",
+              "response": "CRITICAL LANGUAGE ENFORCEMENT: This response MUST be written ENTIRELY in {{language}} language. If {{language}} is not 'en', DO NOT use any English words. Every single word, including technical explanations, must be in {{language}}. Use native {{language}} technical terminology and culturally relevant examples for {{SanitizeInput(cultural)}} context. ZERO English words allowed when target language is not English.",
               "sources": [
                 { "title": "...", "url": "https://...", "description": "...", "source": "Community|Brave|MVP|Microsoft Learn", "type": "community|documentation", "relevanceScore": 0 }
               ],
@@ -233,7 +233,7 @@ public static class PromptTemplateService
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
     prompt.AppendLine("""
             {
-              "response": "CRITICAL: Your final answer MUST be written entirely in the target language specified below. Do NOT mix languages. Translate all content including technical terms.",
+              "response": "CRITICAL LANGUAGE ENFORCEMENT: This response MUST be written ENTIRELY in the target language specified above. If the target language is not English, DO NOT use any English words except for proper nouns and URLs. Every technical term, explanation, and instruction must be in the target language.",
               "language": "<target language code, e.g., es>",
               "sources": [
                 {"title": "...", "url": "https://...", "description": "...", "source": "Microsoft Learn|Web Search", "type": "documentation|community", "relevanceScore": 0}

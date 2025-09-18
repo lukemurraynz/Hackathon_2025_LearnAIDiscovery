@@ -156,6 +156,312 @@ public sealed class MvpDirectoryPlugin
         }
     }
 
+    [KernelFunction("mvp_get_enhanced_content")]
+    [Description("Gets enhanced content from an MVP's discovered social profiles including recent articles, videos, and tutorials")]
+    public async Task<string> GetEnhancedMvpContentAsync([Description("MVP profile information from mvp_lookup_author")] string mvpProfileJson,
+        [Description("Topic or technology focus for content filtering")] string topicFilter = "",
+        [Description("Maximum number of content items to retrieve")] int maxItems = 10)
+    {
+        if (string.IsNullOrWhiteSpace(mvpProfileJson))
+            throw new ArgumentException("MVP profile JSON cannot be empty", nameof(mvpProfileJson));
+
+        try
+        {
+            var mvpProfile = JsonSerializer.Deserialize<JsonElement>(mvpProfileJson);
+            if (!mvpProfile.TryGetProperty("IsMvp", out var isMvpProp) || !isMvpProp.GetBoolean())
+            {
+                return JsonSerializer.Serialize(new { Error = "Not an MVP or MVP lookup failed", Success = false });
+            }
+
+            var enhancedContent = new List<object>();
+            var mvpName = mvpProfile.TryGetProperty("Name", out var nameProp) ? nameProp.GetString() : "";
+
+            if (mvpProfile.TryGetProperty("Links", out var linksProp) && linksProp.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var link in linksProp.EnumerateArray())
+                {
+                    var platform = link.TryGetProperty("Platform", out var platProp) ? platProp.GetString() : "";
+                    var url = link.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
+                    var type = link.TryGetProperty("Type", out var typeProp) ? typeProp.GetString() : "";
+
+                    if (string.IsNullOrEmpty(url)) continue;
+
+                    // Enhanced content discovery based on platform
+                    switch (platform?.ToLowerInvariant())
+                    {
+                        case "blog":
+                        case "website":
+                            var blogContent = await DiscoverBlogContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            enhancedContent.AddRange(blogContent);
+                            break;
+
+                        case "youtube":
+                            var videoContent = await DiscoverYouTubeContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            enhancedContent.AddRange(videoContent);
+                            break;
+
+                        case "github":
+                            var codeContent = await DiscoverGitHubContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            enhancedContent.AddRange(codeContent);
+                            break;
+                    }
+                }
+            }
+
+            // If no enhanced content found, do a broader web search
+            if (enhancedContent.Count == 0 && !string.IsNullOrEmpty(mvpName))
+            {
+                var searchQuery = string.IsNullOrEmpty(topicFilter) 
+                    ? $"{mvpName} Microsoft tutorials articles"
+                    : $"{mvpName} {topicFilter} Microsoft tutorials articles";
+                
+                var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
+                var webContent = ExtractEnhancedContentFromBraveSearch(braveResults, mvpName, topicFilter);
+                enhancedContent.AddRange(webContent);
+            }
+
+            return JsonSerializer.Serialize(new 
+            { 
+                Success = true, 
+                MvpName = mvpName,
+                TopicFilter = topicFilter,
+                ContentCount = enhancedContent.Count,
+                EnhancedContent = enhancedContent.Take(maxItems).ToList()
+            }, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Enhanced MVP content discovery failed");
+            return JsonSerializer.Serialize(new { Error = ex.Message, Success = false });
+        }
+    }
+
+    private async Task<List<object>> DiscoverBlogContentAsync(string blogUrl, string topicFilter, string mvpName, int maxItems)
+    {
+        var content = new List<object>();
+        try
+        {
+            // Use Brave search to find recent blog posts
+            var searchQuery = string.IsNullOrEmpty(topicFilter)
+                ? $"site:{new Uri(blogUrl).Host} {mvpName}"
+                : $"site:{new Uri(blogUrl).Host} {mvpName} {topicFilter}";
+
+            var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
+            using var doc = JsonDocument.Parse(braveResults);
+            
+            if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var result in results.EnumerateArray().Take(maxItems))
+                {
+                    var title = result.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : "";
+                    var url = result.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
+                    var description = result.TryGetProperty("Description", out var descProp) ? descProp.GetString() : "";
+
+                    if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url))
+                    {
+                        content.Add(new
+                        {
+                            Type = "blog-post",
+                            Platform = "Blog",
+                            Title = CleanHtmlFromText(title),
+                            Url = url,
+                            Description = CleanHtmlFromText(description),
+                            Author = mvpName,
+                            RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Blog content discovery failed for {BlogUrl}", blogUrl);
+        }
+        return content;
+    }
+
+    private async Task<List<object>> DiscoverYouTubeContentAsync(string youtubeUrl, string topicFilter, string mvpName, int maxItems)
+    {
+        var content = new List<object>();
+        try
+        {
+            // Extract channel info and search for videos
+            var searchQuery = string.IsNullOrEmpty(topicFilter)
+                ? $"site:youtube.com {mvpName} Microsoft"
+                : $"site:youtube.com {mvpName} {topicFilter} Microsoft";
+
+            var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
+            using var doc = JsonDocument.Parse(braveResults);
+            
+            if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var result in results.EnumerateArray().Take(maxItems))
+                {
+                    var title = result.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : "";
+                    var url = result.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
+                    var description = result.TryGetProperty("Description", out var descProp) ? descProp.GetString() : "";
+
+                    if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url) && url.Contains("youtube.com"))
+                    {
+                        content.Add(new
+                        {
+                            Type = "video",
+                            Platform = "YouTube",
+                            Title = CleanHtmlFromText(title),
+                            Url = url,
+                            Description = CleanHtmlFromText(description),
+                            Author = mvpName,
+                            AccessibilityFeatures = new[] { "Video Content", "May Have Captions" },
+                            RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "YouTube content discovery failed for {YoutubeUrl}", youtubeUrl);
+        }
+        return content;
+    }
+
+    private async Task<List<object>> DiscoverGitHubContentAsync(string githubUrl, string topicFilter, string mvpName, int maxItems)
+    {
+        var content = new List<object>();
+        try
+        {
+            // Search for relevant repositories and code samples
+            var searchQuery = string.IsNullOrEmpty(topicFilter)
+                ? $"site:github.com {mvpName} Microsoft"
+                : $"site:github.com {mvpName} {topicFilter}";
+
+            var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
+            using var doc = JsonDocument.Parse(braveResults);
+            
+            if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var result in results.EnumerateArray().Take(maxItems))
+                {
+                    var title = result.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : "";
+                    var url = result.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
+                    var description = result.TryGetProperty("Description", out var descProp) ? descProp.GetString() : "";
+
+                    if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url) && url.Contains("github.com"))
+                    {
+                        content.Add(new
+                        {
+                            Type = "code-sample",
+                            Platform = "GitHub",
+                            Title = CleanHtmlFromText(title),
+                            Url = url,
+                            Description = CleanHtmlFromText(description),
+                            Author = mvpName,
+                            AccessibilityFeatures = new[] { "Code Repository", "Text-Based" },
+                            RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GitHub content discovery failed for {GithubUrl}", githubUrl);
+        }
+        return content;
+    }
+
+    private List<object> ExtractEnhancedContentFromBraveSearch(string braveResults, string mvpName, string topicFilter)
+    {
+        var content = new List<object>();
+        try
+        {
+            using var doc = JsonDocument.Parse(braveResults);
+            if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var result in results.EnumerateArray())
+                {
+                    var title = result.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : "";
+                    var url = result.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
+                    var description = result.TryGetProperty("Description", out var descProp) ? descProp.GetString() : "";
+
+                    if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url))
+                    {
+                        var platform = DeterminePlatform(url);
+                        var contentType = DetermineContentType(url);
+
+                        content.Add(new
+                        {
+                            Type = contentType,
+                            Platform = platform,
+                            Title = CleanHtmlFromText(title),
+                            Url = url,
+                            Description = CleanHtmlFromText(description),
+                            Author = mvpName,
+                            RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Enhanced content extraction from Brave search failed");
+        }
+        return content;
+    }
+
+    private static string CleanHtmlFromText(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        
+        // Remove HTML tags
+        text = Regex.Replace(text, "<[^>]*>", "");
+        
+        // Decode common HTML entities manually
+        text = text.Replace("&amp;", "&")
+                  .Replace("&lt;", "<")
+                  .Replace("&gt;", ">")
+                  .Replace("&quot;", "\"")
+                  .Replace("&#39;", "'")
+                  .Replace("&nbsp;", " ");
+        
+        // Clean up multiple spaces and trim
+        text = Regex.Replace(text, @"\s+", " ").Trim();
+        
+        return text;
+    }
+
+    private static int CalculateRelevanceScore(string content, string topicFilter)
+    {
+        if (string.IsNullOrEmpty(topicFilter)) return 50;
+        
+        var contentLower = content.ToLowerInvariant();
+        var filterWords = topicFilter.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        
+        var matches = filterWords.Count(word => contentLower.Contains(word));
+        return Math.Min(100, 30 + (matches * 20));
+    }
+
+    private static string DeterminePlatform(string url)
+    {
+        var urlLower = url.ToLowerInvariant();
+        if (urlLower.Contains("youtube.com") || urlLower.Contains("youtu.be")) return "YouTube";
+        if (urlLower.Contains("github.com")) return "GitHub";
+        if (urlLower.Contains("learn.microsoft.com")) return "Microsoft Learn";
+        if (urlLower.Contains("docs.microsoft.com")) return "Microsoft Docs";
+        if (urlLower.Contains("medium.com") || urlLower.Contains("dev.to")) return "Blog";
+        return "Web";
+    }
+
+    private static string DetermineContentType(string url)
+    {
+        var urlLower = url.ToLowerInvariant();
+        if (urlLower.Contains("youtube.com") || urlLower.Contains("youtu.be")) return "video";
+        if (urlLower.Contains("github.com")) return "code-sample";
+        if (urlLower.Contains("learn.microsoft.com") || urlLower.Contains("docs.microsoft.com")) return "documentation";
+        return "article";
+    }
+
     private sealed class CommunityLeaderResult
     {
         public string? UserProfileIdentifier { get; init; }

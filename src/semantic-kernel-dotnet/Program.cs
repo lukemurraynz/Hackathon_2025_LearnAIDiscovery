@@ -5,6 +5,7 @@ using Azure.Identity;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
+using System.Collections;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,13 +49,16 @@ builder.Services.AddKernel();
 // Configure logging first
 builder.Logging.AddConsole().AddDebug();
 
-// Configure AI service with priority: Azure OpenAI (Managed Identity) > OpenAI (API Key)
+// Configure AI service with priority: Azure OpenAI (API Key/Managed Identity) > OpenAI (API Key)
 var azureOpenAIEndpoint = builder.Configuration["AzureOpenAI:Endpoint"] ??
                          Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
 
+var azureOpenAIApiKey = builder.Configuration["AzureOpenAI:ApiKey"] ??
+                       Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
+
 var azureOpenAIModelId = builder.Configuration["AzureOpenAI:ModelId"] ??
                         Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ??
-                        "gpt-35-turbo";
+                        "gpt-4o";
 
 var openAIApiKey = builder.Configuration["OpenAI:ApiKey"] ??
                   Environment.GetEnvironmentVariable("OPENAI_API_KEY");
@@ -86,17 +90,31 @@ if (!string.IsNullOrWhiteSpace(deploymentsJson))
     }
 }
 
-// Try Azure OpenAI with Managed Identity first
+// Try Azure OpenAI with API key first, then Managed Identity
 if (!string.IsNullOrEmpty(azureOpenAIEndpoint))
 {
     try
     {
-        builder.Services.AddAzureOpenAIChatCompletion(
-            azureOpenAIModelId,
-            azureOpenAIEndpoint,
-            new DefaultAzureCredential());
+        if (!string.IsNullOrEmpty(azureOpenAIApiKey))
+        {
+            // Use Azure OpenAI with API key
+            builder.Services.AddAzureOpenAIChatCompletion(
+                azureOpenAIModelId,
+                azureOpenAIEndpoint,
+                azureOpenAIApiKey);
+            
+            Console.WriteLine("Configured Azure OpenAI with API key authentication");
+        }
+        else
+        {
+            // Use Azure OpenAI with Managed Identity
+            builder.Services.AddAzureOpenAIChatCompletion(
+                azureOpenAIModelId,
+                azureOpenAIEndpoint,
+                new DefaultAzureCredential());
 
-        Console.WriteLine("Configured Azure OpenAI with Managed Identity authentication");
+            Console.WriteLine("Configured Azure OpenAI with Managed Identity authentication");
+        }
 
         // Register embedding model if available in deployment list
         // Placeholder: embedding model available? (Skipping automatic registration due to preview API warning)
