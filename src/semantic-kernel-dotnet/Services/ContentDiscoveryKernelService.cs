@@ -2206,8 +2206,8 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
         var cleaned = input;
 
-        // Handle JSON structures - enhanced approach for malformed JSON/HTML content
-        if (cleaned.Contains("\"title\":") || cleaned.Contains("\\\"title\\\""))
+        // Handle JSON structures at the start of text - more aggressive cleaning
+        if (cleaned.StartsWith("{\"title\":") || cleaned.Contains("\\\"title\\\""))
         {
             try
             {
@@ -2240,6 +2240,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 @"title[""']:\s*[""']([^""']+)[""']",                // Flexible title extraction
                 @"\{[^}]*""title""[^}]*:\s*""([^""]+)""[^}]*\}",     // JSON with other properties
                 @"\\?\{\\?""title\\?""\\?:\\?""([^\\""]+)\\?""",     // Heavily escaped JSON
+                @"\{""title"":""([^""]*?)"",""content"":",           // More specific JSON pattern
             };
             
             foreach (var pattern in patterns)
