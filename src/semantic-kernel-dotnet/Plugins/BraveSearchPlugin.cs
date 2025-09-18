@@ -39,10 +39,10 @@ public sealed class BraveSearchPlugin
             throw new ArgumentException("Query cannot be empty", nameof(query));
         if (maxResults <= 0 || maxResults > 10) maxResults = 5;
 
-        if (string.IsNullOrWhiteSpace(_apiKey))
+        if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.Contains("dummy") || _apiKey.Contains("test"))
         {
-            _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured; returning empty results.");
-            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Warning = "BRAVE_SEARCH_API_KEY not set" }, new JsonSerializerOptions { WriteIndented = true });
+            _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured or is a test key; returning empty results to encourage real content discovery.");
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Warning = "BRAVE_SEARCH_API_KEY not set - use real API key for accurate results" }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         try
@@ -73,6 +73,11 @@ public sealed class BraveSearchPlugin
             }
 
             return JsonSerializer.Serialize(new { Results = items, Source = "Web Search" }, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (HttpRequestException ex) when (ex.Message.Contains("422"))
+        {
+            _logger.LogWarning(ex, "Brave Search API returned 422 (invalid API key), returning empty results for query: {Query}", query);
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Error = "Invalid API key - please configure a valid BRAVE_SEARCH_API_KEY" }, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
