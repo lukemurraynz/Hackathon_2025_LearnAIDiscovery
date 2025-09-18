@@ -16,19 +16,25 @@ public class ContentDiscoveryController : ControllerBase
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly QuizGenerationPlugin _quizPlugin;
     private readonly AgenticLearningPlugin _agenticPlugin;
+    private readonly AccessibilityCoachPlugin _accessibilityPlugin;
+    private readonly CulturalIntelligencePlugin _culturalPlugin;
 
     public ContentDiscoveryController(
         ContentDiscoveryKernelService kernelService,
         ILogger<ContentDiscoveryController> logger,
         MicrosoftLearnMCPPlugin mcpPlugin,
         QuizGenerationPlugin quizPlugin,
-        AgenticLearningPlugin agenticPlugin)
+        AgenticLearningPlugin agenticPlugin,
+        AccessibilityCoachPlugin accessibilityPlugin,
+        CulturalIntelligencePlugin culturalPlugin)
     {
         _kernelService = kernelService;
         _logger = logger;
         _mcpPlugin = mcpPlugin;
         _quizPlugin = quizPlugin;
         _agenticPlugin = agenticPlugin;
+        _accessibilityPlugin = accessibilityPlugin;
+        _culturalPlugin = culturalPlugin;
     }
 
     /// <summary>
@@ -457,6 +463,225 @@ public class ContentDiscoveryController : ControllerBase
         {
             _logger.LogError(ex, "Error optimizing learning environment");
             return StatusCode(500, new { success = false, error = "Environment optimization failed" });
+        }
+    }
+
+    /// <summary>
+    /// Advanced Accessibility Coach - Real-time accessibility assessment and recommendations
+    /// Example of "Easy to Implement" agentic improvement
+    /// </summary>
+    [HttpPost("accessibility-coach/assess-content")]
+    public async Task<IActionResult> AssessContentAccessibility([FromBody] AccessibilityAssessmentRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for accessibility assessment" });
+            }
+
+            var result = await _accessibilityPlugin.AssessContentAccessibilityAsync(
+                request.Content,
+                request.AccessibilityProfile ?? "",
+                request.WcagLevel ?? "AA"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error assessing content accessibility");
+            return StatusCode(500, new { success = false, error = "Accessibility assessment failed" });
+        }
+    }
+
+    /// <summary>
+    /// Accessibility Tools Recommendation - Personalized accessibility tool suggestions
+    /// </summary>
+    [HttpPost("accessibility-coach/recommend-tools")]
+    public async Task<IActionResult> RecommendAccessibilityTools([FromBody] AccessibilityToolsRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            var result = await _accessibilityPlugin.RecommendAccessibilityToolsAsync(
+                request.AccessibilityNeeds ?? "",
+                request.Platform ?? "web",
+                request.LearningContext ?? "general"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error recommending accessibility tools");
+            return StatusCode(500, new { success = false, error = "Accessibility tool recommendation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Cognitive Load Optimizer - Reduces cognitive complexity for better accessibility
+    /// </summary>
+    [HttpPost("accessibility-coach/optimize-cognitive-load")]
+    public async Task<IActionResult> OptimizeCognitiveLoad([FromBody] CognitiveLoadRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for cognitive load optimization" });
+            }
+
+            var result = await _accessibilityPlugin.OptimizeCognitiveLoadAsync(
+                request.Content,
+                request.CognitiveProfile ?? "",
+                request.ComplexityTolerance ?? 5
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error optimizing cognitive load");
+            return StatusCode(500, new { success = false, error = "Cognitive load optimization failed" });
+        }
+    }
+
+    /// <summary>
+    /// Cultural Context Advisor - Adapts content for cultural appropriateness
+    /// Example of "Moderate to Implement" agentic improvement
+    /// </summary>
+    [HttpPost("cultural-intelligence/adapt-context")]
+    public async Task<IActionResult> AdaptCulturalContext([FromBody] CulturalAdaptationRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for cultural adaptation" });
+            }
+
+            var result = await _culturalPlugin.AdaptCulturalContextAsync(
+                request.Content,
+                request.TargetCulture ?? "",
+                request.UserCulture ?? "",
+                request.LearningContext ?? "business"
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error adapting cultural context");
+            return StatusCode(500, new { success = false, error = "Cultural context adaptation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Advanced Technical Translation - Preserves technical accuracy while adapting culturally
+    /// </summary>
+    [HttpPost("cultural-intelligence/translate-technical")]
+    public async Task<IActionResult> TranslateWithTechnicalContext([FromBody] TechnicalTranslationRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for translation" });
+            }
+
+            var result = await _culturalPlugin.TranslateWithTechnicalContextAsync(
+                request.Content,
+                request.TargetLanguage ?? "en",
+                request.Domain ?? "microsoft-technologies",
+                request.PreserveTechnicalTerms ?? true,
+                request.IncludeCulturalAdaptation ?? true
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error translating with technical context");
+            return StatusCode(500, new { success = false, error = "Technical translation failed" });
+        }
+    }
+
+    /// <summary>
+    /// Cultural Bias Detection - Identifies and suggests corrections for cultural bias
+    /// </summary>
+    [HttpPost("cultural-intelligence/detect-bias")]
+    public async Task<IActionResult> DetectCulturalBias([FromBody] BiasDetectionRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for bias detection" });
+            }
+
+            var result = await _culturalPlugin.DetectCulturalBiasAsync(
+                request.Content,
+                request.CulturalPerspectives ?? "",
+                request.Sensitivity ?? 0.8
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error detecting cultural bias");
+            return StatusCode(500, new { success = false, error = "Cultural bias detection failed" });
+        }
+    }
+
+    /// <summary>
+    /// Cultural Learning Style Adaptation - Adapts content to cultural learning preferences
+    /// </summary>
+    [HttpPost("cultural-intelligence/adapt-learning-style")]
+    public async Task<IActionResult> AdaptCulturalLearningStyle([FromBody] CulturalLearningStyleRequest request)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            if (string.IsNullOrWhiteSpace(request.Content))
+            {
+                return BadRequest(new { success = false, error = "Content is required for learning style adaptation" });
+            }
+
+            var result = await _culturalPlugin.AdaptToCulturalLearningStyleAsync(
+                request.Content,
+                request.CulturalBackground ?? "",
+                request.RegionalPreferences ?? "",
+                request.EducationalContext ?? "",
+                request.ProfessionalContext ?? ""
+            );
+
+            var parsedResult = JsonSerializer.Deserialize<object>(result);
+            return Ok(new { success = true, result = parsedResult });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error adapting cultural learning style");
+            return StatusCode(500, new { success = false, error = "Cultural learning style adaptation failed" });
         }
     }
 }

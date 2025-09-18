@@ -210,6 +210,130 @@ public class LearningPatternRequest
 }
 
 /// <summary>
+/// Request models for new agentic improvements
+/// </summary>
+
+/// <summary>
+/// Request for accessibility assessment functionality
+/// </summary>
+public class AccessibilityAssessmentRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("accessibilityProfile")]
+    public string? AccessibilityProfile { get; set; } = "";
+
+    [JsonPropertyName("wcagLevel")]
+    public string? WcagLevel { get; set; } = "AA";
+}
+
+/// <summary>
+/// Request for accessibility tools recommendation
+/// </summary>
+public class AccessibilityToolsRequest
+{
+    [JsonPropertyName("accessibilityNeeds")]
+    public string? AccessibilityNeeds { get; set; } = "";
+
+    [JsonPropertyName("platform")]
+    public string? Platform { get; set; } = "web";
+
+    [JsonPropertyName("learningContext")]
+    public string? LearningContext { get; set; } = "general";
+}
+
+/// <summary>
+/// Request for cognitive load optimization
+/// </summary>
+public class CognitiveLoadRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("cognitiveProfile")]
+    public string? CognitiveProfile { get; set; } = "";
+
+    [JsonPropertyName("complexityTolerance")]
+    public int? ComplexityTolerance { get; set; } = 5;
+}
+
+/// <summary>
+/// Request for cultural context adaptation
+/// </summary>
+public class CulturalAdaptationRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("targetCulture")]
+    public string? TargetCulture { get; set; } = "";
+
+    [JsonPropertyName("userCulture")]
+    public string? UserCulture { get; set; } = "";
+
+    [JsonPropertyName("learningContext")]
+    public string? LearningContext { get; set; } = "business";
+}
+
+/// <summary>
+/// Request for technical translation with cultural context
+/// </summary>
+public class TechnicalTranslationRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("targetLanguage")]
+    public string? TargetLanguage { get; set; } = "en";
+
+    [JsonPropertyName("domain")]
+    public string? Domain { get; set; } = "microsoft-technologies";
+
+    [JsonPropertyName("preserveTechnicalTerms")]
+    public bool? PreserveTechnicalTerms { get; set; } = true;
+
+    [JsonPropertyName("includeCulturalAdaptation")]
+    public bool? IncludeCulturalAdaptation { get; set; } = true;
+}
+
+/// <summary>
+/// Request for cultural bias detection
+/// </summary>
+public class BiasDetectionRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("culturalPerspectives")]
+    public string? CulturalPerspectives { get; set; } = "";
+
+    [JsonPropertyName("sensitivity")]
+    public double? Sensitivity { get; set; } = 0.8;
+}
+
+/// <summary>
+/// Request for cultural learning style adaptation
+/// </summary>
+public class CulturalLearningStyleRequest
+{
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = string.Empty;
+
+    [JsonPropertyName("culturalBackground")]
+    public string? CulturalBackground { get; set; } = "";
+
+    [JsonPropertyName("regionalPreferences")]
+    public string? RegionalPreferences { get; set; } = "";
+
+    [JsonPropertyName("educationalContext")]
+    public string? EducationalContext { get; set; } = "";
+
+    [JsonPropertyName("professionalContext")]
+    public string? ProfessionalContext { get; set; } = "";
+}
+
+/// <summary>
 /// Request for accessibility analysis of content
 /// </summary>
 public class AccessibilityAnalysisRequest
