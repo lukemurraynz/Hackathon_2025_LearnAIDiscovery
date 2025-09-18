@@ -1990,7 +1990,6 @@ public sealed class ContentDiscoveryKernelService
 
         var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
         var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
-        var modelId = Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? "gpt-4o";
 
         if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
             return string.Empty;
@@ -2010,7 +2009,21 @@ public sealed class ContentDiscoveryKernelService
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview");
+            // Handle both full URL endpoints and base endpoints
+            string requestUrl;
+            if (endpoint.Contains("/chat/completions"))
+            {
+                // Full URL provided (like the new credentials)
+                requestUrl = endpoint;
+            }
+            else
+            {
+                // Base endpoint - build the full URL
+                var modelId = Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? "gpt-4o";
+                requestUrl = $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview";
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Post, requestUrl);
             request.Headers.Add("api-key", apiKey);
             request.Content = content;
 
@@ -2099,16 +2112,15 @@ public sealed class ContentDiscoveryKernelService
                 {
                     _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
-                    var translationPrompt = $@"MANDATORY TRANSLATION: You must translate this complete learning journey to {GetLanguageName(targetLanguage)}. This is critical for multilingual accessibility.
+                    var translationPrompt = $@"MANDATORY TRANSLATION: Translate this learning journey to {GetLanguageName(targetLanguage)} while maintaining EXACT JSON property names.
 
-STRICT TRANSLATION REQUIREMENTS:
-1. Translate EVERY word to {GetLanguageName(targetLanguage)} - absolutely NO English words except proper nouns like ""Microsoft"", ""Azure"", ""Visual Studio"" and URLs
-2. Use natural, fluent {GetLanguageName(targetLanguage)} educational terminology
-3. Technical terms must use standard {GetLanguageName(targetLanguage)} equivalents
-4. Maintain the exact same JSON structure and formatting
-5. Use culturally appropriate learning approaches for {GetLanguageName(targetLanguage)} speakers
-6. Return ONLY the complete translated JSON structure with no additional text
+CRITICAL REQUIREMENTS:
+1. Translate ONLY the text content to {GetLanguageName(targetLanguage)}
+2. Keep ALL JSON property names in English (topic, prerequisites, phases, etc.)
+3. Return valid JSON with NO markdown formatting
+4. Use natural {GetLanguageName(targetLanguage)} educational terminology
 
+CONTENT TO TRANSLATE:
 Topic: {response.LearningJourney.Topic}
 
 Prerequisites:
@@ -2120,7 +2132,27 @@ Learning Phases:
 Next Steps:
 {string.Join("\n", response.LearningJourney.NextSteps.Select((n, i) => $"{i + 1}. {n}"))}
 
-COMPLETE JSON STRUCTURE TRANSLATED TO {GetLanguageName(targetLanguage).ToUpper()}:";
+Return as this EXACT JSON structure (translate only text values, keep property names):
+{{
+  ""topic"": ""translated topic"",
+  ""totalEstimatedTime"": ""translated time"",
+  ""phases"": [
+    {{
+      ""phase"": ""translated phase name"",
+      ""difficultyRange"": ""translated difficulty"",
+      ""estimatedDuration"": ""translated duration"",
+      ""learningObjectives"": [""translated objective 1"", ""translated objective 2""],
+      ""contentTypes"": [""translated type 1"", ""translated type 2""],
+      ""assessmentMethods"": [""translated method 1""],
+      ""accessibilityFeatures"": [""translated feature 1""]
+    }}
+  ],
+  ""prerequisites"": [""translated prerequisite 1"", ""translated prerequisite 2""],
+  ""nextSteps"": [""translated step 1"", ""translated step 2""],
+  ""confidenceLevel"": ""translated confidence""
+}}
+
+RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
 
                     // Use direct API call to avoid API version conflicts
                     var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.3, 3000);
@@ -2129,15 +2161,33 @@ COMPLETE JSON STRUCTURE TRANSLATED TO {GetLanguageName(targetLanguage).ToUpper()
                     {
                         try
                         {
-                            // Try to parse the translated content and update the response
-                            if (TryParseLearningJourney(translatedContent, out var translatedJourney))
+                            // Clean up markdown formatting if present
+                            var cleanedContent = translatedContent.Trim();
+                            if (cleanedContent.StartsWith("```json"))
+                            {
+                                cleanedContent = cleanedContent.Substring(7);
+                            }
+                            else if (cleanedContent.StartsWith("```"))
+                            {
+                                cleanedContent = cleanedContent.Substring(3);
+                            }
+                            
+                            if (cleanedContent.EndsWith("```"))
+                            {
+                                cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
+                            }
+                            
+                            cleanedContent = cleanedContent.Trim();
+
+                            // Try to parse the cleaned translated content
+                            if (TryParseLearningJourney(cleanedContent, out var translatedJourney))
                             {
                                 response.LearningJourney = translatedJourney.LearningJourney;
                                 _logger.LogInformation("Learning journey successfully translated to {Language}", targetLanguage);
                             }
                             else
                             {
-                                _logger.LogWarning("Failed to parse translated learning journey, keeping original");
+                                _logger.LogWarning("Failed to parse translated learning journey, keeping original. Content: {Content}", cleanedContent.Substring(0, Math.Min(200, cleanedContent.Length)));
                             }
                         }
                         catch (Exception parseEx)
