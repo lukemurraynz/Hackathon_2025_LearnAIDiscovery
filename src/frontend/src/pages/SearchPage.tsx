@@ -219,6 +219,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
+  const [mvpTable, setMvpTable] = useState<any[]>([]);
   const [authorSources, setAuthorSources] = useState<ContentSourceItem[]>([]);
   const [summary, setSummary] = useState<string>('');
   const [mvpInfo, setMvpInfo] = useState<{ isMvp?: boolean; profileUrl?: string; name?: string } | null>(null);
@@ -346,7 +347,16 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         body: JSON.stringify(payload)
       });
       const json = res.ok ? await res.json() : null;
-  const sources = Array.isArray(json?.sources) ? json.sources : [];
+
+      // Handle strict MVP table if present
+      if (Array.isArray(json?.mvpContentTable)) {
+        setMvpTable(json.mvpContentTable);
+      } else {
+        setMvpTable([]);
+      }
+
+      // Fallback: generic sources for non-MVP flows
+      const sources = Array.isArray(json?.sources) ? json.sources : [];
       const chatMapped = sources.map((it: any, idx: number) => ({
         id: authorMapped.length + idx + 1,
         title: it.title || 'Untitled',
@@ -358,7 +368,6 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         hasCaptions: false,
         description: it.description || ''
       }));
-
       // Merge by URL (author links first)
       const byUrl = new Map<string, any>();
       for (const item of [...authorMapped, ...chatMapped]) {
@@ -790,8 +799,62 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         </Card>
       )}
 
-      {/* Results Section (sources) */}
-      {results.length > 0 && (
+      {/* Strict MVP Table Results Section */}
+      {mvpTable.length > 0 && (
+        <div>
+          <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>
+            🏆 MVP-Authored Microsoft Product Content ({mvpTable.length} found)
+          </h3>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '24px' }}>
+              <thead>
+                <tr style={{ background: '#f3f2f1' }}>
+                  <th>Content Type</th>
+                  <th>Product Type</th>
+                  <th>Learn Taxonomy</th>
+                  <th>URL</th>
+                  <th>Author</th>
+                  <th>Published Date</th>
+                  <th>Popularity</th>
+                  <th>Content Level</th>
+                  <th>Points</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mvpTable.map((item, idx) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #e1dfdd' }}>
+                    <td>{item.contentType}</td>
+                    <td>{item.productType}</td>
+                    <td>{item.learnTaxonomy}</td>
+                    <td>
+                      {item.url ? (
+                        <a href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>
+                      ) : ''}
+                    </td>
+                    <td>{item.author}</td>
+                    <td>{item.publishedDate}</td>
+                    <td>{item.popularity}</td>
+                    <td>{item.contentLevel}</td>
+                    <td>{item.points}</td>
+                    <td>{item.summary}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {/* No MVP content found message */}
+      {mvpTable && mvpTable.length === 0 && mvpInfo?.isMvp && (
+        <Card style={{ marginBottom: '16px', padding: '16px', background: '#fffbe6', border: '1px solid #f8d568' }}>
+          <Text size={300} style={{ color: '#8a6d3b' }}>
+            No verifiable MVP-authored Microsoft Product content found.
+          </Text>
+        </Card>
+      )}
+      {/* Fallback: generic results for non-MVP flows */}
+      {results.length > 0 && mvpTable.length === 0 && (
         <div>
           <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>
             📊 Results ({results.length} found)
