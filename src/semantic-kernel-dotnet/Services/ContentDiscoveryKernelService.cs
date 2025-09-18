@@ -4377,13 +4377,14 @@ Translation to {languageName}:";
     {
         if (string.IsNullOrWhiteSpace(query)) return string.Empty;
 
-        // Common patterns for MVP content discovery queries
+        // Common patterns for MVP content discovery queries - more specific patterns first
         var patterns = new[]
         {
-            @"(?:content|articles|posts|videos|tutorials|authored|written|created|by)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)",
-            @"([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:content|articles|posts|videos|tutorials|authored|written|created)",
-            @"(?:find|search|discover|show)\s+(?:content\s+by\s+)?([A-Z][a-z]+\s+[A-Z][a-z]+)",
-            @"([A-Z][a-z]+\s+[A-Z][a-z]+)"  // Simple First Last pattern
+            @"(?:authored|written|created|by)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)",
+            @"([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:authored|written|created)",
+            @"content\s+(?:by|from)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)",
+            @"([A-Z][a-z]+\s+[A-Z][a-z]+)\s+about",
+            @"(?:find|search|discover|show)\s+.*?([A-Z][a-z]+\s+[A-Z][a-z]+)"
         };
 
         foreach (var pattern in patterns)
