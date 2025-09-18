@@ -1202,32 +1202,31 @@ public sealed class ContentDiscoveryKernelService
 
         try
         {
-            var enhancementPrompt = $@"TASK: Clean and enhance content titles and descriptions for better accessibility and presentation.
+            var enhancementPrompt = $@"You are a content enhancement specialist. Your task is to clean and enhance content for better accessibility.
 
 TARGET LANGUAGE: {language}
-TOPIC CONTEXT: {topic}
+TOPIC: {topic}
 
 CONTENT TO ENHANCE:
-{string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}\n   URL: {s.Url}"))}
+{string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}"))}
 
 REQUIREMENTS:
 1. Remove ALL HTML tags and entities from titles and descriptions
-2. If language is not 'en', translate titles and descriptions to {GetLanguageName(language)} 
-3. Keep technical terms accurate but make descriptions accessible
-4. Ensure each description clearly explains what the learner will gain
-5. Make titles concise and informative
-6. Maintain original URL links
+2. If language is not 'en', translate ALL text to {GetLanguageName(language)}
+3. Make descriptions clear and accessible 
+4. Keep technical terms accurate
+5. Ensure titles are concise
 
-OUTPUT FORMAT (JSON array):
+Return ONLY a JSON array with this exact format (no markdown, no explanations):
 [
   {{
     ""originalIndex"": 0,
-    ""cleanTitle"": ""Cleaned title in target language"",
-    ""enhancedDescription"": ""Clear, accessible description in target language explaining learning value""
+    ""cleanTitle"": ""Enhanced title"",
+    ""enhancedDescription"": ""Clear description""
   }}
 ]
 
-CRITICAL: If target language is not English, ALL text must be in {language}. Do not mix languages.";
+CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
 
             var history = new ChatHistory();
             history.AddUserMessage(enhancementPrompt);
@@ -1241,10 +1240,28 @@ CRITICAL: If target language is not English, ALL text must be in {language}. Do 
             var response = await _chatService.GetChatMessageContentAsync(history, settings);
             var enhancementResult = response?.Content ?? "";
 
+            // Clean up potential markdown formatting
+            var jsonContent = enhancementResult.Trim();
+            if (jsonContent.StartsWith("```json"))
+            {
+                jsonContent = jsonContent.Substring(7);
+            }
+            else if (jsonContent.StartsWith("```"))
+            {
+                jsonContent = jsonContent.Substring(3);
+            }
+            
+            if (jsonContent.EndsWith("```"))
+            {
+                jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
+            }
+            
+            jsonContent = jsonContent.Trim();
+
             // Try to parse the JSON response
             try
             {
-                var enhancements = JsonSerializer.Deserialize<JsonElement[]>(enhancementResult);
+                var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
                 
                 for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
                 {
