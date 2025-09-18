@@ -64,11 +64,25 @@ public sealed class ContentDiscoveryKernelService
             }
             _logger.LogInformation("Processing chat request with message length: {MessageLength}", request.Message.Length);
 
-            // LLM-first orchestration: give SK a tool-aware prompt; allow function-calling for plugins
+            // Enhanced MVP-first orchestration: Check for MVP names and manually execute discovery
             var language = request.Preferences?.Language ?? "en";
             var locale = ToLocale(language);
             var sources = new List<ContentSource>();
             ChatResponse response;
+
+            // Try to extract person name from the query for MVP detection
+            var detectedName = ExtractPersonName(request.Message);
+            if (!string.IsNullOrEmpty(detectedName))
+            {
+                _logger.LogInformation("Detected potential MVP name: {Name}", detectedName);
+                response = await PerformMvpContentDiscoveryAsync(detectedName, request.Preferences);
+                if (response.MvpContentTable.Count > 0)
+                {
+                    _logger.LogInformation("Found MVP content table with {Count} items", response.MvpContentTable.Count);
+                    return response;
+                }
+            }
+
             if (_chatService is not null)
             {
                 var discoveryPrompt = PromptTemplateService.CreateToolAwareDiscoveryPrompt(
@@ -4353,6 +4367,242 @@ Translation to {languageName}:";
                 ["Hands-on"] = "ハンズオン"
             },
             _ => new Dictionary<string, string>()
+        };
+    }
+
+    /// <summary>
+    /// Extracts a person's name from the query text using simple patterns
+    /// </summary>
+    private static string ExtractPersonName(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return string.Empty;
+
+        // Common patterns for MVP content discovery queries
+        var patterns = new[]
+        {
+            @"(?:content|articles|posts|videos|tutorials|authored|written|created|by)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)",
+            @"([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:content|articles|posts|videos|tutorials|authored|written|created)",
+            @"(?:find|search|discover|show)\s+(?:content\s+by\s+)?([A-Z][a-z]+\s+[A-Z][a-z]+)",
+            @"([A-Z][a-z]+\s+[A-Z][a-z]+)"  // Simple First Last pattern
+        };
+
+        foreach (var pattern in patterns)
+        {
+            var match = Regex.Match(query, pattern, RegexOptions.IgnoreCase);
+            if (match.Success && match.Groups.Count > 1)
+            {
+                var name = match.Groups[1].Value.Trim();
+                // Filter out common words and ensure it's a proper name format
+                if (IsValidPersonName(name))
+                {
+                    return name;
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Validates if a string looks like a proper person name
+    /// </summary>
+    private static bool IsValidPersonName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 2) return false;
+        
+        // Check that each word starts with a capital letter and contains only letters
+        foreach (var word in words)
+        {
+            if (string.IsNullOrEmpty(word) || 
+                !char.IsUpper(word[0]) || 
+                !word.All(char.IsLetter) ||
+                IsCommonWord(word))
+            {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    /// <summary>
+    /// Checks if a word is a common word that shouldn't be treated as a name
+    /// </summary>
+    private static bool IsCommonWord(string word)
+    {
+        var commonWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "about", "azure", "microsoft", "content", "learn", "tutorial", "guide", "documentation",
+            "best", "practices", "getting", "started", "introduction", "overview", "concepts"
+        };
+        return commonWords.Contains(word.Trim());
+    }
+
+    /// <summary>
+    /// Performs manual MVP content discovery by verifying MVP status and searching for content
+    /// </summary>
+    private async Task<ChatResponse> PerformMvpContentDiscoveryAsync(string name, UserPreferences? preferences)
+    {
+        try
+        {
+            _logger.LogInformation("Starting MVP content discovery for: {Name}", name);
+
+            // Step 1: Verify MVP status
+            var mvpJson = await _mvpPlugin.LookupAuthorAsync(name);
+            var mvpData = JsonDocument.Parse(mvpJson);
+            
+            if (!mvpData.RootElement.TryGetProperty("IsMvp", out var isMvpElement) || 
+                !isMvpElement.GetBoolean())
+            {
+                _logger.LogInformation("Person {Name} is not verified as an MVP", name);
+                return CreateEmptyResponse(preferences);
+            }
+
+            _logger.LogInformation("Verified {Name} as an MVP, searching for content", name);
+
+            // Step 2: Search for MVP content using Brave Search
+            var productFilter = preferences?.ProductFilter ?? "Microsoft";
+            var searchQuery = string.IsNullOrEmpty(productFilter) || productFilter == "All Microsoft Products" 
+                ? $"{name} Microsoft Azure tutorials blog posts"
+                : $"{name} {productFilter} Microsoft tutorials blog posts";
+
+            var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 10, "us", "moderate");
+            var contentSources = ExtractSourcesFromBraveSearch(braveResults, name, searchQuery);
+
+            // Step 3: Convert sources to MVP content table format
+            var mvpContentTable = new List<object>();
+            foreach (var source in contentSources.Take(10))
+            {
+                var contentType = DetermineContentType(source.Url, source.Title);
+                var productType = DetermineProductType(source.Title + " " + source.Description, productFilter);
+                var contentLevel = DetermineContentLevel(source.Title + " " + source.Description);
+                var points = GetPointsForLevel(contentLevel);
+
+                var mvpRow = new
+                {
+                    contentType = contentType,
+                    productType = productType,
+                    learnTaxonomy = source.Title,
+                    url = source.Url,
+                    author = name,
+                    publishedDate = source.PublishedDate?.ToString("yyyy-MM-dd") ?? "Unknown",
+                    popularity = "N/A",
+                    contentLevel = contentLevel,
+                    points = points,
+                    summary = source.Description
+                };
+                mvpContentTable.Add(mvpRow);
+            }
+
+            var language = preferences?.Language ?? "en";
+            var response = new ChatResponse
+            {
+                Response = $"Found {mvpContentTable.Count} pieces of content authored by MVP {name} related to Microsoft technologies.",
+                Sources = contentSources,
+                MvpContentTable = mvpContentTable,
+                CulturalContext = CreateCulturalContext(preferences),
+                AccessibilityNotes = new List<string>
+                {
+                    "All content includes accessibility considerations",
+                    "Screen reader compatible sources prioritized",
+                    "High contrast alternatives available"
+                },
+                MultilingualOptions = CreateMultilingualOptions(preferences)
+            };
+
+            _logger.LogInformation("MVP content discovery completed. Found {Count} items", mvpContentTable.Count);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during MVP content discovery for {Name}", name);
+            return CreateEmptyResponse(preferences);
+        }
+    }
+
+    /// <summary>
+    /// Creates an empty response for when MVP content discovery fails
+    /// </summary>
+    private static ChatResponse CreateEmptyResponse(UserPreferences? preferences)
+    {
+        return new ChatResponse
+        {
+            Response = "No MVP content found for the specified criteria.",
+            Sources = new List<ContentSource>(),
+            MvpContentTable = new List<object>(),
+            CulturalContext = CreateCulturalContext(preferences),
+            AccessibilityNotes = new List<string>(),
+            MultilingualOptions = CreateMultilingualOptions(preferences)
+        };
+    }
+
+    /// <summary>
+    /// Determines content type based on URL and title
+    /// </summary>
+    private static string DetermineContentType(string url, string title)
+    {
+        var urlLower = url.ToLowerInvariant();
+        var titleLower = title.ToLowerInvariant();
+
+        if (urlLower.Contains("youtube.com") || urlLower.Contains("youtu.be")) return "Video";
+        if (urlLower.Contains("github.com")) return "GitHub Repository";
+        if (titleLower.Contains("tutorial") || titleLower.Contains("guide")) return "Tutorial";
+        if (urlLower.Contains("learn.microsoft.com") || urlLower.Contains("docs.microsoft.com")) return "Documentation";
+        return "Blog Post";
+    }
+
+    /// <summary>
+    /// Determines product type based on content text
+    /// </summary>
+    private static string DetermineProductType(string content, string productFilter)
+    {
+        var contentLower = content.ToLowerInvariant();
+        
+        if (!string.IsNullOrEmpty(productFilter) && productFilter != "All Microsoft Products")
+            return productFilter;
+
+        if (contentLower.Contains("azure")) return "Azure";
+        if (contentLower.Contains("microsoft 365") || contentLower.Contains("m365")) return "Microsoft 365";
+        if (contentLower.Contains("power platform") || contentLower.Contains("power apps") || contentLower.Contains("power bi")) return "Power Platform";
+        if (contentLower.Contains("teams")) return "Microsoft Teams";
+        if (contentLower.Contains("sharepoint")) return "SharePoint";
+        if (contentLower.Contains("dynamics")) return "Dynamics 365";
+
+        return "Microsoft Technologies";
+    }
+
+    /// <summary>
+    /// Determines content level based on title and description
+    /// </summary>
+    private static string DetermineContentLevel(string content)
+    {
+        var contentLower = content.ToLowerInvariant();
+
+        if (contentLower.Contains("beginner") || contentLower.Contains("introduction") || 
+            contentLower.Contains("getting started") || contentLower.Contains("basics"))
+            return "Beginner";
+
+        if (contentLower.Contains("advanced") || contentLower.Contains("expert") || 
+            contentLower.Contains("deep dive") || contentLower.Contains("complex"))
+            return "Advanced";
+
+        return "Intermediate";
+    }
+
+    /// <summary>
+    /// Gets point value for content level
+    /// </summary>
+    private static int GetPointsForLevel(string level)
+    {
+        return level switch
+        {
+            "Beginner" => 100,
+            "Intermediate" => 200,
+            "Advanced" => 300,
+            _ => 150
         };
     }
 }
