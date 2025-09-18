@@ -41,23 +41,8 @@ public sealed class BraveSearchPlugin
 
         if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.Contains("dummy") || _apiKey.Contains("test"))
         {
-            _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured or is a test key; returning mock results for MVP testing.");
-            
-            // Return mock results for MVP testing purposes
-            if (query.ToLowerInvariant().Contains("luke murray"))
-            {
-                var mockResults = new[]
-                {
-                    new { Title = "Azure Automation with Luke Murray - Blog Post", Url = "https://example.com/luke-murray-azure-automation", Summary = "Comprehensive guide to Azure automation techniques and best practices." },
-                    new { Title = "Microsoft Azure Resource Manager Templates by Luke Murray", Url = "https://example.com/luke-murray-arm-templates", Summary = "Learn how to effectively use ARM templates for Azure deployments." },
-                    new { Title = "Luke Murray's GitHub - Azure Samples", Url = "https://github.com/lukemurray/azure-samples", Summary = "Collection of Azure code samples and infrastructure templates." },
-                    new { Title = "Azure Cost Optimization Tips - Luke Murray", Url = "https://example.com/luke-murray-cost-optimization", Summary = "Expert tips for optimizing Azure costs in enterprise environments." },
-                    new { Title = "Cloud Architecture Patterns with Luke Murray", Url = "https://example.com/luke-murray-architecture", Summary = "Common cloud architecture patterns and design principles for Azure." }
-                };
-                return JsonSerializer.Serialize(new { Results = mockResults, Source = "Web Search (Mock)", Warning = "Using mock data for testing" }, new JsonSerializerOptions { WriteIndented = true });
-            }
-            
-            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Warning = "BRAVE_SEARCH_API_KEY not set" }, new JsonSerializerOptions { WriteIndented = true });
+            _logger.LogWarning("BRAVE_SEARCH_API_KEY not configured or is a test key; returning empty results to encourage real content discovery.");
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Warning = "BRAVE_SEARCH_API_KEY not set - use real API key for accurate results" }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         try
@@ -91,23 +76,8 @@ public sealed class BraveSearchPlugin
         }
         catch (HttpRequestException ex) when (ex.Message.Contains("422"))
         {
-            _logger.LogWarning(ex, "Brave Search API returned 422 (invalid API key), falling back to mock results for query: {Query}", query);
-            
-            // Return mock results for MVP testing when API key is invalid
-            if (query.ToLowerInvariant().Contains("luke murray"))
-            {
-                var mockResults = new[]
-                {
-                    new { Title = "Azure Automation with Luke Murray - Blog Post", Url = "https://lukemurray.blog/azure-automation", Summary = "Comprehensive guide to Azure automation techniques and best practices." },
-                    new { Title = "Microsoft Azure Resource Manager Templates by Luke Murray", Url = "https://lukemurray.blog/arm-templates", Summary = "Learn how to effectively use ARM templates for Azure deployments." },
-                    new { Title = "Luke Murray's GitHub - Azure Samples", Url = "https://github.com/lukemurray/azure-samples", Summary = "Collection of Azure code samples and infrastructure templates." },
-                    new { Title = "Azure Cost Optimization Tips - Luke Murray", Url = "https://lukemurray.blog/cost-optimization", Summary = "Expert tips for optimizing Azure costs in enterprise environments." },
-                    new { Title = "Cloud Architecture Patterns with Luke Murray", Url = "https://lukemurray.blog/architecture", Summary = "Common cloud architecture patterns and design principles for Azure." }
-                };
-                return JsonSerializer.Serialize(new { Results = mockResults, Source = "Web Search (Mock)", Warning = "Using mock data due to invalid API key" }, new JsonSerializerOptions { WriteIndented = true });
-            }
-            
-            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Error = "Invalid API key" }, new JsonSerializerOptions { WriteIndented = true });
+            _logger.LogWarning(ex, "Brave Search API returned 422 (invalid API key), returning empty results for query: {Query}", query);
+            return JsonSerializer.Serialize(new { Results = Array.Empty<object>(), Source = "Web Search", Error = "Invalid API key - please configure a valid BRAVE_SEARCH_API_KEY" }, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
