@@ -24,6 +24,7 @@ public sealed class ContentDiscoveryKernelService
     private readonly BraveSearchPlugin _bravePlugin;
     private readonly MvpDirectoryPlugin _mvpPlugin;
     private readonly IHttpClientFactory _httpFactory;
+    private readonly HttpClient _httpClient;
 
     public ContentDiscoveryKernelService(
         Kernel kernel,
@@ -41,6 +42,7 @@ public sealed class ContentDiscoveryKernelService
         _bravePlugin = bravePlugin ?? throw new ArgumentNullException(nameof(bravePlugin));
         _mvpPlugin = mvpPlugin ?? throw new ArgumentNullException(nameof(mvpPlugin));
         _httpFactory = httpFactory ?? throw new ArgumentNullException(nameof(httpFactory));
+        _httpClient = _httpFactory.CreateClient();
     }
 
     /// <summary>
@@ -1198,112 +1200,120 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Enhances and cleans content sources using LLM for better presentation and accessibility
+    /// This replaces the regex-based RemoveHtml method with AI-powered cleaning
     /// </summary>
     private async Task<List<ContentSource>> EnhanceSourcesWithLLMAsync(List<ContentSource> sources, string language, string topic)
     {
-        if (_chatService == null || sources.Count == 0) return sources;
+        if (sources.Count == 0) return sources;
 
         try
         {
-            var enhancementPrompt = $@"You are a content enhancement specialist. Your task is to clean and enhance content for better accessibility.
+            var enhancementPrompt = "You are a content enhancement specialist. Your task is to clean and enhance content titles and descriptions.\n\n";
+            enhancementPrompt += $"TARGET LANGUAGE: {GetLanguageName(language)}\n";
+            enhancementPrompt += $"TOPIC: {topic}\n\n";
+            enhancementPrompt += "CONTENT TO ENHANCE:\n";
+            enhancementPrompt += string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}"));
+            enhancementPrompt += "\n\nREQUIREMENTS:\n";
+            enhancementPrompt += "1. Remove ALL HTML tags, JSON structures, and entities from titles and descriptions\n";
+            enhancementPrompt += "2. Clean malformed content like {title:text} - extract just the clean text\n";
+            enhancementPrompt += $"3. If language is not 'en', translate ALL text to {GetLanguageName(language)}\n";
+            enhancementPrompt += "4. Make descriptions clear and accessible\n";
+            enhancementPrompt += "5. Keep technical terms accurate\n";
+            enhancementPrompt += "6. Ensure titles are concise and descriptive\n";
+            enhancementPrompt += "7. Remove any escaped characters\n\n";
+            enhancementPrompt += "Return ONLY a JSON array with this format (no markdown):\n";
+            enhancementPrompt += "[{\"originalIndex\": 0, \"cleanTitle\": \"Enhanced title\", \"enhancedDescription\": \"Clear description\"}]\n\n";
+            enhancementPrompt += "CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
 
-TARGET LANGUAGE: {language}
-TOPIC: {topic}
+            // Use direct API call to avoid API version conflicts
+            var enhancementResult = await CallAzureOpenAIDirectAsync(enhancementPrompt, 0.3, 2000);
 
-CONTENT TO ENHANCE:
-{string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}"))}
-
-REQUIREMENTS:
-1. Remove ALL HTML tags and entities from titles and descriptions
-2. If language is not 'en', translate ALL text to {GetLanguageName(language)}
-3. Make descriptions clear and accessible 
-4. Keep technical terms accurate
-5. Ensure titles are concise
-
-Return ONLY a JSON array with this exact format (no markdown, no explanations):
-[
-  {{
-    ""originalIndex"": 0,
-    ""cleanTitle"": ""Enhanced title"",
-    ""enhancedDescription"": ""Clear description""
-  }}
-]
-
-CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
-
-            var history = new ChatHistory();
-            history.AddUserMessage(enhancementPrompt);
-
-            var settings = new OpenAIPromptExecutionSettings
+            if (!string.IsNullOrWhiteSpace(enhancementResult))
             {
-                Temperature = 0.3,
-                MaxTokens = 2000
-            };
-
-            var response = await _chatService.GetChatMessageContentAsync(history, settings);
-            var enhancementResult = response?.Content ?? "";
-
-            // Clean up potential markdown formatting
-            var jsonContent = enhancementResult.Trim();
-            if (jsonContent.StartsWith("```json"))
-            {
-                jsonContent = jsonContent.Substring(7);
-            }
-            else if (jsonContent.StartsWith("```"))
-            {
-                jsonContent = jsonContent.Substring(3);
-            }
-            
-            if (jsonContent.EndsWith("```"))
-            {
-                jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
-            }
-            
-            jsonContent = jsonContent.Trim();
-
-            // Try to parse the JSON response
-            try
-            {
-                var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
-                
-                for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
+                // Clean up potential markdown formatting
+                var jsonContent = enhancementResult.Trim();
+                if (jsonContent.StartsWith("```json"))
                 {
-                    var enhancement = enhancements[i];
-                    var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
+                    jsonContent = jsonContent.Substring(7);
+                }
+                else if (jsonContent.StartsWith("```"))
+                {
+                    jsonContent = jsonContent.Substring(3);
+                }
+                
+                if (jsonContent.EndsWith("```"))
+                {
+                    jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
+                }
+                
+                jsonContent = jsonContent.Trim();
+
+                try
+                {
+                    var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
                     
-                    if (originalIndex >= 0 && originalIndex < sources.Count)
+                    for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
                     {
-                        if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
-                        {
-                            sources[originalIndex].Title = titleProp.GetString() ?? sources[originalIndex].Title;
-                        }
+                        var enhancement = enhancements[i];
+                        var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
                         
-                        if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
+                        if (originalIndex >= 0 && originalIndex < sources.Count)
                         {
-                            sources[originalIndex].Description = descProp.GetString() ?? sources[originalIndex].Description;
+                            if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
+                            {
+                                var cleanTitle = titleProp.GetString();
+                                if (!string.IsNullOrWhiteSpace(cleanTitle))
+                                {
+                                    sources[originalIndex].Title = cleanTitle;
+                                }
+                            }
+                            
+                            if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
+                            {
+                                var cleanDesc = descProp.GetString();
+                                if (!string.IsNullOrWhiteSpace(cleanDesc))
+                                {
+                                    sources[originalIndex].Description = cleanDesc;
+                                }
+                            }
                         }
+                    }
+
+                    _logger.LogInformation("Successfully enhanced {Count} sources with LLM cleaning and translation", enhancements.Length);
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(ex, "Failed to parse LLM enhancement response, falling back to regex cleaning");
+                    
+                    // Fallback to regex-based cleaning for sources
+                    foreach (var source in sources)
+                    {
+                        source.Title = RemoveHtml(source.Title);
+                        source.Description = RemoveHtml(source.Description);
                     }
                 }
             }
-            catch (JsonException ex)
+            else
             {
-                _logger.LogWarning(ex, "Failed to parse LLM enhancement response, applying basic cleanup");
-                // Fallback to basic cleanup
+                _logger.LogWarning("LLM enhancement returned empty response, falling back to regex cleaning");
+                
+                // Fallback to regex-based cleaning
                 foreach (var source in sources)
                 {
-                    source.Title = CleanHtmlFromText(source.Title);
-                    source.Description = CleanHtmlFromText(source.Description);
+                    source.Title = RemoveHtml(source.Title);
+                    source.Description = RemoveHtml(source.Description);
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "LLM-powered content enhancement failed, applying basic cleanup");
-            // Fallback to basic cleanup
+            _logger.LogWarning(ex, "Failed to enhance sources with LLM, falling back to regex cleaning");
+            
+            // Fallback to regex-based cleaning
             foreach (var source in sources)
             {
-                source.Title = CleanHtmlFromText(source.Title);
-                source.Description = CleanHtmlFromText(source.Description);
+                source.Title = RemoveHtml(source.Title);
+                source.Description = RemoveHtml(source.Description);
             }
         }
 
@@ -1972,6 +1982,66 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
     }
 
     /// <summary>
+    /// Direct HTTP client for Azure OpenAI API to handle API version compatibility issues
+    /// </summary>
+    private async Task<string> CallAzureOpenAIDirectAsync(string prompt, double temperature = 0.3, int maxTokens = 2000)
+    {
+        if (_httpClient == null) return string.Empty;
+
+        var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
+        var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
+        var modelId = Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? "gpt-4o";
+
+        if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
+            return string.Empty;
+
+        try
+        {
+            var requestBody = new
+            {
+                messages = new[]
+                {
+                    new { role = "user", content = prompt }
+                },
+                max_tokens = maxTokens,
+                temperature = temperature
+            };
+
+            var json = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview");
+            request.Headers.Add("api-key", apiKey);
+            request.Content = content;
+
+            var response = await _httpClient.SendAsync(request);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(responseContent);
+                var choices = doc.RootElement.GetProperty("choices");
+                if (choices.GetArrayLength() > 0)
+                {
+                    var firstChoice = choices[0];
+                    var message = firstChoice.GetProperty("message");
+                    return message.GetProperty("content").GetString() ?? string.Empty;
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Azure OpenAI API call failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Direct Azure OpenAI API call failed");
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
     /// Gets language indicator text for content detection
     /// </summary>
     private static string GetLanguageIndicator(string language)
@@ -2052,17 +2122,8 @@ Next Steps:
 
 COMPLETE JSON STRUCTURE TRANSLATED TO {GetLanguageName(targetLanguage).ToUpper()}:";
 
-                    var history = new ChatHistory();
-                    history.AddUserMessage(translationPrompt);
-
-                    var settings = new OpenAIPromptExecutionSettings
-                    {
-                        Temperature = 0.3, // Lower temperature for more consistent translation
-                        MaxTokens = 3000
-                    };
-
-                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, settings);
-                    var translatedContent = chatResponse?.Content?.Trim();
+                    // Use direct API call to avoid API version conflicts
+                    var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.3, 3000);
 
                     if (!string.IsNullOrWhiteSpace(translatedContent))
                     {
