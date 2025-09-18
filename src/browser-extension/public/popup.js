@@ -2,13 +2,13 @@
 class LearnMascotAssistant {
     constructor() {
         this.messages = {
-            welcome: "Hi! I'm here to help you discover accessible Microsoft Learn content!",
-            search: "Let me help you find content that matches your accessibility needs!",
-            accessibility: "I'll check if this content meets WCAG 2.1 AA standards!",
-            journey: "I can create a personalized learning path just for you!",
-            working: "Let me search for the best content... 🔍",
-            success: "Great! I found some excellent accessible content for you!",
-            error: "Oops! Something went wrong. Let me try again! 🤔"
+            welcome: "Hi! I'm here to help you discover accessible Microsoft Learn content! Let me take notes for you!",
+            search: "Let me help you find content that matches your accessibility needs! I'll jot down the best resources!",
+            accessibility: "I'll check if this content meets WCAG 2.1 AA standards! Taking notes on accessibility features!",
+            journey: "I can create a personalized learning path just for you! Let me write down your preferences!",
+            working: "Let me search for the best content... 🔍 Taking notes on what I find!",
+            success: "Great! I found some excellent accessible content for you! All documented in my notebook!",
+            error: "Oops! Something went wrong. Let me try again! 🤔 Making a note to investigate..."
         };
         
         this.currentContext = 'welcome';

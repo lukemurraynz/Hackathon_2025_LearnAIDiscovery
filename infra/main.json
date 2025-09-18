@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.37.4.10188",
-      "templateHash": "13422148511201772521"
+      "templateHash": "1660950319364881751"
     }
   },
   "parameters": {
@@ -55,6 +55,13 @@
       ],
       "metadata": {
         "description": "Azure OpenAI deployments (multi-model). First item is primary chat model."
+      }
+    },
+    "braveSearchApiKey": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional: Brave Search API key for community search. Leave empty to skip."
       }
     }
   },
@@ -205,14 +212,16 @@
       "webStaticSites": "stapp-"
     },
     "abbrs": "[variables('$fxv#0')]",
-    "resourceToken": "[toLower(uniqueString(resourceGroup().id, parameters('environmentName'), parameters('location')))]",
+    "resourceToken": "[uniqueString(subscription().id, resourceGroup().id, parameters('location'), parameters('environmentName'))]",
     "shortToken": "[substring(variables('resourceToken'), 0, 8)]",
     "primaryDeploymentName": "[parameters('azureOpenAiDeployments')[0].name]",
     "rawOpenAIBaseName": "[toLower(format('ao{0}{1}', parameters('environmentName'), variables('shortToken')))]",
     "openAIAccountName": "[substring(variables('rawOpenAIBaseName'), 0, min(length(variables('rawOpenAIBaseName')), 30))]",
     "rawAcrName": "[toLower(format('{0}{1}{2}', variables('abbrs').containerRegistryRegistries, parameters('environmentName'), variables('shortToken')))]",
     "acrName": "[substring(variables('rawAcrName'), 0, min(length(variables('rawAcrName')), 40))]",
-    "keyVaultName": "[format('kv{0}{1}', take(parameters('environmentName'), 8), variables('shortToken'))]"
+    "keyVaultName": "[format('kv{0}{1}', take(parameters('environmentName'), 8), variables('shortToken'))]",
+    "extraSecrets": "[if(empty(parameters('braveSearchApiKey')), createArray(), createArray(createObject('name', 'brave-search-api-key', 'value', parameters('braveSearchApiKey'), 'contentType', 'text/plain')))]",
+    "braveEnvVars": "[if(empty(parameters('braveSearchApiKey')), createArray(), createArray(createObject('name', 'BRAVE_SEARCH_API_KEY', 'secretRef', 'brave-search-api-key')))]"
   },
   "resources": [
     {
@@ -273,13 +282,36 @@
       ]
     },
     {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2018-11-30",
+      "name": "[format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken'))]",
+      "location": "[parameters('location')]"
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceGroup().id, resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken'))), 'AcrPullMain')]",
+      "properties": {
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken'))), '2018-11-30').principalId]",
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken')))]"
+      ]
+    },
+    {
       "type": "Microsoft.Web/staticSites",
       "apiVersion": "2023-12-01",
       "name": "[format('{0}{1}-{2}', variables('abbrs').webStaticSites, parameters('environmentName'), variables('resourceToken'))]",
       "location": "Central US",
+      "tags": {
+        "azd-service-name": "web",
+        "azd-env-name": "[parameters('environmentName')]"
+      },
       "sku": {
-        "name": "[if(equals(parameters('environmentName'), 'prod'), 'Standard', 'Free')]",
-        "tier": "[if(equals(parameters('environmentName'), 'prod'), 'Standard', 'Free')]"
+        "name": "Standard",
+        "tier": "Standard"
       },
       "properties": {
         "stagingEnvironmentPolicy": "Enabled",
@@ -287,6 +319,18 @@
         "provider": "DevOps",
         "enterpriseGradeCdnStatus": "Disabled"
       }
+    },
+    {
+      "type": "Microsoft.Web/staticSites/linkedBackends",
+      "apiVersion": "2023-12-01",
+      "name": "[format('{0}/{1}', format('{0}{1}-{2}', variables('abbrs').webStaticSites, parameters('environmentName'), variables('resourceToken')), 'containerapp')]",
+      "properties": {
+        "backendResourceId": "[reference(resourceId('Microsoft.Resources/deployments', 'containerApp'), '2022-09-01').outputs.id.value]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'containerApp')]",
+        "[resourceId('Microsoft.Web/staticSites', format('{0}{1}-{2}', variables('abbrs').webStaticSites, parameters('environmentName'), variables('resourceToken')))]"
+      ]
     },
     {
       "type": "Microsoft.Resources/deployments",
@@ -5674,23 +5718,7 @@
             "value": false
           },
           "secrets": {
-            "value": [
-              {
-                "name": "azure-openai-endpoint",
-                "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName')), '2023-05-01').endpoint]",
-                "contentType": "text/plain"
-              },
-              {
-                "name": "azure-openai-model-id",
-                "value": "[variables('primaryDeploymentName')]",
-                "contentType": "text/plain"
-              },
-              {
-                "name": "applicationinsights-connection-string",
-                "value": "[reference(resourceId('Microsoft.Resources/deployments', 'applicationInsights'), '2022-09-01').outputs.connectionString.value]",
-                "contentType": "text/plain"
-              }
-            ]
+            "value": "[concat(createArray(createObject('name', 'azure-openai-endpoint', 'value', reference(resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName')), '2023-05-01').endpoint, 'contentType', 'text/plain'), createObject('name', 'azure-openai-model-id', 'value', variables('primaryDeploymentName'), 'contentType', 'text/plain'), createObject('name', 'applicationinsights-connection-string', 'value', reference(resourceId('Microsoft.Resources/deployments', 'applicationInsights'), '2022-09-01').outputs.connectionString.value, 'contentType', 'text/plain')), variables('extraSecrets'))]"
           }
         },
         "template": {
@@ -8638,7 +8666,7 @@
             "value": "[resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName'))]"
           },
           "containerImage": {
-            "value": "[format('{0}/microsoft-learn-ai-discovery/api:latest', reference(resourceId('Microsoft.Resources/deployments', 'containerRegistry'), '2022-09-01').outputs.loginServer.value)]"
+            "value": "mcr.microsoft.com/azuredocs/containerapps-helloworld:latest"
           },
           "containerPort": {
             "value": 8080
@@ -8649,39 +8677,26 @@
           "publicNetworkAccess": {
             "value": "[parameters('containerAppPublicNetworkAccess')]"
           },
-          "secrets": {
-            "value": []
+          "userAssignedIdentityResourceId": {
+            "value": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken')))]"
           },
+          "userAssignedIdentityPrincipalId": {
+            "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken'))), '2018-11-30').principalId]"
+          },
+          "secrets": "[if(empty(parameters('braveSearchApiKey')), createObject('value', createArray()), createObject('value', createArray(createObject('name', 'brave-search-api-key', 'keyVaultUrl', format('{0}secrets/brave-search-api-key', reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2022-09-01').outputs.uri.value), 'identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken')))))))]",
           "environmentVariables": {
-            "value": [
-              {
-                "name": "ASPNETCORE_ENVIRONMENT",
-                "value": "[if(equals(parameters('environmentName'), 'prod'), 'Production', 'Development')]"
-              },
-              {
-                "name": "ASPNETCORE_URLS",
-                "value": "http://+:8080"
-              },
-              {
-                "name": "AZURE_OPENAI_ENDPOINT",
-                "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName')), '2023-05-01').endpoint]"
-              },
-              {
-                "name": "AZURE_OPENAI_MODEL_ID",
-                "value": "[variables('primaryDeploymentName')]"
-              },
-              {
-                "name": "AZURE_OPENAI_DEPLOYMENTS",
-                "value": "[string(parameters('azureOpenAiDeployments'))]"
-              },
-              {
-                "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                "value": "[reference(resourceId('Microsoft.Resources/deployments', 'applicationInsights'), '2022-09-01').outputs.connectionString.value]"
-              }
-            ]
+            "value": "[concat(createArray(createObject('name', 'ASPNETCORE_ENVIRONMENT', 'value', if(equals(parameters('environmentName'), 'prod'), 'Production', 'Development')), createObject('name', 'ASPNETCORE_URLS', 'value', 'http://+:8080'), createObject('name', 'AzureOpenAI__Endpoint', 'value', reference(resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName')), '2023-05-01').endpoint), createObject('name', 'AzureOpenAI__ModelId', 'value', variables('primaryDeploymentName')), createObject('name', 'APPLICATIONINSIGHTS_CONNECTION_STRING', 'value', reference(resourceId('Microsoft.Resources/deployments', 'applicationInsights'), '2022-09-01').outputs.connectionString.value)), variables('braveEnvVars'))]"
           },
-          "scaleMinReplicas": "[if(equals(parameters('environmentName'), 'prod'), createObject('value', 1), createObject('value', 0))]",
-          "scaleMaxReplicas": "[if(equals(parameters('environmentName'), 'prod'), createObject('value', 10), createObject('value', 3))]"
+          "scaleMinReplicas": {
+            "value": 1
+          },
+          "scaleMaxReplicas": "[if(equals(parameters('environmentName'), 'prod'), createObject('value', 10), createObject('value', 3))]",
+          "tags": {
+            "value": {
+              "azd-service-name": "api",
+              "azd-env-name": "[parameters('environmentName')]"
+            }
+          }
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
@@ -8690,7 +8705,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.37.4.10188",
-              "templateHash": "9551189146668628144"
+              "templateHash": "14634353645327021580"
             }
           },
           "parameters": {
@@ -8785,6 +8800,25 @@
               "metadata": {
                 "description": "Maximum number of replicas"
               }
+            },
+            "tags": {
+              "type": "object",
+              "defaultValue": {},
+              "metadata": {
+                "description": "Tags to apply to the Container App resource"
+              }
+            },
+            "userAssignedIdentityResourceId": {
+              "type": "string",
+              "metadata": {
+                "description": "User-assigned managed identity resource ID to attach to the container app"
+              }
+            },
+            "userAssignedIdentityPrincipalId": {
+              "type": "string",
+              "metadata": {
+                "description": "Principal ID of the user-assigned managed identity (used for role assignments)"
+              }
             }
           },
           "resources": [
@@ -8793,8 +8827,12 @@
               "apiVersion": "2024-02-02-preview",
               "name": "[parameters('name')]",
               "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
               "identity": {
-                "type": "SystemAssigned"
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', parameters('userAssignedIdentityResourceId'))]": {}
+                }
               },
               "properties": {
                 "managedEnvironmentId": "[parameters('managedEnvironmentResourceId')]",
@@ -8806,7 +8844,7 @@
                   "registries": [
                     {
                       "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), '2023-11-01-preview').loginServer]",
-                      "identity": "system"
+                      "identity": "[parameters('userAssignedIdentityResourceId')]"
                     }
                   ]
                 },
@@ -8823,7 +8861,7 @@
                         {
                           "type": "Liveness",
                           "httpGet": {
-                            "path": "/health",
+                            "path": "/",
                             "port": "[parameters('containerPort')]",
                             "scheme": "HTTP"
                           },
@@ -8835,7 +8873,7 @@
                         {
                           "type": "Readiness",
                           "httpGet": {
-                            "path": "/health",
+                            "path": "/",
                             "port": "[parameters('containerPort')]",
                             "scheme": "HTTP"
                           },
@@ -8871,7 +8909,7 @@
               "scope": "[format('Microsoft.ContainerRegistry/registries/{0}', parameters('containerRegistryName'))]",
               "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), 'AcrPull')]",
               "properties": {
-                "principalId": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]",
+                "principalId": "[parameters('userAssignedIdentityPrincipalId')]",
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]",
                 "principalType": "ServicePrincipal"
               },
@@ -8885,7 +8923,7 @@
               "scope": "[format('Microsoft.CognitiveServices/accounts/{0}', last(split(parameters('azureOpenAIResourceId'), '/')))]",
               "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), parameters('azureOpenAIResourceId'), 'CognitiveServicesOpenAIUser')]",
               "properties": {
-                "principalId": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]",
+                "principalId": "[parameters('userAssignedIdentityPrincipalId')]",
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd')]",
                 "principalType": "ServicePrincipal"
               },
@@ -8899,7 +8937,7 @@
               "scope": "[format('Microsoft.KeyVault/vaults/{0}', parameters('keyVaultName'))]",
               "name": "[guid(resourceId('Microsoft.App/containerApps', parameters('name')), resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), 'KeyVaultSecretsUser')]",
               "properties": {
-                "principalId": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]",
+                "principalId": "[parameters('userAssignedIdentityPrincipalId')]",
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')]",
                 "principalType": "ServicePrincipal"
               },
@@ -8924,10 +8962,6 @@
             "uri": {
               "type": "string",
               "value": "[if(parameters('enableIngress'), format('https://{0}', reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview').configuration.ingress.fqdn), '')]"
-            },
-            "systemAssignedMIPrincipalId": {
-              "type": "string",
-              "value": "[reference(resourceId('Microsoft.App/containerApps', parameters('name')), '2024-02-02-preview', 'full').identity.principalId]"
             }
           }
         }
@@ -8937,7 +8971,8 @@
         "[resourceId('Microsoft.CognitiveServices/accounts', variables('openAIAccountName'))]",
         "[resourceId('Microsoft.App/managedEnvironments', format('{0}{1}-{2}', variables('abbrs').appManagedEnvironments, parameters('environmentName'), variables('resourceToken')))]",
         "[resourceId('Microsoft.Resources/deployments', 'containerRegistry')]",
-        "[resourceId('Microsoft.Resources/deployments', 'keyVault')]"
+        "[resourceId('Microsoft.Resources/deployments', 'keyVault')]",
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}{1}-{2}', variables('abbrs').managedIdentityUserAssignedIdentities, parameters('environmentName'), variables('resourceToken')))]"
       ]
     }
   ],
@@ -8953,6 +8988,10 @@
     "AZURE_RESOURCE_GROUP_NAME": {
       "type": "string",
       "value": "[resourceGroup().name]"
+    },
+    "RESOURCE_GROUP_ID": {
+      "type": "string",
+      "value": "[resourceGroup().id]"
     },
     "API_URI": {
       "type": "string",

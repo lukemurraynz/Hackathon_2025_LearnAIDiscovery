@@ -7,7 +7,7 @@ public sealed class LearningJourneyPlugin
 {
     [KernelFunction("create_learning_path")]
     [Description("Creates a personalized learning journey with accessibility and cultural considerations")]
-    public async Task<string> CreateLearningPathAsync(
+    public Task<string> CreateLearningPathAsync(
         [Description("Learning topic or technology")] string topic,
         [Description("Current skill level (beginner, intermediate, advanced)")] string currentLevel = "beginner",
         [Description("Target skill level to achieve")] string targetLevel = "advanced",
@@ -38,15 +38,15 @@ public sealed class LearningJourneyPlugin
             }
         };
 
-        return System.Text.Json.JsonSerializer.Serialize(learningPath, new System.Text.Json.JsonSerializerOptions 
-        { 
-            WriteIndented = true 
-        });
+        return Task.FromResult(System.Text.Json.JsonSerializer.Serialize(learningPath, new System.Text.Json.JsonSerializerOptions
+        {
+            WriteIndented = true
+        }));
     }
 
     [KernelFunction("optimize_for_learning_style")]
     [Description("Optimizes content recommendations based on specific learning preferences")]
-    public async Task<string> OptimizeForLearningStyleAsync(
+    public Task<string> OptimizeForLearningStyleAsync(
         [Description("Learning style preference")] string learningStyle,
         [Description("Content topic")] string topic,
         [Description("Content difficulty level")] string level = "intermediate"
@@ -80,10 +80,10 @@ public sealed class LearningJourneyPlugin
             }
         };
 
-        return System.Text.Json.JsonSerializer.Serialize(optimizedContent, new System.Text.Json.JsonSerializerOptions 
-        { 
-            WriteIndented = true 
-        });
+        return Task.FromResult(System.Text.Json.JsonSerializer.Serialize(optimizedContent, new System.Text.Json.JsonSerializerOptions
+        {
+            WriteIndented = true
+        }));
     }
 
     private static int CalculateDuration(string currentLevel, string targetLevel)
@@ -95,7 +95,7 @@ public sealed class LearningJourneyPlugin
 
     private static string[] GeneratePrerequisites(string topic, string currentLevel)
     {
-        return currentLevel == "beginner" 
+        return currentLevel == "beginner"
             ? new[] { "Basic computer literacy", "Understanding of fundamental concepts" }
             : new[] { $"Intermediate knowledge of {topic}", "Hands-on experience with related technologies" };
     }
@@ -135,13 +135,13 @@ public sealed class LearningJourneyPlugin
     private static string[] GenerateAccessibilityFeatures(string accessibilityNeeds)
     {
         var features = new List<string> { "Screen reader compatible content", "Keyboard navigation support" };
-        
+
         if (accessibilityNeeds.Contains("visual", StringComparison.OrdinalIgnoreCase))
             features.AddRange(new[] { "High contrast themes", "Scalable text", "Audio descriptions" });
-        
+
         if (accessibilityNeeds.Contains("motor", StringComparison.OrdinalIgnoreCase))
             features.AddRange(new[] { "Alternative input methods", "Extended time limits", "Simplified interactions" });
-        
+
         return features.ToArray();
     }
 

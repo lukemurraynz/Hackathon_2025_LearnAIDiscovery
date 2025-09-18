@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, Variants, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface LearnMascotProps {
   message?: string;
@@ -20,8 +20,6 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentMessage, setCurrentMessage] = useState(message);
-  const prefersReducedMotion = useReducedMotion();
-  const [isInteracting, setIsInteracting] = useState(false); // hover or focus
 
   // Contextual messages based on help context
   const contextualMessages = {
@@ -36,23 +34,22 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   }, [helpContext, message]);
 
   // Animation for Learn Mascot's appearance
-  const mascotVariants: Variants = {
-    hidden: { 
+  const mascotVariants = {
+    hidden: {
       scale: 0,
       rotate: -180,
       opacity: 0,
       y: 50
     },
-    visible: { 
+    visible: {
       scale: 1,
       rotate: 0,
       opacity: 1,
       y: 0,
       transition: {
-        type: 'spring',
+        type: "spring",
         stiffness: 260,
         damping: 20,
-        // spring transitions don't use duration typically; keep for lenience
         duration: 0.6
       }
     },
@@ -70,7 +67,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   // Bounce animation for attention
   const bounceVariants = {
     initial: { y: 0 },
-    animate: { 
+    animate: {
       y: [-5, 0, -5, 0],
       transition: {
         duration: 2,
@@ -200,8 +197,6 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
           animate={isAnimating ? "animate" : "initial"}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
-          onHoverStart={() => setIsInteracting(true)}
-          onHoverEnd={() => setIsInteracting(false)}
           role="button"
           tabIndex={0}
           aria-label="Microsoft Learn Mascot assistant - Click for help"
@@ -210,10 +205,8 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               handleMascotClick();
             }
           }}
-          onFocus={() => setIsInteracting(true)}
-          onBlur={() => setIsInteracting(false)}
         >
-          {/* Microsoft Learn Mascot body - Modern minimalist design */}
+          {/* Microsoft Learn Mascot body - White rectangular robot */}
           <div
             style={{
               position: 'relative',
@@ -224,369 +217,270 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               justifyContent: 'center'
             }}
           >
-            {/* Main body - clean white rounded rectangle */}
+            {/* Main body - rounded rectangle */}
             <div
               style={{
                 position: 'absolute',
-                left: '25%',
-                top: '35%',
-                width: '50%',
-                height: '50%',
-                background: 'linear-gradient(145deg, #ffffff, #f5f5f5)',
-                borderRadius: size === 'small' ? '12px' : size === 'medium' ? '15px' : '18px',
-                boxShadow: '0 6px 20px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.08)',
-                border: '1px solid #e8e8e8',
+                left: '15%',
+                top: '25%',
+                width: '70%',
+                height: '60%',
+                background: 'linear-gradient(145deg, #ffffff, #f8f8f8)',
+                borderRadius: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15), inset 0 1px 3px rgba(255,255,255,0.8)',
+                border: '2px solid #e1e1e1',
                 zIndex: 2
               }}
             />
-            
-            {/* LEFT ARM (waves on hover/focus) */}
-            <motion.div
-              aria-hidden
+
+            {/* Screen area - representing code/content */}
+            <div
               style={{
                 position: 'absolute',
-                left: '8%',
-                top: '50%',
-                width: '16%',
-                height: '10%',
-                transformOrigin: 'right center',
-                zIndex: 1
+                left: '22%',
+                top: '32%',
+                width: '56%',
+                height: '35%',
+                background: 'linear-gradient(135deg, #0078d4, #106ebe)',
+                borderRadius: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
+                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.2)',
+                border: '1px solid #005a9e',
+                zIndex: 3,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}
-              initial={{ rotate: -20 }}
-              animate={
-                prefersReducedMotion
-                  ? { rotate: -20 }
-                  : isInteracting
-                    ? { rotate: [-15, -40, -15] }
-                    : { rotate: -20 }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : isInteracting
-                    ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
-                    : { duration: 0.2 }
-              }
             >
-              {/* upper arm line */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: '50%',
-                  width: '100%',
-                  height: '3px',
-                  background: 'linear-gradient(to right, #666666, #888888)',
-                  borderRadius: '2px',
-                  transform: 'translateY(-50%)'
-                }}
-              />
-              {/* hand (waving) */}
-              <motion.div
-                style={{
-                  position: 'absolute',
-                  right: '-3%',
-                  top: '50%',
-                  width: '10%',
-                  height: '10%',
-                  background: 'radial-gradient(circle at 30% 30%, #9aa0a6, #6b7280)',
-                  borderRadius: '50%',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.25)'
-                }}
-                initial={{ rotate: 0 }}
-                animate={
-                  prefersReducedMotion
-                    ? { rotate: 0 }
-                    : isInteracting
-                      ? { rotate: [0, 20, 0, -10, 0] }
-                      : { rotate: 0 }
-                }
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : isInteracting
-                      ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 0.1 }
-                      : { duration: 0.2 }
-                }
-              />
-            </motion.div>
-            <div
-              style={{
-                position: 'absolute',
-                right: '8%',
-                top: '50%',
-                width: '15%',
-                height: '3px',
-                background: 'linear-gradient(to left, #666666, #888888)',
-                borderRadius: '2px',
-                transform: 'rotate(20deg)',
-                transformOrigin: 'left center',
-                zIndex: 1
-              }}
-            />
+              {/* Code lines representation */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                <div style={{
+                  width: size === 'small' ? '16px' : size === 'medium' ? '20px' : '24px',
+                  height: '2px',
+                  background: 'rgba(255,255,255,0.8)',
+                  borderRadius: '1px'
+                }} />
+                <div style={{
+                  width: size === 'small' ? '12px' : size === 'medium' ? '15px' : '18px',
+                  height: '2px',
+                  background: 'rgba(255,255,255,0.6)',
+                  borderRadius: '1px'
+                }} />
+                <div style={{
+                  width: size === 'small' ? '14px' : size === 'medium' ? '18px' : '22px',
+                  height: '2px',
+                  background: 'rgba(255,255,255,0.8)',
+                  borderRadius: '1px'
+                }} />
+              </div>
+            </div>
 
-            {/* Legs - simple gray sticks */}
+            {/* Gray accent bands */}
             <div
               style={{
                 position: 'absolute',
-                left: '35%',
-                top: '82%',
-                width: '3px',
-                height: '12%',
-                background: 'linear-gradient(to bottom, #666666, #888888)',
-                borderRadius: '2px',
-                zIndex: 1
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                right: '35%',
-                top: '82%',
-                width: '3px',
-                height: '12%',
-                background: 'linear-gradient(to bottom, #666666, #888888)',
-                borderRadius: '2px',
-                zIndex: 1
-              }}
-            />
-
-            {/* Feet - small blue/teal blocks */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '30%',
-                bottom: '3%',
-                width: '8%',
-                height: '6%',
-                background: 'linear-gradient(135deg, #00BCF2, #0078d4)',
-                borderRadius: '3px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                zIndex: 2
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                right: '30%',
-                bottom: '3%',
-                width: '8%',
-                height: '6%',
-                background: 'linear-gradient(135deg, #00BCF2, #0078d4)',
-                borderRadius: '3px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                zIndex: 2
-              }}
-            />
-
-            {/* Messenger bag strap (goes across body from left shoulder to right side) */}
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                left: '20%',
-                top: '35%',
-                width: '60%',
-                height: '3px',
-                background: 'linear-gradient(to right, #654321, #3D2914, #654321)',
-                borderRadius: '2px',
-                transform: 'rotate(12deg)',
-                transformOrigin: 'left center',
-                zIndex: 1
-              }}
-            />
-            
-            {/* Brown messenger bag (positioned on right side behind arm) */}
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                right: '2%',
-                top: '50%',
-                width: '18%',
-                height: '25%',
-                background: 'linear-gradient(135deg, #8B4513, #A0522D)',
-                borderRadius: '6px 6px 8px 8px',
-                boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-                border: '1px solid #654321',
-                transform: 'rotate(5deg)',
-                transformOrigin: 'center',
-                zIndex: 1
-              }}
-            />
-            
-            {/* Messenger bag flap */}
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                right: '4%',
-                top: '52%',
-                width: '14%',
-                height: '10%',
-                background: 'linear-gradient(135deg, #A0522D, #8B4513)',
-                borderRadius: '4px 4px 0 0',
-                border: '1px solid #654321',
-                transform: 'rotate(5deg)',
-                zIndex: 2
-              }}
-            />
-            
-            {/* Bag buckle/clasp */}
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                right: '8%',
-                top: '58%',
-                width: '4%',
-                height: '3%',
-                background: 'linear-gradient(135deg, #DAA520, #B8860B)',
-                borderRadius: '1px',
-                border: '1px solid #8B7355',
-                transform: 'rotate(5deg)',
+                left: '15%',
+                top: '71%',
+                width: '70%',
+                height: '8%',
+                background: 'linear-gradient(to right, #e0e0e0, #d0d0d0)',
+                borderRadius: size === 'small' ? '2px' : size === 'medium' ? '3px' : '4px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)',
                 zIndex: 3
               }}
             />
-            
-            {/* Connection point where strap meets bag */}
+
             <div
-              aria-hidden
               style={{
                 position: 'absolute',
-                right: '18%',
-                top: '48%',
-                width: '4px',
-                height: '4px',
-                background: '#3D2914',
-                borderRadius: '50%',
+                left: '15%',
+                top: '81%',
+                width: '70%',
+                height: '6%',
+                background: 'linear-gradient(to right, #d5d5d5, #c5c5c5)',
+                borderRadius: size === 'small' ? '2px' : size === 'medium' ? '3px' : '4px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)',
+                zIndex: 3
+              }}
+            />
+
+            {/* Side connectors/ports */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '8%',
+                top: '45%',
+                width: '8%',
+                height: '12%',
+                background: 'linear-gradient(to right, #d0d0d0, #c0c0c0)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
                 zIndex: 2
               }}
             />
-            {/* Left hand waving animation - no longer holding pen, replaced with messenger bag on right */}
-          </div>
-          
-          {/* Round glasses - key feature of the new design */}
-          <div 
-            style={{ 
-              position: 'absolute',
-              top: '15%',
-              left: '25%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: size === 'small' ? '2px' : size === 'medium' ? '3px' : '4px',
-              zIndex: 10
-            }}
-          >
-            {/* Left lens */}
-            <div
-              style={{
-                width: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
-                height: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
-                background: 'rgba(255,255,255,0.1)',
-                borderRadius: '50%',
-                border: '3px solid #00A86B',
-                position: 'relative',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-              }}
-            >
-              {/* Eye inside glasses */}
-              <div
-                style={{
-                  width: size === 'small' ? '6px' : size === 'medium' ? '7px' : '8px',
-                  height: size === 'small' ? '6px' : size === 'medium' ? '7px' : '8px',
-                  background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
-                  borderRadius: '50%',
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none',
-                  transition: 'all 0.3s ease'
-                }}
-              />
-              {/* Eye shine */}
-              <div
-                style={{
-                  width: '2px',
-                  height: '2px',
-                  background: 'white',
-                  borderRadius: '50%',
-                  position: 'absolute',
-                  top: '35%',
-                  left: '40%',
-                  opacity: 0.9
-                }}
-              />
-            </div>
 
-            {/* Glasses bridge */}
             <div
               style={{
-                width: size === 'small' ? '4px' : size === 'medium' ? '5px' : '6px',
-                height: '2px',
-                background: '#00A86B',
-                borderRadius: '1px'
+                position: 'absolute',
+                right: '8%',
+                top: '45%',
+                width: '8%',
+                height: '12%',
+                background: 'linear-gradient(to left, #d0d0d0, #c0c0c0)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                zIndex: 2
               }}
             />
 
-            {/* Right lens */}
+            {/* Highlight accents for 3D effect */}
+            <div
+              style={{
+                position: 'absolute',
+                left: '17%',
+                top: '27%',
+                width: '3px',
+                height: '25%',
+                background: 'linear-gradient(to bottom, rgba(255,255,255,0.8), transparent)',
+                borderRadius: '2px',
+                zIndex: 4
+              }}
+            />
+
+            <div
+              style={{
+                position: 'absolute',
+                left: '17%',
+                top: '27%',
+                width: '25%',
+                height: '3px',
+                background: 'linear-gradient(to right, rgba(255,255,255,0.8), transparent)',
+                borderRadius: '2px',
+                zIndex: 4
+              }}
+            />
+          </div>
+
+          {/* Large googly eyes - signature feature */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '8%',
+              left: '20%',
+              display: 'flex',
+              gap: size === 'small' ? '6px' : size === 'medium' ? '8px' : '10px',
+              zIndex: 10
+            }}
+          >
             <div
               style={{
                 width: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
                 height: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
-                background: 'rgba(255,255,255,0.1)',
+                background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
                 borderRadius: '50%',
-                border: '3px solid #00A86B',
+                border: '3px solid #2c2c2c',
                 position: 'relative',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.6)'
               }}
             >
-              {/* Eye inside glasses */}
               <div
                 style={{
-                  width: size === 'small' ? '6px' : size === 'medium' ? '7px' : '8px',
-                  height: size === 'small' ? '6px' : size === 'medium' ? '7px' : '8px',
+                  width: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
+                  height: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
                   background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
+                  top: '25%',
+                  left: '25%',
                   animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none',
                   transition: 'all 0.3s ease'
                 }}
               />
-              {/* Eye shine */}
+              {/* Eye shine/highlight */}
               <div
                 style={{
-                  width: '2px',
-                  height: '2px',
+                  width: '4px',
+                  height: '4px',
                   background: 'white',
                   borderRadius: '50%',
                   position: 'absolute',
-                  top: '35%',
-                  left: '40%',
+                  top: '20%',
+                  left: '20%',
+                  opacity: 0.9
+                }}
+              />
+            </div>
+            <div
+              style={{
+                width: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
+                height: size === 'small' ? '14px' : size === 'medium' ? '16px' : '18px',
+                background: 'radial-gradient(circle at 30% 30%, #ffffff, #f8f8f8)',
+                borderRadius: '50%',
+                border: '3px solid #2c2c2c',
+                position: 'relative',
+                boxShadow: '0 3px 6px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.6)'
+              }}
+            >
+              <div
+                style={{
+                  width: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
+                  height: size === 'small' ? '7px' : size === 'medium' ? '8px' : '9px',
+                  background: 'radial-gradient(circle at 30% 30%, #1a1a1a, #000000)',
+                  borderRadius: '50%',
+                  position: 'absolute',
+                  top: '25%',
+                  left: '25%',
+                  animation: isAnimating ? 'eyeMove 0.5s ease-in-out' : 'none',
+                  transition: 'all 0.3s ease'
+                }}
+              />
+              {/* Eye shine/highlight */}
+              <div
+                style={{
+                  width: '4px',
+                  height: '4px',
+                  background: 'white',
+                  borderRadius: '50%',
+                  position: 'absolute',
+                  top: '20%',
+                  left: '20%',
                   opacity: 0.9
                 }}
               />
             </div>
           </div>
 
-          {/* Simple smile */}
+          {/* Eyebrows for friendly expression */}
           <div
             style={{
               position: 'absolute',
-              top: '55%',
-              left: '47%',
-              width: size === 'small' ? '6px' : size === 'medium' ? '8px' : '10px',
-              height: size === 'small' ? '3px' : size === 'medium' ? '4px' : '5px',
-              border: '2px solid #666666',
-              borderTop: 'none',
-              borderRadius: '0 0 50px 50px',
-              zIndex: 5
+              top: '3%',
+              left: '18%',
+              display: 'flex',
+              gap: size === 'small' ? '8px' : size === 'medium' ? '10px' : '12px',
+              zIndex: 10
             }}
-          />
+          >
+            <div
+              style={{
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                height: '3px',
+                background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
+                borderRadius: '2px',
+                transform: 'rotate(-15deg)',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
+              }}
+            />
+            <div
+              style={{
+                width: size === 'small' ? '10px' : size === 'medium' ? '12px' : '14px',
+                height: '3px',
+                background: 'linear-gradient(to right, #4a4a4a, #2c2c2c)',
+                borderRadius: '2px',
+                transform: 'rotate(15deg)',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
+              }}
+            />
+          </div>
         </motion.div>
       </motion.div>
     </AnimatePresence>

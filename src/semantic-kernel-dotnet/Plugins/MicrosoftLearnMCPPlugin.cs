@@ -26,15 +26,15 @@ public class MicrosoftLearnMCPPlugin
     }
 
     [KernelFunction("search_microsoft_docs")]
-    [Description("Searches official Microsoft Learn documentation (returns English content for LLM translation)")]
+    [Description("Searches official Microsoft Learn documentation with language preference support")]
     public async Task<string> SearchMicrosoftDocsAsync(
         [Description("Search query")] string query,
         [Description("Max results")] int maxResults = 5,
-        [Description("Language hint (not used by MCP, used by LLM for translation)")] string locale = "en-us")
+        [Description("Language locale for localized content (e.g., en-us, es-es, fr-fr)")] string locale = "en-us")
     {
         try
         {
-            _logger.LogInformation("Searching Microsoft Learn for '{Query}' (will return English content)", query);
+            _logger.LogInformation("Searching Microsoft Learn for '{Query}' with locale '{Locale}'", query, locale);
 
             var request = new
             {
@@ -47,8 +47,8 @@ public class MicrosoftLearnMCPPlugin
                     arguments = new
                     {
                         query = query,
-                        maxResults = maxResults
-                        // Always use English from MCP - let LLM handle translation
+                        maxResults = maxResults,
+                        locale = locale  // Include locale for better localized content discovery
                     }
                 }
             };
@@ -66,7 +66,11 @@ public class MicrosoftLearnMCPPlugin
             httpRequest.Headers.Accept.ParseAdd("application/json");
             httpRequest.Headers.Accept.ParseAdd("text/event-stream");
             httpRequest.Headers.Add("User-Agent", "SemanticKernel-ContentDiscovery/1.0");
-            // Remove Accept-Language header - always get English content
+            // Include locale-aware headers if supported by the MCP server
+            if (!string.IsNullOrEmpty(locale) && locale != "en-us")
+            {
+                httpRequest.Headers.AcceptLanguage.ParseAdd(locale.Replace("-", ","));
+            }
 
             var response = await _httpClient.SendAsync(httpRequest);
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -182,12 +186,12 @@ public class MicrosoftLearnMCPPlugin
     }
 
     [KernelFunction("search_microsoft_docs_phase_specific")]
-    [Description("Searches Microsoft Learn documentation for specific learning phase (returns English content for LLM translation)")]
+    [Description("Searches Microsoft Learn documentation for specific learning phase and prepares content for potential translation")]
     public async Task<string> SearchMicrosoftDocsPhaseSpecificAsync(
         [Description("Search query")] string query,
         [Description("Learning phase (Foundation, Skill Building, Mastery)")] string phase,
         [Description("Max results")] int maxResults = 5,
-        [Description("Language hint (not used by MCP, used by LLM for translation)")] string locale = "en-us")
+        [Description("Target language for LLM translation (content from MCP will be in English)")] string targetLanguage = "en")
     {
         // Enhance query with phase-specific terms for better content targeting
         var phaseTerms = phase.ToLowerInvariant() switch
@@ -200,20 +204,71 @@ public class MicrosoftLearnMCPPlugin
 
         var enhancedQuery = $"{query} {phaseTerms}";
 
-        _logger.LogInformation("Phase-specific search for '{Query}' enhanced to '{EnhancedQuery}' for phase '{Phase}' (English content will be returned)",
-            query, enhancedQuery, phase);
+        _logger.LogInformation("Phase-specific search for '{Query}' enhanced to '{EnhancedQuery}' for phase '{Phase}' (English content returned for potential translation to {TargetLanguage})",
+            query, enhancedQuery, phase, targetLanguage);
 
-        return await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, locale);
+        // Always search in English locale but pass locale hint for LLM context
+        var result = await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, "en-us");
+
+        // If target language is not English, enhance the result with translation metadata
+        if (targetLanguage != "en" && !string.IsNullOrWhiteSpace(result))
+        {
+            try
+            {
+                var resultData = JsonSerializer.Deserialize<JsonElement>(result);
+                var enhancedResult = new
+                {
+                    originalResult = resultData,
+                    translationContext = new
+                    {
+                        targetLanguage = targetLanguage,
+                        phase = phase,
+                        requiresTranslation = true,
+                        instructions = $"Content returned in English. LLM should translate titles and descriptions to {GetLanguageName(targetLanguage)} while preserving URLs and technical terms."
+                    }
+                };
+
+                return JsonSerializer.Serialize(enhancedResult, _jsonOptions);
+            }
+            catch (JsonException)
+            {
+                // If parsing fails, return original result
+                return result;
+            }
+        }
+
+        return result;
+    }
+
+    private static string GetLanguageName(string languageCode)
+    {
+        return languageCode.ToLowerInvariant() switch
+        {
+            "es" => "Spanish",
+            "fr" => "French",
+            "de" => "German",
+            "ja" => "Japanese",
+            "pt" => "Portuguese",
+            "zh" => "Chinese (Simplified)",
+            "hi" => "Hindi",
+            "ar" => "Arabic",
+            "it" => "Italian",
+            "nl" => "Dutch",
+            "pl" => "Polish",
+            "ru" => "Russian",
+            "ko" => "Korean",
+            _ => "English"
+        };
     }
 
     [KernelFunction("search_microsoft_docs_learning_style")]
-    [Description("Searches Microsoft Learn documentation optimized for specific learning styles")]
+    [Description("Searches Microsoft Learn documentation optimized for specific learning styles with translation support")]
     public async Task<string> SearchMicrosoftDocsLearningStyleAsync(
         [Description("Search query")] string query,
         [Description("Learning style (visual, auditory, kinesthetic, reading)")] string learningStyle,
         [Description("Learning phase (Foundation, Skill Building, Mastery)")] string phase = "",
         [Description("Max results")] int maxResults = 8,
-        [Description("Language hint (not used by MCP, used by LLM for translation)")] string locale = "en-us")
+        [Description("Target language for LLM translation (content from MCP will be in English)")] string targetLanguage = "en")
     {
         // Enhance query with learning style-specific terms
         var styleTerms = learningStyle.ToLowerInvariant() switch
@@ -236,9 +291,40 @@ public class MicrosoftLearnMCPPlugin
 
         var enhancedQuery = $"{query} {styleTerms} {phaseTerms}".Trim();
 
-        _logger.LogInformation("Learning style search for '{Query}' enhanced to '{EnhancedQuery}' for style '{LearningStyle}' and phase '{Phase}'",
-            query, enhancedQuery, learningStyle, phase);
+        _logger.LogInformation("Learning style search for '{Query}' enhanced to '{EnhancedQuery}' for style '{LearningStyle}' and phase '{Phase}' (English content returned for potential translation to {TargetLanguage})",
+            query, enhancedQuery, learningStyle, phase, targetLanguage);
 
-        return await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, locale);
+        // Always search in English but provide translation context
+        var result = await SearchMicrosoftDocsAsync(enhancedQuery, maxResults, "en-us");
+
+        // If target language is not English, enhance the result with translation metadata
+        if (targetLanguage != "en" && !string.IsNullOrWhiteSpace(result))
+        {
+            try
+            {
+                var resultData = JsonSerializer.Deserialize<JsonElement>(result);
+                var enhancedResult = new
+                {
+                    originalResult = resultData,
+                    translationContext = new
+                    {
+                        targetLanguage = targetLanguage,
+                        learningStyle = learningStyle,
+                        phase = phase,
+                        requiresTranslation = true,
+                        instructions = $"Content returned in English. LLM should translate titles and descriptions to {GetLanguageName(targetLanguage)} while preserving URLs, technical terms, and maintaining learning style focus on {learningStyle}."
+                    }
+                };
+
+                return JsonSerializer.Serialize(enhancedResult, _jsonOptions);
+            }
+            catch (JsonException)
+            {
+                // If parsing fails, return original result
+                return result;
+            }
+        }
+
+        return result;
     }
 }

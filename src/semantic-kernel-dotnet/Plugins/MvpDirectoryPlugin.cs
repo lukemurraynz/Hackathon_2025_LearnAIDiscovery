@@ -174,7 +174,7 @@ public sealed class MvpDirectoryPlugin
             }
 
             var enhancedContent = new List<object>();
-            var mvpName = mvpProfile.TryGetProperty("Name", out var nameProp) ? nameProp.GetString() : "";
+            var mvpName = mvpProfile.TryGetProperty("Name", out var nameProp) ? nameProp.GetString() ?? "Unknown MVP" : "Unknown MVP";
 
             if (mvpProfile.TryGetProperty("Links", out var linksProp) && linksProp.ValueKind == JsonValueKind.Array)
             {
@@ -191,17 +191,17 @@ public sealed class MvpDirectoryPlugin
                     {
                         case "blog":
                         case "website":
-                            var blogContent = await DiscoverBlogContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            var blogContent = await DiscoverBlogContentAsync(url, topicFilter, mvpName ?? "Unknown MVP", maxItems / 3);
                             enhancedContent.AddRange(blogContent);
                             break;
 
                         case "youtube":
-                            var videoContent = await DiscoverYouTubeContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            var videoContent = await DiscoverYouTubeContentAsync(url, topicFilter, mvpName ?? "Unknown MVP", maxItems / 3);
                             enhancedContent.AddRange(videoContent);
                             break;
 
                         case "github":
-                            var codeContent = await DiscoverGitHubContentAsync(url, topicFilter, mvpName, maxItems / 3);
+                            var codeContent = await DiscoverGitHubContentAsync(url, topicFilter, mvpName ?? "Unknown MVP", maxItems / 3);
                             enhancedContent.AddRange(codeContent);
                             break;
                     }
@@ -211,18 +211,18 @@ public sealed class MvpDirectoryPlugin
             // If no enhanced content found, do a broader web search
             if (enhancedContent.Count == 0 && !string.IsNullOrEmpty(mvpName))
             {
-                var searchQuery = string.IsNullOrEmpty(topicFilter) 
+                var searchQuery = string.IsNullOrEmpty(topicFilter)
                     ? $"{mvpName} Microsoft tutorials articles"
                     : $"{mvpName} {topicFilter} Microsoft tutorials articles";
-                
+
                 var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
                 var webContent = ExtractEnhancedContentFromBraveSearch(braveResults, mvpName, topicFilter);
                 enhancedContent.AddRange(webContent);
             }
 
-            return JsonSerializer.Serialize(new 
-            { 
-                Success = true, 
+            return JsonSerializer.Serialize(new
+            {
+                Success = true,
                 MvpName = mvpName,
                 TopicFilter = topicFilter,
                 ContentCount = enhancedContent.Count,
@@ -248,7 +248,7 @@ public sealed class MvpDirectoryPlugin
 
             var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
             using var doc = JsonDocument.Parse(braveResults);
-            
+
             if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
             {
                 foreach (var result in results.EnumerateArray().Take(maxItems))
@@ -265,7 +265,7 @@ public sealed class MvpDirectoryPlugin
                             Platform = "Blog",
                             Title = CleanHtmlFromText(title),
                             Url = url,
-                            Description = CleanHtmlFromText(description),
+                            Description = CleanHtmlFromText(description ?? string.Empty),
                             Author = mvpName,
                             RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
                         });
@@ -292,7 +292,7 @@ public sealed class MvpDirectoryPlugin
 
             var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
             using var doc = JsonDocument.Parse(braveResults);
-            
+
             if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
             {
                 foreach (var result in results.EnumerateArray().Take(maxItems))
@@ -309,7 +309,7 @@ public sealed class MvpDirectoryPlugin
                             Platform = "YouTube",
                             Title = CleanHtmlFromText(title),
                             Url = url,
-                            Description = CleanHtmlFromText(description),
+                            Description = CleanHtmlFromText(description ?? string.Empty),
                             Author = mvpName,
                             AccessibilityFeatures = new[] { "Video Content", "May Have Captions" },
                             RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
@@ -337,7 +337,7 @@ public sealed class MvpDirectoryPlugin
 
             var braveResults = await _brave.WebSearchAsync(searchQuery, maxItems, "us", "moderate");
             using var doc = JsonDocument.Parse(braveResults);
-            
+
             if (doc.RootElement.TryGetProperty("Results", out var results) && results.ValueKind == JsonValueKind.Array)
             {
                 foreach (var result in results.EnumerateArray().Take(maxItems))
@@ -354,7 +354,7 @@ public sealed class MvpDirectoryPlugin
                             Platform = "GitHub",
                             Title = CleanHtmlFromText(title),
                             Url = url,
-                            Description = CleanHtmlFromText(description),
+                            Description = CleanHtmlFromText(description ?? string.Empty),
                             Author = mvpName,
                             AccessibilityFeatures = new[] { "Code Repository", "Text-Based" },
                             RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
@@ -395,7 +395,7 @@ public sealed class MvpDirectoryPlugin
                             Platform = platform,
                             Title = CleanHtmlFromText(title),
                             Url = url,
-                            Description = CleanHtmlFromText(description),
+                            Description = CleanHtmlFromText(description ?? string.Empty),
                             Author = mvpName,
                             RelevanceScore = CalculateRelevanceScore(title + " " + description, topicFilter)
                         });
@@ -413,10 +413,10 @@ public sealed class MvpDirectoryPlugin
     private static string CleanHtmlFromText(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        
+
         // Remove HTML tags
         text = Regex.Replace(text, "<[^>]*>", "");
-        
+
         // Decode common HTML entities manually
         text = text.Replace("&amp;", "&")
                   .Replace("&lt;", "<")
@@ -424,20 +424,20 @@ public sealed class MvpDirectoryPlugin
                   .Replace("&quot;", "\"")
                   .Replace("&#39;", "'")
                   .Replace("&nbsp;", " ");
-        
+
         // Clean up multiple spaces and trim
         text = Regex.Replace(text, @"\s+", " ").Trim();
-        
+
         return text;
     }
 
     private static int CalculateRelevanceScore(string content, string topicFilter)
     {
         if (string.IsNullOrEmpty(topicFilter)) return 50;
-        
+
         var contentLower = content.ToLowerInvariant();
         var filterWords = topicFilter.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        
+
         var matches = filterWords.Count(word => contentLower.Contains(word));
         return Math.Min(100, 30 + (matches * 20));
     }

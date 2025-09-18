@@ -283,12 +283,24 @@ public static class PromptTemplateService
     prompt.AppendLine($"   - '{sanitizedTopic} advanced best practices' for Mastery phase");
     prompt.AppendLine("2. Include actual URLs from MCP search results in your sources array");
     prompt.AppendLine("3. Base learning objectives and content types on the actual resources found");
-    prompt.AppendLine($"4. CRITICAL LANGUAGE REQUIREMENT: If language is '{SanitizeInput(language)}' (not English), ALL TEXT in the response MUST be written in {GetLanguageName(SanitizeInput(language))}. This includes:");
-    prompt.AppendLine("   - All phase names, descriptions, and objectives");
-    prompt.AppendLine("   - All learning content descriptions");
-    prompt.AppendLine("   - All assessment methods and instructions");
-    prompt.AppendLine("   - Technical terms must be translated appropriately");
-    prompt.AppendLine("   - Do NOT mix languages - use only the target language");
+    prompt.AppendLine("4. CRITICAL MULTILINGUAL AND CONTENT TRANSLATION REQUIREMENTS:");
+    prompt.AppendLine("   - Microsoft Learn MCP returns content in English - you MUST translate all content to {GetLanguageName(SanitizeInput(language))}");
+    prompt.AppendLine($"   - MANDATORY: If language is '{SanitizeInput(language)}' and it is NOT 'en', then EVERY SINGLE WORD in the response MUST be written in {GetLanguageName(SanitizeInput(language))}");
+    prompt.AppendLine("   - Translate ALL content source titles and descriptions from MCP results while preserving URLs exactly");
+    prompt.AppendLine("   - All phase names must be translated (Foundation, Skill Building, Mastery)");
+    prompt.AppendLine("   - All learning objectives, descriptions, assessment methods, prerequisites, and next steps must be in target language");
+    prompt.AppendLine("   - Keep technical product names unchanged (Microsoft, Azure, Teams, Power Platform, etc.)");
+    prompt.AppendLine("   - Keep all URLs exactly as returned from Microsoft Learn MCP");
+    prompt.AppendLine($"   - Use natural, educational terminology appropriate for {GetLanguageName(SanitizeInput(language))} speakers");
+    prompt.AppendLine("   - If unsure of translation, use descriptive phrases in the target language");
+    prompt.AppendLine();
+
+    // Add language-specific instructions if not English
+    if (SanitizeInput(language) != "en")
+    {
+      prompt.AppendLine($"LANGUAGE-SPECIFIC TRANSLATION GUIDELINES for {SanitizeInput(language).ToUpperInvariant()}:");
+      prompt.AppendLine(GetLanguageSpecificInstructions(SanitizeInput(language)));
+    }
     prompt.AppendLine();
     prompt.AppendLine("Base your learning journey on actual available resources, not hypothetical content.");
     prompt.AppendLine();
@@ -619,7 +631,7 @@ public static class PromptTemplateService
     return languageCode?.ToLowerInvariant() switch
     {
       "en" => "English",
-      "es" => "Spanish", 
+      "es" => "Spanish",
       "fr" => "French",
       "de" => "German",
       "ja" => "Japanese",
@@ -633,6 +645,70 @@ public static class PromptTemplateService
       "ru" => "Russian",
       "pl" => "Polish",
       _ => "English"
+    };
+  }
+
+  /// <summary>
+  /// Gets language-specific translation guidelines for the LLM
+  /// </summary>
+  private static string GetLanguageSpecificInstructions(string languageCode)
+  {
+    return languageCode?.ToLowerInvariant() switch
+    {
+      "es" => @"   - Use formal 'usted' for educational content
+   - Translate 'Foundation' as 'Fundamentos', 'Skill Building' as 'Desarrollo de Habilidades', 'Mastery' as 'Dominio'
+   - Use Latin American business scenarios when possible
+   - Translate technical concepts using established Spanish IT terminology",
+
+      "fr" => @"   - Use formal register appropriate for professional learning
+   - Translate 'Foundation' as 'Fondamentaux', 'Skill Building' as 'Développement des Compétences', 'Mastery' as 'Maîtrise'
+   - Include European business context references
+   - Use Canadian French conventions where appropriate",
+
+      "de" => @"   - Use formal 'Sie' form for educational content
+   - Translate 'Foundation' as 'Grundlagen', 'Skill Building' as 'Kompetenzaufbau', 'Mastery' as 'Meisterschaft'
+   - Use German technical terminology where appropriate
+   - Follow German capitalization rules for compound technical terms",
+
+      "ja" => @"   - Use polite keigo form appropriate for business learning
+   - Translate 'Foundation' as '基礎', 'Skill Building' as 'スキル構築', 'Mastery' as '習得'
+   - Consider Japanese business practices and hierarchies
+   - Use appropriate katakana for foreign technical terms",
+
+      "zh" => @"   - Use Simplified Chinese characters
+   - Translate 'Foundation' as '基础', 'Skill Building' as '技能建设', 'Mastery' as '精通'
+   - Consider Chinese business culture and practices
+   - Use established Chinese technical terminology",
+
+      "pt" => @"   - Use Brazilian Portuguese conventions
+   - Translate 'Foundation' as 'Fundamentos', 'Skill Building' as 'Desenvolvimento de Habilidades', 'Mastery' as 'Domínio'
+   - Include Brazilian business context references
+   - Use gender-neutral language where possible",
+
+      "hi" => @"   - Use formal Hindi appropriate for professional education
+   - Mix appropriate English technical terms with Hindi explanations
+   - Consider Indian business practices and cultural context
+   - Use Devanagari script correctly for technical terms",
+
+      "ar" => @"   - Use Modern Standard Arabic for professional content
+   - Right-to-left text formatting considerations
+   - Consider Middle Eastern business practices
+   - Use appropriate Arabic technical terminology",
+
+      "ko" => @"   - Use formal Korean appropriate for business education
+   - Consider Korean business hierarchy and cultural norms
+   - Use appropriate honorifics in educational context
+   - Mix Korean and English technical terms appropriately",
+
+      "it" => @"   - Use formal Italian appropriate for professional learning
+   - Consider Italian business culture and practices
+   - Use established Italian technical terminology
+   - Follow Italian conventions for educational content",
+
+      _ => @"   - Use natural, professional language appropriate for educational content
+   - Translate technical concepts using established terminology in the target language
+   - Consider cultural context and business practices
+   - Maintain formal but accessible tone"
     };
   }
 }

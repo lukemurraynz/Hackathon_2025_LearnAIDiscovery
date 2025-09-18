@@ -97,7 +97,7 @@ public sealed class ContentDiscoveryKernelService
                 if (response.Sources.Count == 0)
                 {
                     var braveJson = await _bravePlugin.WebSearchAsync(request.Message, 5, ToCountry(language), "moderate");
-                    response.Sources = ExtractSourcesFromBraveSearch(braveJson);
+                    response.Sources = ExtractSourcesFromBraveSearch(braveJson, "", request.Message);
                 }
 
                 // Apply language-based filtering and ranking to all sources
@@ -107,7 +107,7 @@ public sealed class ContentDiscoveryKernelService
             {
                 // Deterministic fallback without LLM: use Brave web search directly and summarize
                 var braveJson = await _bravePlugin.WebSearchAsync(request.Message, 5, ToCountry(language), "moderate");
-                sources = ExtractSourcesFromBraveSearch(braveJson);
+                sources = ExtractSourcesFromBraveSearch(braveJson, "", request.Message);
 
                 // Apply language-based filtering and ranking
                 sources = FilterAndRankByLanguage(sources, language);
@@ -179,7 +179,7 @@ public sealed class ContentDiscoveryKernelService
                     var ytItems = await HarvestYouTubeAsync(link.Url, 8);
                     sources.AddRange(ytItems);
                     harvested = ytItems.Count > 0;
-                    
+
                     // Enhanced YouTube discovery - search for additional content from this MVP
                     if (!string.IsNullOrWhiteSpace(productFilter))
                     {
@@ -250,32 +250,32 @@ public sealed class ContentDiscoveryKernelService
             {
                 var enhancedContentJson = await _mvpPlugin.GetEnhancedMvpContentAsync(mvpJson, productFilter, 15);
                 using var enhancedDoc = JsonDocument.Parse(enhancedContentJson);
-                
-                if (enhancedDoc.RootElement.TryGetProperty("Success", out var successProp) && 
+
+                if (enhancedDoc.RootElement.TryGetProperty("Success", out var successProp) &&
                     successProp.GetBoolean() &&
                     enhancedDoc.RootElement.TryGetProperty("EnhancedContent", out var enhancedContent) &&
                     enhancedContent.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var item in enhancedContent.EnumerateArray())
                     {
-                        var title = item.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : "";
-                        var url = item.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : "";
-                        var description = item.TryGetProperty("Description", out var descProp) ? descProp.GetString() : "";
-                        var platform = item.TryGetProperty("Platform", out var platProp) ? platProp.GetString() : "";
-                        var contentType = item.TryGetProperty("Type", out var typeProp) ? typeProp.GetString() : "";
+                        var contentType = item.TryGetProperty("Type", out var typeProp) ? typeProp.GetString() : null;
+                        var title = item.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : null;
+                        var url = item.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : null;
+                        var description = item.TryGetProperty("Description", out var descProp) ? descProp.GetString() : null;
+                        var platform = item.TryGetProperty("Platform", out var platProp) ? platProp.GetString() : null;
                         var relevanceScore = item.TryGetProperty("RelevanceScore", out var scoreProp) ? scoreProp.GetInt32() : 50;
 
                         if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url))
                         {
                             sources.Add(new ContentSource
                             {
-                                Type = contentType,
+                                Type = contentType ?? "community",
                                 Title = title,
                                 Url = url,
-                                Description = description,
-                                Source = $"MVP Content ({platform})",
+                                Description = description ?? string.Empty,
+                                Source = $"MVP Content ({platform ?? "Unknown"})",
                                 RelevanceScore = relevanceScore,
-                                AccessibilityFeatures = GetAccessibilityFeatures(contentType)
+                                AccessibilityFeatures = GetAccessibilityFeatures(contentType ?? "community")
                             });
                         }
                     }
@@ -285,7 +285,7 @@ public sealed class ContentDiscoveryKernelService
             {
                 _logger.LogWarning(ex, "Enhanced MVP content discovery failed for {Name} with product filter {ProductFilter}", name, productFilter);
             }
-            
+
             // Fallback to traditional search enhancement
             await EnhanceWithProductSpecificContentAsync(sources, name, productFilter, language);
         }
@@ -701,11 +701,11 @@ public sealed class ContentDiscoveryKernelService
                         // Use learning style-optimized search for better content targeting
                         var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsLearningStyleAsync(
                             request.Topic, request.LearningStyle ?? "mixed", phase, 8, locale);
-                        var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson);
-                        
+                        var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
+
                         // Apply HTML cleanup and enhance content based on learning style
                         phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
-                        
+
                         allSources.AddRange(phaseSources);
 
                         _logger.LogInformation("Found {SourceCount} learning style-optimized sources for phase {Phase}", phaseSources.Count, phase);
@@ -718,11 +718,11 @@ public sealed class ContentDiscoveryKernelService
                         {
                             // Fallback to phase-specific search
                             var phaseSearchJson = await _mcpPlugin.SearchMicrosoftDocsPhaseSpecificAsync(request.Topic, phase, 8, locale);
-                            var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson);
-                            
+                            var phaseSources = ExtractSourcesFromMcpSearch(phaseSearchJson, phase, request.Topic);
+
                             // Apply same enhancement for phase-specific sources
                             phaseSources = EnhancePhaseSourcesForLearningStyle(phaseSources, request.LearningStyle, phase);
-                            
+
                             allSources.AddRange(phaseSources);
 
                             _logger.LogInformation("Found {SourceCount} phase-specific sources for phase {Phase}", phaseSources.Count, phase);
@@ -735,11 +735,11 @@ public sealed class ContentDiscoveryKernelService
                             if (phase == "Foundation") // Only do general search once
                             {
                                 var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 8, locale);
-                                var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson);
-                                
+                                var generalSources = ExtractSourcesFromMcpSearch(generalSearchJson, "", request.Topic);
+
                                 // Apply same enhancement for general sources
                                 generalSources = EnhancePhaseSourcesForLearningStyle(generalSources, request.LearningStyle, "general");
-                                
+
                                 allSources.AddRange(generalSources);
 
                                 _logger.LogInformation("Found {SourceCount} general sources for topic {Topic}", generalSources.Count, request.Topic);
@@ -948,6 +948,9 @@ public sealed class ContentDiscoveryKernelService
             if (request.Language != "en" && _chatService != null)
             {
                 response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
+
+                // Also translate content source descriptions and titles
+                response.Sources = await TranslateContentSourcesAsync(response.Sources, request.Language);
             }
 
             return response;
@@ -989,7 +992,7 @@ public sealed class ContentDiscoveryKernelService
         };
     }
 
-    private List<ContentSource> ExtractSourcesFromMcpSearch(string json)
+    private List<ContentSource> ExtractSourcesFromMcpSearch(string json, string learningPhase = "", string topic = "")
     {
         var sources = new List<ContentSource>();
         try
@@ -1062,7 +1065,7 @@ public sealed class ContentDiscoveryKernelService
                     {
                         var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
                         if (string.IsNullOrEmpty(url)) continue;
-                        sources.Add(new ContentSource
+                        var source = new ContentSource
                         {
                             Type = item.TryGetProperty("type", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
                             Title = RemoveHtml(item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
@@ -1071,7 +1074,8 @@ public sealed class ContentDiscoveryKernelService
                             Source = "Microsoft Learn",
                             RelevanceScore = 90,
                             AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
-                        });
+                        };
+                        sources.Add(EnhanceContentDescription(source, learningPhase, topic));
                     }
                 }
             }
@@ -1085,7 +1089,7 @@ public sealed class ContentDiscoveryKernelService
                 {
                     var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
                     if (string.IsNullOrEmpty(url)) continue;
-                    sources.Add(new ContentSource
+                    var source = new ContentSource
                     {
                         Type = item.TryGetProperty("contentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
                         Title = RemoveHtml(item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
@@ -1094,7 +1098,8 @@ public sealed class ContentDiscoveryKernelService
                         Source = "Microsoft Learn",
                         RelevanceScore = 90,
                         AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
-                    });
+                    };
+                    sources.Add(EnhanceContentDescription(source, learningPhase, topic));
                 }
             }
             // Try old format (SearchResults.Results)
@@ -1106,7 +1111,7 @@ public sealed class ContentDiscoveryKernelService
                 {
                     var url = item.TryGetProperty("Url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
                     if (string.IsNullOrEmpty(url)) continue;
-                    sources.Add(new ContentSource
+                    var source = new ContentSource
                     {
                         Type = item.TryGetProperty("ContentType", out var ct) ? ct.GetString() ?? "documentation" : "documentation",
                         Title = RemoveHtml(item.TryGetProperty("Title", out var t) ? t.GetString() ?? string.Empty : string.Empty),
@@ -1115,7 +1120,8 @@ public sealed class ContentDiscoveryKernelService
                         Source = "Microsoft Learn",
                         RelevanceScore = 90,
                         AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation" }
-                    });
+                    };
+                    sources.Add(EnhanceContentDescription(source, learningPhase, topic));
                 }
             }
         }
@@ -1240,51 +1246,54 @@ public sealed class ContentDiscoveryKernelService
                 {
                     jsonContent = jsonContent.Substring(3);
                 }
-                
+
                 if (jsonContent.EndsWith("```"))
                 {
                     jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
                 }
-                
+
                 jsonContent = jsonContent.Trim();
 
                 try
                 {
                     var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
-                    
-                    for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
+
+                    if (enhancements != null)
                     {
-                        var enhancement = enhancements[i];
-                        var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
-                        
-                        if (originalIndex >= 0 && originalIndex < sources.Count)
+                        for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
                         {
-                            if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
+                            var enhancement = enhancements[i];
+                            var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
+
+                            if (originalIndex >= 0 && originalIndex < sources.Count)
                             {
-                                var cleanTitle = titleProp.GetString();
-                                if (!string.IsNullOrWhiteSpace(cleanTitle))
+                                if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
                                 {
-                                    sources[originalIndex].Title = cleanTitle;
+                                    var cleanTitle = titleProp.GetString();
+                                    if (!string.IsNullOrWhiteSpace(cleanTitle))
+                                    {
+                                        sources[originalIndex].Title = cleanTitle;
+                                    }
                                 }
-                            }
-                            
-                            if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
-                            {
-                                var cleanDesc = descProp.GetString();
-                                if (!string.IsNullOrWhiteSpace(cleanDesc))
+
+                                if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
                                 {
-                                    sources[originalIndex].Description = cleanDesc;
+                                    var cleanDesc = descProp.GetString();
+                                    if (!string.IsNullOrWhiteSpace(cleanDesc))
+                                    {
+                                        sources[originalIndex].Description = cleanDesc;
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    _logger.LogInformation("Successfully enhanced {Count} sources with LLM cleaning and translation", enhancements.Length);
+                        _logger.LogInformation("Successfully enhanced {Count} sources with LLM cleaning and translation", enhancements.Length);
+                    }
                 }
                 catch (JsonException ex)
                 {
                     _logger.LogWarning(ex, "Failed to parse LLM enhancement response, falling back to regex cleaning");
-                    
+
                     // Fallback to regex-based cleaning for sources
                     foreach (var source in sources)
                     {
@@ -1296,7 +1305,7 @@ public sealed class ContentDiscoveryKernelService
             else
             {
                 _logger.LogWarning("LLM enhancement returned empty response, falling back to regex cleaning");
-                
+
                 // Fallback to regex-based cleaning
                 foreach (var source in sources)
                 {
@@ -1308,7 +1317,7 @@ public sealed class ContentDiscoveryKernelService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to enhance sources with LLM, falling back to regex cleaning");
-            
+
             // Fallback to regex-based cleaning
             foreach (var source in sources)
             {
@@ -1326,10 +1335,10 @@ public sealed class ContentDiscoveryKernelService
     private static string CleanHtmlFromText(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        
+
         // Remove HTML tags
         text = Regex.Replace(text, "<[^>]*>", "");
-        
+
         // Decode common HTML entities
         text = text.Replace("&amp;", "&")
                   .Replace("&lt;", "<")
@@ -1339,10 +1348,10 @@ public sealed class ContentDiscoveryKernelService
                   .Replace("&nbsp;", " ")
                   .Replace("&mdash;", "—")
                   .Replace("&ndash;", "–");
-        
+
         // Clean up multiple spaces and trim
         text = Regex.Replace(text, @"\s+", " ").Trim();
-        
+
         return text;
     }
 
@@ -1428,7 +1437,7 @@ public sealed class ContentDiscoveryKernelService
         return "Microsoft Learn Resource";
     }
 
-    private static List<ContentSource> ExtractSourcesFromBraveSearch(string json)
+    private static List<ContentSource> ExtractSourcesFromBraveSearch(string json, string learningPhase = "", string topic = "")
     {
         var sources = new List<ContentSource>();
         try
@@ -1440,7 +1449,7 @@ public sealed class ContentDiscoveryKernelService
                 {
                     var url = item.TryGetProperty("Url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
                     if (string.IsNullOrEmpty(url)) continue;
-                    sources.Add(new ContentSource
+                    var source = new ContentSource
                     {
                         Type = "community",
                         Title = item.TryGetProperty("Title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
@@ -1449,7 +1458,8 @@ public sealed class ContentDiscoveryKernelService
                         Source = "Web Search",
                         RelevanceScore = 70,
                         AccessibilityFeatures = new List<string>()
-                    });
+                    };
+                    sources.Add(EnhanceContentDescription(source, learningPhase, topic));
                 }
             }
         }
@@ -1790,7 +1800,7 @@ public sealed class ContentDiscoveryKernelService
             var country = ToCountry(language);
 
             var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 8, country, "moderate");
-            var enhancedSources = ExtractSourcesFromBraveSearch(braveResults);
+            var enhancedSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {productFilter}");
 
             // Filter sources to ensure they're more likely to be authored by the MVP
             var filteredSources = enhancedSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
@@ -1829,7 +1839,7 @@ public sealed class ContentDiscoveryKernelService
                 // More targeted search to focus on authored content
                 var searchQuery = $"\"{authorName}\" {product} Microsoft author blog tutorial -site:microsoft.com";
                 var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, country, "moderate");
-                var productSources = ExtractSourcesFromBraveSearch(braveResults);
+                var productSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {product}");
 
                 // Filter sources to ensure they're more likely to be authored by the MVP
                 var filteredSources = productSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
@@ -1955,7 +1965,7 @@ public sealed class ContentDiscoveryKernelService
             {
                 deduplicated.Add(source);
                 seenUrls.Add(source.Url);
-                
+
                 if (deduplicated.Count >= maxSources)
                     break;
             }
@@ -2102,13 +2112,13 @@ public sealed class ContentDiscoveryKernelService
             // For European languages, check if content seems to be in English
             if (!hasTargetLanguageCharacters)
             {
-                var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation" };
+                var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation", "Foundation", "Skill", "Building", "Mastery", "Prerequisites", "Assessment", "Learning", "Objectives" };
                 var contentWords = contentToCheck.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
                 var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
 
-                // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
-                if (englishRatio > 0.10)
+                // If more than 5% are common English words, likely needs translation (more aggressive threshold)
+                if (englishRatio > 0.05)
                 {
                     _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
@@ -2119,6 +2129,13 @@ CRITICAL REQUIREMENTS:
 2. Keep ALL JSON property names in English (topic, prerequisites, phases, etc.)
 3. Return valid JSON with NO markdown formatting
 4. Use natural {GetLanguageName(targetLanguage)} educational terminology
+5. IMPORTANT TRANSLATIONS:
+   - ""Foundation"" -> Translate to {GetLanguageName(targetLanguage)} equivalent (e.g., ""Fundamentos"" in Spanish)
+   - ""Skill Building"" -> Translate to {GetLanguageName(targetLanguage)} equivalent
+   - ""Mastery"" -> Translate to {GetLanguageName(targetLanguage)} equivalent
+   - ""Learning Objectives"" -> Translate completely
+   - ""Prerequisites"" -> Translate completely
+   - ""Assessment Methods"" -> Translate completely
 
 CONTENT TO TRANSLATE:
 Topic: {response.LearningJourney.Topic}
@@ -2171,12 +2188,12 @@ RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
                             {
                                 cleanedContent = cleanedContent.Substring(3);
                             }
-                            
+
                             if (cleanedContent.EndsWith("```"))
                             {
                                 cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
                             }
-                            
+
                             cleanedContent = cleanedContent.Trim();
 
                             // Try to parse the cleaned translated content
@@ -2204,6 +2221,130 @@ RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
         }
 
         return response;
+    }
+
+    /// <summary>
+    /// Translates content source titles and descriptions while preserving URLs and technical metadata
+    /// </summary>
+    private async Task<List<ContentSource>> TranslateContentSourcesAsync(List<ContentSource> sources, string targetLanguage)
+    {
+        try
+        {
+            // Skip translation for English or if no chat service available
+            if (targetLanguage == "en" || _chatService == null || !sources.Any())
+                return sources;
+
+            _logger.LogInformation("Translating {SourceCount} content sources to {Language}", sources.Count, targetLanguage);
+
+            // Prepare content for batch translation to be more efficient
+            var sourcesToTranslate = sources.Where(s => !string.IsNullOrWhiteSpace(s.Title) || !string.IsNullOrWhiteSpace(s.Description)).ToList();
+
+            if (!sourcesToTranslate.Any())
+                return sources;
+
+            // Create batch translation prompt
+            var translationPrompt = $@"MANDATORY TRANSLATION: Translate content source titles and descriptions to {GetLanguageName(targetLanguage)} while preserving all URLs and technical metadata.
+
+CRITICAL REQUIREMENTS:
+1. Translate ONLY titles and descriptions to {GetLanguageName(targetLanguage)}
+2. Keep ALL URLs exactly as they are - DO NOT translate URLs
+3. Keep technical terms like ""Microsoft Learn"", ""Azure"", ""GitHub"" unchanged
+4. Return JSON array with same structure, translating only title and description fields
+5. Use natural {GetLanguageName(targetLanguage)} terminology for content types and descriptions
+
+CONTENT SOURCES TO TRANSLATE:
+{JsonSerializer.Serialize(sourcesToTranslate.Select(s => new
+            {
+                originalIndex = sources.IndexOf(s),
+                type = s.Type,
+                title = s.Title,
+                url = s.Url,
+                description = s.Description,
+                source = s.Source,
+                relevanceScore = s.RelevanceScore,
+                accessibilityFeatures = s.AccessibilityFeatures
+            }), new JsonSerializerOptions { WriteIndented = true })}
+
+Return as JSON array with this EXACT structure (translate only title and description fields):
+[
+  {{
+    ""originalIndex"": 0,
+    ""type"": ""keep original"",
+    ""title"": ""translated title"",
+    ""url"": ""keep original URL exactly"",
+    ""description"": ""translated description"",
+    ""source"": ""keep original"",
+    ""relevanceScore"": 0,
+    ""accessibilityFeatures"": [""keep original array""]
+  }}
+]
+
+RETURN ONLY THE JSON ARRAY - NO MARKDOWN, NO EXPLANATIONS:";
+
+            // Use direct API call for translation
+            var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.3, 4000);
+
+            if (!string.IsNullOrWhiteSpace(translatedContent))
+            {
+                try
+                {
+                    // Clean up markdown formatting if present
+                    var cleanedContent = translatedContent.Trim();
+                    if (cleanedContent.StartsWith("```json"))
+                    {
+                        cleanedContent = cleanedContent.Substring(7);
+                    }
+                    else if (cleanedContent.StartsWith("```"))
+                    {
+                        cleanedContent = cleanedContent.Substring(3);
+                    }
+
+                    if (cleanedContent.EndsWith("```"))
+                    {
+                        cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
+                    }
+
+                    cleanedContent = cleanedContent.Trim();
+
+                    // Parse the translated sources
+                    var translatedSources = JsonSerializer.Deserialize<List<dynamic>>(cleanedContent);
+
+                    if (translatedSources != null)
+                    {
+                        foreach (var translated in translatedSources)
+                        {
+                            var jsonElement = (JsonElement)translated;
+                            if (jsonElement.TryGetProperty("originalIndex", out var indexProp) &&
+                                indexProp.TryGetInt32(out var originalIndex) &&
+                                originalIndex >= 0 && originalIndex < sources.Count)
+                            {
+                                if (jsonElement.TryGetProperty("title", out var titleProp))
+                                {
+                                    sources[originalIndex].Title = titleProp.GetString() ?? sources[originalIndex].Title;
+                                }
+
+                                if (jsonElement.TryGetProperty("description", out var descProp))
+                                {
+                                    sources[originalIndex].Description = descProp.GetString() ?? sources[originalIndex].Description;
+                                }
+                            }
+                        }
+
+                        _logger.LogInformation("Successfully translated {TranslatedCount} content sources to {Language}", translatedSources.Count, targetLanguage);
+                    }
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(ex, "Failed to parse translated content sources, keeping originals");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to translate content sources to {Language}, keeping originals", targetLanguage);
+        }
+
+        return sources;
     }
 
     /// <summary>
@@ -2235,8 +2376,8 @@ RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
             var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word));
             var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
 
-            // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
-            if (englishRatio > 0.10)
+            // If more than 5% are common English words, likely needs translation (more aggressive threshold)
+            if (englishRatio > 0.05)
             {
                 try
                 {
@@ -2327,7 +2468,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 {
                     using var doc = JsonDocument.Parse(cleaned);
                     var root = doc.RootElement;
-                    
+
                     var title = root.TryGetProperty("title", out var titleProp) ? titleProp.GetString() : null;
                     if (!string.IsNullOrEmpty(title))
                     {
@@ -2339,7 +2480,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
             {
                 // JSON parsing failed, continue with regex approach
             }
-            
+
             // Enhanced regex patterns to handle more malformed content types
             var patterns = new[]
             {
@@ -2353,7 +2494,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 @"\\?\{\\?""title\\?""\\?:\\?""([^\\""]+)\\?""",     // Heavily escaped JSON
                 @"\{""title"":""([^""]*?)"",""content"":",           // More specific JSON pattern
             };
-            
+
             foreach (var pattern in patterns)
             {
                 var match = System.Text.RegularExpressions.Regex.Match(cleaned, pattern, System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -2370,7 +2511,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 }
             }
         }
-        
+
         // Handle other JSON-like patterns that might remain
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\{[^}]*\}", "", System.Text.RegularExpressions.RegexOptions.Singleline);
 
@@ -2379,7 +2520,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
         return CleanTitle(cleaned);
     }
-    
+
     /// <summary>
     /// Helper method to clean and format titles consistently
     /// </summary>
@@ -2387,7 +2528,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
     {
         if (string.IsNullOrWhiteSpace(title))
             return string.Empty;
-            
+
         var cleaned = title;
 
         // Remove markdown formatting - enhanced patterns
@@ -2395,10 +2536,10 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\*(.*?)\*", "$1"); // Italic
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}\s*", ""); // Headers with space
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"#{1,6}", ""); // Headers without space
-        
+
         // Remove markdown links but keep the text
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\[([^\]]+)\]\([^)]+\)", "$1");
-        
+
         // Remove remaining markdown syntax
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_~`]", "");
 
@@ -2465,7 +2606,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
             // Boost relevance score based on learning style and content type
             var titleLower = source.Title.ToLowerInvariant();
             var descLower = source.Description.ToLowerInvariant();
-            
+
             switch (style)
             {
                 case "visual":
@@ -2477,7 +2618,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                         enhancedSource.AccessibilityFeatures.Add("Visual content optimized");
                     }
                     break;
-                    
+
                 case "auditory":
                     if (titleLower.Contains("video") || titleLower.Contains("tutorial") || titleLower.Contains("walkthrough") ||
                         descLower.Contains("video") || descLower.Contains("audio") || descLower.Contains("explanation"))
@@ -2486,7 +2627,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                         enhancedSource.AccessibilityFeatures.Add("Audio/Video content available");
                     }
                     break;
-                    
+
                 case "kinesthetic":
                     if (titleLower.Contains("hands-on") || titleLower.Contains("lab") || titleLower.Contains("tutorial") ||
                         titleLower.Contains("quickstart") || titleLower.Contains("exercise") ||
@@ -2496,7 +2637,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                         enhancedSource.AccessibilityFeatures.Add("Interactive exercises available");
                     }
                     break;
-                    
+
                 case "reading":
                     if (titleLower.Contains("documentation") || titleLower.Contains("guide") || titleLower.Contains("reference") ||
                         descLower.Contains("comprehensive") || descLower.Contains("detailed") || descLower.Contains("complete"))
@@ -2544,7 +2685,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
     private async Task<List<ContentSource>> HarvestLinkedInContentAsync(string linkedInUrl, string authorName, string? productFilter, int maxItems)
     {
         var sources = new List<ContentSource>();
-        
+
         try
         {
             // Extract LinkedIn profile identifier for search
@@ -2553,14 +2694,14 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 return sources;
 
             var profileId = profileMatch.Groups[1].Value;
-            
+
             // Search for LinkedIn posts and articles by this MVP
             var searchQueries = new List<string>();
-            
+
             // Base LinkedIn content search
             searchQueries.Add($"site:linkedin.com/pulse \"{authorName}\"");
             searchQueries.Add($"site:linkedin.com \"{authorName}\" posts");
-            
+
             // Product-specific LinkedIn content if filter provided
             if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
             {
@@ -2573,8 +2714,8 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 try
                 {
                     var braveJson = await _bravePlugin.WebSearchAsync(query, 4, "us", "moderate");
-                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
-                    
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson, "", $"{authorName} {productFilter}");
+
                     foreach (var result in braveResults.Take(maxItems - sources.Count))
                     {
                         // Ensure it's actually LinkedIn content
@@ -2592,7 +2733,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                             };
 
                             // Boost relevance for product-specific content
-                            if (!string.IsNullOrWhiteSpace(productFilter) && 
+                            if (!string.IsNullOrWhiteSpace(productFilter) &&
                                 (linkedInSource.Title.Contains(productFilter, StringComparison.OrdinalIgnoreCase) ||
                                  linkedInSource.Description.Contains(productFilter, StringComparison.OrdinalIgnoreCase)))
                             {
@@ -2628,7 +2769,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
     private async Task<List<ContentSource>> DiscoverAdditionalYouTubeContentAsync(string authorName, string productFilter, int maxItems)
     {
         var sources = new List<ContentSource>();
-        
+
         try
         {
             // Search for YouTube content from this MVP about the specific product
@@ -2644,8 +2785,8 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 try
                 {
                     var braveJson = await _bravePlugin.WebSearchAsync(query, 3, "us", "moderate");
-                    var braveResults = ExtractSourcesFromBraveSearch(braveJson);
-                    
+                    var braveResults = ExtractSourcesFromBraveSearch(braveJson, "", $"{authorName} {productFilter}");
+
                     foreach (var result in braveResults.Take(maxItems - sources.Count))
                     {
                         // Ensure it's actually YouTube content and not already discovered
@@ -2675,7 +2816,7 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 }
             }
 
-            _logger.LogInformation("Found {Count} additional YouTube content items for {Author} on {Product}", 
+            _logger.LogInformation("Found {Count} additional YouTube content items for {Author} on {Product}",
                 sources.Count, authorName, productFilter);
         }
         catch (Exception ex)
@@ -2684,5 +2825,230 @@ COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
         }
 
         return sources;
+    }
+
+    /// <summary>
+    /// Enhances a content source description with contextual information based on the learning phase and content type
+    /// </summary>
+    private static ContentSource EnhanceContentDescription(ContentSource source, string learningPhase = "", string topic = "")
+    {
+        // If description is already good (longer than 50 chars), keep it but add context
+        if (!string.IsNullOrEmpty(source.Description) && source.Description.Length > 50)
+        {
+            source.Description = AddPhaseContext(source.Description, learningPhase, source.Type);
+            return source;
+        }
+
+        // Generate contextual description based on content type and learning phase
+        var description = source.Type.ToLowerInvariant() switch
+        {
+            "documentation" => GenerateDocumentationDescription(source.Title, learningPhase, topic),
+            "tutorial" => GenerateTutorialDescription(source.Title, learningPhase, topic),
+            "video" => GenerateVideoDescription(source.Title, learningPhase, topic),
+            "guide" => GenerateGuideDescription(source.Title, learningPhase, topic),
+            "quickstart" => GenerateQuickstartDescription(source.Title, learningPhase, topic),
+            "reference" => GenerateReferenceDescription(source.Title, learningPhase, topic),
+            "training" => GenerateTrainingDescription(source.Title, learningPhase, topic),
+            "certification" => GenerateCertificationDescription(source.Title, learningPhase, topic),
+            "community" => GenerateCommunityDescription(source.Title, learningPhase, topic),
+            _ => GenerateGenericDescription(source.Title, learningPhase, topic, source.Type)
+        };
+
+        source.Description = string.IsNullOrEmpty(source.Description) ? description : $"{source.Description.Trim()} {description}";
+        return source;
+    }
+
+    /// <summary>
+    /// Adds phase-specific context to existing descriptions
+    /// </summary>
+    private static string AddPhaseContext(string existingDescription, string learningPhase, string contentType)
+    {
+        if (string.IsNullOrEmpty(learningPhase))
+            return existingDescription;
+
+        var phaseContext = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Perfect for building fundamental understanding.",
+            "skill building" => "Great for developing practical implementation skills.",
+            "mastery" => "Advanced content for expert-level knowledge.",
+            _ => ""
+        };
+
+        return string.IsNullOrEmpty(phaseContext) ? existingDescription : $"{existingDescription.TrimEnd('.')}. {phaseContext}";
+    }
+
+    /// <summary>
+    /// Generates description for Microsoft Learn documentation
+    /// </summary>
+    private static string GenerateDocumentationDescription(string title, string learningPhase, string topic)
+    {
+        var phasePrefix = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Comprehensive introduction to",
+            "skill building" => "Detailed implementation guide for",
+            "mastery" => "Advanced documentation covering",
+            _ => "Official Microsoft documentation for"
+        };
+
+        // Extract key concepts from title
+        var conceptHints = ExtractConceptsFromTitle(title);
+        var conceptText = string.IsNullOrEmpty(conceptHints) ? "" : $" including {conceptHints}";
+
+        return $"{phasePrefix} {GetTopicFromTitle(title, topic)}{conceptText}. Includes step-by-step instructions, code samples, and best practices.";
+    }
+
+    /// <summary>
+    /// Generates description for tutorial content
+    /// </summary>
+    private static string GenerateTutorialDescription(string title, string learningPhase, string topic)
+    {
+        var phasePrefix = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Beginner-friendly tutorial teaching",
+            "skill building" => "Hands-on tutorial for implementing",
+            "mastery" => "Advanced tutorial demonstrating",
+            _ => "Step-by-step tutorial covering"
+        };
+
+        return $"{phasePrefix} {GetTopicFromTitle(title, topic)}. Follow along with practical examples and exercises to build real-world skills.";
+    }
+
+    /// <summary>
+    /// Generates description for video content
+    /// </summary>
+    private static string GenerateVideoDescription(string title, string learningPhase, string topic)
+    {
+        var phasePrefix = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Educational video introducing",
+            "skill building" => "Practical video demonstration of",
+            "mastery" => "Expert-level video covering",
+            _ => "Video content about"
+        };
+
+        return $"{phasePrefix} {GetTopicFromTitle(title, topic)}. Visual learning with demonstrations, explanations, and practical examples.";
+    }
+
+    /// <summary>
+    /// Generates description for guide content
+    /// </summary>
+    private static string GenerateGuideDescription(string title, string learningPhase, string topic)
+    {
+        var phasePrefix = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Comprehensive beginner's guide to",
+            "skill building" => "Practical implementation guide for",
+            "mastery" => "Expert guide for advanced",
+            _ => "Complete guide covering"
+        };
+
+        return $"{phasePrefix} {GetTopicFromTitle(title, topic)}. Structured learning path with clear explanations and actionable steps.";
+    }
+
+    /// <summary>
+    /// Generates description for quickstart content
+    /// </summary>
+    private static string GenerateQuickstartDescription(string title, string learningPhase, string topic)
+    {
+        return $"Quick start guide to get you up and running with {GetTopicFromTitle(title, topic)}. Fast-track learning with essential steps and immediate results.";
+    }
+
+    /// <summary>
+    /// Generates description for reference content
+    /// </summary>
+    private static string GenerateReferenceDescription(string title, string learningPhase, string topic)
+    {
+        return $"Technical reference documentation for {GetTopicFromTitle(title, topic)}. Detailed specifications, API information, and comprehensive coverage for developers.";
+    }
+
+    /// <summary>
+    /// Generates description for training content
+    /// </summary>
+    private static string GenerateTrainingDescription(string title, string learningPhase, string topic)
+    {
+        var phasePrefix = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "Foundational training module on",
+            "skill building" => "Skill-building training for",
+            "mastery" => "Advanced training covering",
+            _ => "Professional training content for"
+        };
+
+        return $"{phasePrefix} {GetTopicFromTitle(title, topic)}. Structured learning with exercises, assessments, and practical applications.";
+    }
+
+    /// <summary>
+    /// Generates description for certification content
+    /// </summary>
+    private static string GenerateCertificationDescription(string title, string learningPhase, string topic)
+    {
+        return $"Certification preparation content for {GetTopicFromTitle(title, topic)}. Exam objectives, practice questions, and comprehensive study materials.";
+    }
+
+    /// <summary>
+    /// Generates description for community content
+    /// </summary>
+    private static string GenerateCommunityDescription(string title, string learningPhase, string topic)
+    {
+        return $"Community-contributed content about {GetTopicFromTitle(title, topic)}. Real-world insights, experiences, and practical tips from the developer community.";
+    }
+
+    /// <summary>
+    /// Generates generic description for unknown content types
+    /// </summary>
+    private static string GenerateGenericDescription(string title, string learningPhase, string topic, string contentType)
+    {
+        var phaseContext = learningPhase.ToLowerInvariant() switch
+        {
+            "foundation" => "foundational knowledge of",
+            "skill building" => "practical skills in",
+            "mastery" => "advanced expertise with",
+            _ => "understanding of"
+        };
+
+        return $"Learn about {GetTopicFromTitle(title, topic)} with this {contentType} resource. Build {phaseContext} {topic} through clear explanations and examples.";
+    }
+
+    /// <summary>
+    /// Extracts the main topic from title, falling back to provided topic
+    /// </summary>
+    private static string GetTopicFromTitle(string title, string fallbackTopic)
+    {
+        if (string.IsNullOrEmpty(title))
+            return string.IsNullOrEmpty(fallbackTopic) ? "this technology" : fallbackTopic;
+
+        // Clean up the title for use in descriptions
+        var cleanTitle = title
+            .Replace("Microsoft", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("Azure", "Azure", StringComparison.OrdinalIgnoreCase) // Keep Azure capitalized
+            .Replace("Learn:", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("Tutorial:", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("Guide:", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+
+        return string.IsNullOrEmpty(cleanTitle) ? (string.IsNullOrEmpty(fallbackTopic) ? "this technology" : fallbackTopic) : cleanTitle;
+    }
+
+    /// <summary>
+    /// Extracts key concepts from title for richer descriptions
+    /// </summary>
+    private static string ExtractConceptsFromTitle(string title)
+    {
+        if (string.IsNullOrEmpty(title))
+            return string.Empty;
+
+        var concepts = new List<string>();
+
+        // Look for common technical terms
+        var technicalTerms = new[] { "API", "REST", "JSON", "authentication", "security", "deployment", "monitoring", "scaling", "integration", "troubleshooting" };
+        foreach (var term in technicalTerms)
+        {
+            if (title.Contains(term, StringComparison.OrdinalIgnoreCase))
+            {
+                concepts.Add(term.ToLowerInvariant());
+            }
+        }
+
+        return concepts.Count > 0 ? string.Join(", ", concepts.Take(3)) : string.Empty;
     }
 }

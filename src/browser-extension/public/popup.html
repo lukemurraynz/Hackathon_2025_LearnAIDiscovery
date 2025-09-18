@@ -143,32 +143,33 @@
             z-index: 2;
         }
 
-        /* Messenger bag/satchel - brown/tan */
-        .robot-bag {
+        /* Notebook (held in left hand area) */
+        .robot-notebook {
             position: absolute;
-            left: 55%;
-            top: 42%;
-            width: 15%;
-            height: 20%;
-            background: linear-gradient(135deg, #D2B48C, #CD853F);
-            border-radius: 3px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-            border: 1px solid #B8860B;
-            z-index: 3;
+            left: 8%;
+            top: 55%;
+            width: 22%;
+            height: 18%;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            border: 1px solid #6c757d;
+            transform: rotate(-15deg);
+            z-index: 2;
         }
         
-        /* Bag strap */
-        .robot-bag-strap {
+        /* Pen (held in right hand) */
+        .robot-pen {
             position: absolute;
-            left: 45%;
-            top: 35%;
-            width: 1px;
-            height: 20%;
-            background: linear-gradient(to bottom, #8B4513, #A0522D);
-            border-radius: 1px;
+            right: 12%;
+            top: 52%;
+            width: 18%;
+            height: 2px;
+            background: linear-gradient(to right, #1f5f99, #2980b9, #3498db);
+            border-radius: 2px;
             transform: rotate(25deg);
-            transform-origin: top center;
-            z-index: 2;
+            z-index: 3;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
         }
         
         /* Round glasses - key feature of the new design */
@@ -517,8 +518,8 @@
                     <div class="robot-leg-right"></div>
                     <div class="robot-foot-left"></div>
                     <div class="robot-foot-right"></div>
-                    <div class="robot-bag"></div>
-                    <div class="robot-bag-strap"></div>
+                    <div class="robot-notebook"></div>
+                    <div class="robot-pen"></div>
                     <div class="robot-smile"></div>
                 </div>
                 

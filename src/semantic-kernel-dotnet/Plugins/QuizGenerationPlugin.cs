@@ -134,7 +134,7 @@ public sealed class QuizGenerationPlugin
 
     [KernelFunction("validate_quiz_answers")]
     [Description("Validates quiz answers and provides detailed feedback with learning recommendations")]
-    public async Task<string> ValidateQuizAnswersAsync(
+    public Task<string> ValidateQuizAnswersAsync(
         [Description("Quiz answers in JSON format")] string answersJson,
         [Description("Original quiz data for validation")] string quizJson,
         [Description("Language for feedback")] string language = "en"
@@ -187,7 +187,7 @@ public sealed class QuizGenerationPlugin
                         correctAnswer = correctAnswer,
                         isCorrect = isCorrect,
                         explanation = explanation,
-                        learningTips = GenerateLearningTips(questionText, isCorrect, language)
+                        learningTips = GenerateLearningTips(questionText ?? string.Empty, isCorrect, language)
                     });
 
                     questionIndex++;
@@ -211,8 +211,8 @@ public sealed class QuizGenerationPlugin
                 feedback = new
                 {
                     overallMessage = GenerateOverallFeedback(scorePercentage, language),
-                    nextSteps = GenerateNextSteps(scorePercentage, quiz.TryGetProperty("metadata", out var meta) &&
-                        meta.TryGetProperty("topic", out var topic) ? topic.GetString() : "this topic", language),
+                    nextSteps = GenerateNextSteps(scorePercentage, (quiz.TryGetProperty("metadata", out var meta) &&
+                        meta.TryGetProperty("topic", out var topic) ? topic.GetString() : null) ?? "this topic", language),
                     studyRecommendations = GenerateStudyRecommendations(results, language),
                     encouragement = GenerateEncouragement(scorePercentage, language)
                 },
@@ -224,7 +224,7 @@ public sealed class QuizGenerationPlugin
                 }
             };
 
-            return JsonSerializer.Serialize(validation, new JsonSerializerOptions { WriteIndented = true });
+            return Task.FromResult(JsonSerializer.Serialize(validation, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex)
         {
@@ -237,7 +237,7 @@ public sealed class QuizGenerationPlugin
                 timestamp = DateTime.UtcNow
             };
 
-            return JsonSerializer.Serialize(errorResponse, new JsonSerializerOptions { WriteIndented = true });
+            return Task.FromResult(JsonSerializer.Serialize(errorResponse, new JsonSerializerOptions { WriteIndented = true }));
         }
     }
 
