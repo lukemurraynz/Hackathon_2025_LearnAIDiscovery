@@ -231,14 +231,16 @@ const useStyles = makeStyles({
 
 interface LearningJourneyPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onContentChange?: (content: string) => void;
 }
 
-const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotContextChange }) => {
+const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotContextChange, onContentChange }) => {
   const styles = useStyles();
   
   React.useEffect(() => {
     onMascotContextChange('journey');
-  }, [onMascotContextChange]);
+    onContentChange?.('Learning journey page - personalized learning path creation and progression tracking');
+  }, [onMascotContextChange, onContentChange]);
 
   const [topic, setTopic] = React.useState('Microsoft Azure');
   const [currentLevel, setCurrentLevel] = React.useState<'beginner'|'intermediate'|'advanced'>('beginner');

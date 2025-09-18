@@ -94,9 +94,11 @@ const useStyles = makeStyles({
 
 interface SearchPageProps {
   onMascotContextChange: (context: 'search' | 'accessibility' | 'journey' | 'general') => void;
+  onSearchQuery?: (query: string) => void;
+  onContentChange?: (content: string) => void;
 }
 
-const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
+const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onSearchQuery, onContentChange }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -146,6 +148,9 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
   const handleSearch = async () => {
     if (!filters.mvpName.trim()) return;
 
+    // Notify agentic mascot about search query
+    onSearchQuery?.(filters.mvpName);
+
     setIsLoading(true);
     setSummary('');
     try {
@@ -167,6 +172,10 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
           })).filter((x: ContentSourceItem) => !!x.url)
         : [];
       setAuthorSources(srvSources);
+
+      // Notify agentic mascot about content update
+      const contentDescription = srvSources.map(s => `${s.title}: ${s.description}`).join('\n').substring(0, 500);
+      onContentChange?.(contentDescription);
 
       // Links array with optional PreviewJson containing Title/Description
   const links = Array.isArray(authorJson?.links) ? authorJson.links : [];
