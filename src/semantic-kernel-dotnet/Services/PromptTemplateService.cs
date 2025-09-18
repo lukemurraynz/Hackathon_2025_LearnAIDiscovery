@@ -185,11 +185,21 @@ public static class PromptTemplateService
   prompt.AppendLine("- Points (Content Level Beginner=100, Beginner to Intermediate=150, Intermediate=200, Intermediate to Advanced=250, Advanced=300)");
   prompt.AppendLine("- Summary of the contents");
   prompt.AppendLine();
-  prompt.AppendLine("- Product Type MUST be matched to the Product Focus provided in the query or user preferences.");
+  prompt.AppendLine("STRICT FILTERING AND VALIDATION RULES:");
+  prompt.AppendLine("- ONLY include content that is BOTH authored by the validated MVP AND directly related to Microsoft Products. If you cannot verify both, do NOT include the item.");
+  prompt.AppendLine("- Product Type MUST be matched to the Product Focus provided in the query or user preferences. If not matched, omit the item.");
   prompt.AppendLine("- STRICT LIMIT: You MUST return a maximum of 15 content items/pages. If more are available, select the 15 most relevant or popular.");
-  prompt.AppendLine("- If any field is missing, leave it blank but do NOT invent data.");
+  prompt.AppendLine("- If you cannot find at least one real, verifiable MVP content item, return an empty table and a clear message: 'No verifiable MVP-authored Microsoft Product content found.'");
+  prompt.AppendLine("- If any field is missing, leave it blank but do NOT invent data. NEVER fabricate URLs, dates, or popularity metrics.");
   prompt.AppendLine("- Do NOT include blogs as Learn content or misclassify MVP status as a learning level.");
   prompt.AppendLine("- Do NOT include hallucinated, irrelevant, or duplicate content. Only include real, verifiable items.");
+  prompt.AppendLine("- WARNING: If you include any item that is not authored by the validated MVP or is not related to Microsoft products, your response will be rejected.");
+  prompt.AppendLine();
+  prompt.AppendLine("POST-PROCESSING CHECK:");
+  prompt.AppendLine("- Double-check your output. If any field is missing, leave it blank, but do NOT invent data.");
+  prompt.AppendLine("- Do NOT include blogs as Learn content or misclassify MVP status as a learning level.");
+  prompt.AppendLine("- Do NOT include hallucinated, irrelevant, or duplicate content. Only include real, verifiable items.");
+  prompt.AppendLine("- If in doubt about any item, omit it from the table.");
   prompt.AppendLine();
 
   prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
