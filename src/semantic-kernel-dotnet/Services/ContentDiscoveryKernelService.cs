@@ -24,6 +24,7 @@ public sealed class ContentDiscoveryKernelService
     private readonly BraveSearchPlugin _bravePlugin;
     private readonly MvpDirectoryPlugin _mvpPlugin;
     private readonly IHttpClientFactory _httpFactory;
+    private readonly HttpClient _httpClient;
 
     public ContentDiscoveryKernelService(
         Kernel kernel,
@@ -41,6 +42,7 @@ public sealed class ContentDiscoveryKernelService
         _bravePlugin = bravePlugin ?? throw new ArgumentNullException(nameof(bravePlugin));
         _mvpPlugin = mvpPlugin ?? throw new ArgumentNullException(nameof(mvpPlugin));
         _httpFactory = httpFactory ?? throw new ArgumentNullException(nameof(httpFactory));
+        _httpClient = _httpFactory.CreateClient();
     }
 
     /// <summary>
@@ -749,6 +751,9 @@ public sealed class ContentDiscoveryKernelService
                 // Apply language-based filtering and ranking
                 allSources = FilterAndRankByLanguage(allSources, request.Language);
 
+                // Remove duplicates based on URL and limit total sources for better performance
+                allSources = DeduplicateAndLimitSources(allSources, 30);
+
                 // Accessibility tailoring - enhanced logic
                 var acc = request.AccessibilityNeeds?.Select(a => a.ToLowerInvariant()).ToHashSet() ?? new HashSet<string>();
                 bool needsScreenReader = acc.Contains("visual") || acc.Contains("screenreader");
@@ -1195,112 +1200,120 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Enhances and cleans content sources using LLM for better presentation and accessibility
+    /// This replaces the regex-based RemoveHtml method with AI-powered cleaning
     /// </summary>
     private async Task<List<ContentSource>> EnhanceSourcesWithLLMAsync(List<ContentSource> sources, string language, string topic)
     {
-        if (_chatService == null || sources.Count == 0) return sources;
+        if (sources.Count == 0) return sources;
 
         try
         {
-            var enhancementPrompt = $@"You are a content enhancement specialist. Your task is to clean and enhance content for better accessibility.
+            var enhancementPrompt = "You are a content enhancement specialist. Your task is to clean and enhance content titles and descriptions.\n\n";
+            enhancementPrompt += $"TARGET LANGUAGE: {GetLanguageName(language)}\n";
+            enhancementPrompt += $"TOPIC: {topic}\n\n";
+            enhancementPrompt += "CONTENT TO ENHANCE:\n";
+            enhancementPrompt += string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}"));
+            enhancementPrompt += "\n\nREQUIREMENTS:\n";
+            enhancementPrompt += "1. Remove ALL HTML tags, JSON structures, and entities from titles and descriptions\n";
+            enhancementPrompt += "2. Clean malformed content like {title:text} - extract just the clean text\n";
+            enhancementPrompt += $"3. If language is not 'en', translate ALL text to {GetLanguageName(language)}\n";
+            enhancementPrompt += "4. Make descriptions clear and accessible\n";
+            enhancementPrompt += "5. Keep technical terms accurate\n";
+            enhancementPrompt += "6. Ensure titles are concise and descriptive\n";
+            enhancementPrompt += "7. Remove any escaped characters\n\n";
+            enhancementPrompt += "Return ONLY a JSON array with this format (no markdown):\n";
+            enhancementPrompt += "[{\"originalIndex\": 0, \"cleanTitle\": \"Enhanced title\", \"enhancedDescription\": \"Clear description\"}]\n\n";
+            enhancementPrompt += "CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
 
-TARGET LANGUAGE: {language}
-TOPIC: {topic}
+            // Use direct API call to avoid API version conflicts
+            var enhancementResult = await CallAzureOpenAIDirectAsync(enhancementPrompt, 0.3, 2000);
 
-CONTENT TO ENHANCE:
-{string.Join("\n", sources.Select((s, i) => $"{i + 1}. Title: {s.Title}\n   Description: {s.Description}"))}
-
-REQUIREMENTS:
-1. Remove ALL HTML tags and entities from titles and descriptions
-2. If language is not 'en', translate ALL text to {GetLanguageName(language)}
-3. Make descriptions clear and accessible 
-4. Keep technical terms accurate
-5. Ensure titles are concise
-
-Return ONLY a JSON array with this exact format (no markdown, no explanations):
-[
-  {{
-    ""originalIndex"": 0,
-    ""cleanTitle"": ""Enhanced title"",
-    ""enhancedDescription"": ""Clear description""
-  }}
-]
-
-CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
-
-            var history = new ChatHistory();
-            history.AddUserMessage(enhancementPrompt);
-
-            var settings = new OpenAIPromptExecutionSettings
+            if (!string.IsNullOrWhiteSpace(enhancementResult))
             {
-                Temperature = 0.3,
-                MaxTokens = 2000
-            };
-
-            var response = await _chatService.GetChatMessageContentAsync(history, settings);
-            var enhancementResult = response?.Content ?? "";
-
-            // Clean up potential markdown formatting
-            var jsonContent = enhancementResult.Trim();
-            if (jsonContent.StartsWith("```json"))
-            {
-                jsonContent = jsonContent.Substring(7);
-            }
-            else if (jsonContent.StartsWith("```"))
-            {
-                jsonContent = jsonContent.Substring(3);
-            }
-            
-            if (jsonContent.EndsWith("```"))
-            {
-                jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
-            }
-            
-            jsonContent = jsonContent.Trim();
-
-            // Try to parse the JSON response
-            try
-            {
-                var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
-                
-                for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
+                // Clean up potential markdown formatting
+                var jsonContent = enhancementResult.Trim();
+                if (jsonContent.StartsWith("```json"))
                 {
-                    var enhancement = enhancements[i];
-                    var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
+                    jsonContent = jsonContent.Substring(7);
+                }
+                else if (jsonContent.StartsWith("```"))
+                {
+                    jsonContent = jsonContent.Substring(3);
+                }
+                
+                if (jsonContent.EndsWith("```"))
+                {
+                    jsonContent = jsonContent.Substring(0, jsonContent.Length - 3);
+                }
+                
+                jsonContent = jsonContent.Trim();
+
+                try
+                {
+                    var enhancements = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
                     
-                    if (originalIndex >= 0 && originalIndex < sources.Count)
+                    for (int i = 0; i < Math.Min(enhancements.Length, sources.Count); i++)
                     {
-                        if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
-                        {
-                            sources[originalIndex].Title = titleProp.GetString() ?? sources[originalIndex].Title;
-                        }
+                        var enhancement = enhancements[i];
+                        var originalIndex = enhancement.TryGetProperty("originalIndex", out var indexProp) ? indexProp.GetInt32() : i;
                         
-                        if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
+                        if (originalIndex >= 0 && originalIndex < sources.Count)
                         {
-                            sources[originalIndex].Description = descProp.GetString() ?? sources[originalIndex].Description;
+                            if (enhancement.TryGetProperty("cleanTitle", out var titleProp))
+                            {
+                                var cleanTitle = titleProp.GetString();
+                                if (!string.IsNullOrWhiteSpace(cleanTitle))
+                                {
+                                    sources[originalIndex].Title = cleanTitle;
+                                }
+                            }
+                            
+                            if (enhancement.TryGetProperty("enhancedDescription", out var descProp))
+                            {
+                                var cleanDesc = descProp.GetString();
+                                if (!string.IsNullOrWhiteSpace(cleanDesc))
+                                {
+                                    sources[originalIndex].Description = cleanDesc;
+                                }
+                            }
                         }
+                    }
+
+                    _logger.LogInformation("Successfully enhanced {Count} sources with LLM cleaning and translation", enhancements.Length);
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(ex, "Failed to parse LLM enhancement response, falling back to regex cleaning");
+                    
+                    // Fallback to regex-based cleaning for sources
+                    foreach (var source in sources)
+                    {
+                        source.Title = RemoveHtml(source.Title);
+                        source.Description = RemoveHtml(source.Description);
                     }
                 }
             }
-            catch (JsonException ex)
+            else
             {
-                _logger.LogWarning(ex, "Failed to parse LLM enhancement response, applying basic cleanup");
-                // Fallback to basic cleanup
+                _logger.LogWarning("LLM enhancement returned empty response, falling back to regex cleaning");
+                
+                // Fallback to regex-based cleaning
                 foreach (var source in sources)
                 {
-                    source.Title = CleanHtmlFromText(source.Title);
-                    source.Description = CleanHtmlFromText(source.Description);
+                    source.Title = RemoveHtml(source.Title);
+                    source.Description = RemoveHtml(source.Description);
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "LLM-powered content enhancement failed, applying basic cleanup");
-            // Fallback to basic cleanup
+            _logger.LogWarning(ex, "Failed to enhance sources with LLM, falling back to regex cleaning");
+            
+            // Fallback to regex-based cleaning
             foreach (var source in sources)
             {
-                source.Title = CleanHtmlFromText(source.Title);
-                source.Description = CleanHtmlFromText(source.Description);
+                source.Title = RemoveHtml(source.Title);
+                source.Description = RemoveHtml(source.Description);
             }
         }
 
@@ -1929,6 +1942,29 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
     }
 
     /// <summary>
+    /// Removes duplicate sources based on URL and limits the total count for better performance
+    /// </summary>
+    private static List<ContentSource> DeduplicateAndLimitSources(List<ContentSource> sources, int maxSources = 30)
+    {
+        var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var deduplicated = new List<ContentSource>();
+
+        foreach (var source in sources.OrderByDescending(s => s.RelevanceScore))
+        {
+            if (!string.IsNullOrWhiteSpace(source.Url) && !seenUrls.Contains(source.Url))
+            {
+                deduplicated.Add(source);
+                seenUrls.Add(source.Url);
+                
+                if (deduplicated.Count >= maxSources)
+                    break;
+            }
+        }
+
+        return deduplicated;
+    }
+
+    /// <summary>
     /// Merges sources while avoiding duplicates based on URL
     /// </summary>
     private static void MergeUniqueSources(List<ContentSource> target, List<ContentSource> newSources)
@@ -1943,6 +1979,79 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
                 existingUrls.Add(source.Url);
             }
         }
+    }
+
+    /// <summary>
+    /// Direct HTTP client for Azure OpenAI API to handle API version compatibility issues
+    /// </summary>
+    private async Task<string> CallAzureOpenAIDirectAsync(string prompt, double temperature = 0.3, int maxTokens = 2000)
+    {
+        if (_httpClient == null) return string.Empty;
+
+        var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
+        var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
+
+        if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
+            return string.Empty;
+
+        try
+        {
+            var requestBody = new
+            {
+                messages = new[]
+                {
+                    new { role = "user", content = prompt }
+                },
+                max_tokens = maxTokens,
+                temperature = temperature
+            };
+
+            var json = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            // Handle both full URL endpoints and base endpoints
+            string requestUrl;
+            if (endpoint.Contains("/chat/completions"))
+            {
+                // Full URL provided (like the new credentials)
+                requestUrl = endpoint;
+            }
+            else
+            {
+                // Base endpoint - build the full URL
+                var modelId = Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? "gpt-4o";
+                requestUrl = $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview";
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Post, requestUrl);
+            request.Headers.Add("api-key", apiKey);
+            request.Content = content;
+
+            var response = await _httpClient.SendAsync(request);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(responseContent);
+                var choices = doc.RootElement.GetProperty("choices");
+                if (choices.GetArrayLength() > 0)
+                {
+                    var firstChoice = choices[0];
+                    var message = firstChoice.GetProperty("message");
+                    return message.GetProperty("content").GetString() ?? string.Empty;
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Azure OpenAI API call failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Direct Azure OpenAI API call failed");
+        }
+
+        return string.Empty;
     }
 
     /// <summary>
@@ -1998,20 +2107,20 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
                 var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
                 var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
 
-                // If more than 20% are common English words, likely needs translation (lowered threshold)
-                if (englishRatio > 0.20)
+                // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
+                if (englishRatio > 0.10)
                 {
                     _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
-                    var translationPrompt = $@"CRITICAL TRANSLATION TASK: The following learning journey content MUST be completely translated to {GetLanguageName(targetLanguage)}.
+                    var translationPrompt = $@"MANDATORY TRANSLATION: Translate this learning journey to {GetLanguageName(targetLanguage)} while maintaining EXACT JSON property names.
 
-STRICT REQUIREMENTS:
-1. EVERY word must be in {GetLanguageName(targetLanguage)} - NO English words except proper nouns and URLs
-2. Technical terms must be translated to their {GetLanguageName(targetLanguage)} equivalents
-3. Use culturally appropriate learning approaches for {GetLanguageName(targetLanguage)} speakers
-4. Maintain the exact same JSON structure
-5. Do NOT mix languages - use ONLY {GetLanguageName(targetLanguage)}
+CRITICAL REQUIREMENTS:
+1. Translate ONLY the text content to {GetLanguageName(targetLanguage)}
+2. Keep ALL JSON property names in English (topic, prerequisites, phases, etc.)
+3. Return valid JSON with NO markdown formatting
+4. Use natural {GetLanguageName(targetLanguage)} educational terminology
 
+CONTENT TO TRANSLATE:
 Topic: {response.LearningJourney.Topic}
 
 Prerequisites:
@@ -2023,33 +2132,62 @@ Learning Phases:
 Next Steps:
 {string.Join("\n", response.LearningJourney.NextSteps.Select((n, i) => $"{i + 1}. {n}"))}
 
-OUTPUT: Provide ONLY the complete JSON structure with ALL text translated to {GetLanguageName(targetLanguage)}:";
+Return as this EXACT JSON structure (translate only text values, keep property names):
+{{
+  ""topic"": ""translated topic"",
+  ""totalEstimatedTime"": ""translated time"",
+  ""phases"": [
+    {{
+      ""phase"": ""translated phase name"",
+      ""difficultyRange"": ""translated difficulty"",
+      ""estimatedDuration"": ""translated duration"",
+      ""learningObjectives"": [""translated objective 1"", ""translated objective 2""],
+      ""contentTypes"": [""translated type 1"", ""translated type 2""],
+      ""assessmentMethods"": [""translated method 1""],
+      ""accessibilityFeatures"": [""translated feature 1""]
+    }}
+  ],
+  ""prerequisites"": [""translated prerequisite 1"", ""translated prerequisite 2""],
+  ""nextSteps"": [""translated step 1"", ""translated step 2""],
+  ""confidenceLevel"": ""translated confidence""
+}}
 
-                    var history = new ChatHistory();
-                    history.AddUserMessage(translationPrompt);
+RETURN ONLY THE JSON - NO MARKDOWN, NO EXPLANATIONS:";
 
-                    var settings = new OpenAIPromptExecutionSettings
-                    {
-                        Temperature = 0.3, // Lower temperature for more consistent translation
-                        MaxTokens = 3000
-                    };
-
-                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, settings);
-                    var translatedContent = chatResponse?.Content?.Trim();
+                    // Use direct API call to avoid API version conflicts
+                    var translatedContent = await CallAzureOpenAIDirectAsync(translationPrompt, 0.3, 3000);
 
                     if (!string.IsNullOrWhiteSpace(translatedContent))
                     {
                         try
                         {
-                            // Try to parse the translated content and update the response
-                            if (TryParseLearningJourney(translatedContent, out var translatedJourney))
+                            // Clean up markdown formatting if present
+                            var cleanedContent = translatedContent.Trim();
+                            if (cleanedContent.StartsWith("```json"))
+                            {
+                                cleanedContent = cleanedContent.Substring(7);
+                            }
+                            else if (cleanedContent.StartsWith("```"))
+                            {
+                                cleanedContent = cleanedContent.Substring(3);
+                            }
+                            
+                            if (cleanedContent.EndsWith("```"))
+                            {
+                                cleanedContent = cleanedContent.Substring(0, cleanedContent.Length - 3);
+                            }
+                            
+                            cleanedContent = cleanedContent.Trim();
+
+                            // Try to parse the cleaned translated content
+                            if (TryParseLearningJourney(cleanedContent, out var translatedJourney))
                             {
                                 response.LearningJourney = translatedJourney.LearningJourney;
                                 _logger.LogInformation("Learning journey successfully translated to {Language}", targetLanguage);
                             }
                             else
                             {
-                                _logger.LogWarning("Failed to parse translated learning journey, keeping original");
+                                _logger.LogWarning("Failed to parse translated learning journey, keeping original. Content: {Content}", cleanedContent.Substring(0, Math.Min(200, cleanedContent.Length)));
                             }
                         }
                         catch (Exception parseEx)
@@ -2097,24 +2235,25 @@ OUTPUT: Provide ONLY the complete JSON structure with ALL text translated to {Ge
             var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word));
             var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
 
-            // If more than 20% are common English words, likely needs translation (lowered threshold)
-            if (englishRatio > 0.20)
+            // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
+            if (englishRatio > 0.10)
             {
                 try
                 {
-                    var translationPrompt = $@"CRITICAL TRANSLATION TASK: Translate the following response COMPLETELY to {GetLanguageName(targetLanguage)}.
+                    var translationPrompt = $@"MANDATORY TRANSLATION: You must translate EVERY SINGLE WORD of the following content to {GetLanguageName(targetLanguage)}. This is critical for accessibility and user experience.
 
-STRICT REQUIREMENTS:
-1. EVERY word must be in {GetLanguageName(targetLanguage)} - NO English words except proper nouns and URLs
-2. Maintain all technical accuracy
-3. Use culturally appropriate examples for {GetLanguageName(targetLanguage)} speakers
-4. Keep the same informative tone and structure
-5. Do NOT add any commentary - provide ONLY the translated content
+STRICT TRANSLATION REQUIREMENTS:
+1. Translate EVERY word to {GetLanguageName(targetLanguage)} - absolutely NO English words allowed except proper nouns like ""Microsoft"", ""Azure"", ""GitHub"" and URLs
+2. Use natural, fluent {GetLanguageName(targetLanguage)} expressions, not literal word-for-word translation
+3. Adapt technical concepts to {GetLanguageName(targetLanguage)} technical terminology  
+4. Maintain the same informative tone and structure
+5. Keep all URLs and proper product names unchanged
+6. Return ONLY the translated content with no additional commentary or explanations
 
 CONTENT TO TRANSLATE:
 {response.Response}
 
-TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
+COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
                     var history = new ChatHistory();
                     history.AddUserMessage(translationPrompt);
@@ -2178,8 +2317,8 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
         var cleaned = input;
 
-        // Handle JSON structures - multiple approaches for robustness
-        if (cleaned.Contains("\"title\":"))
+        // Handle JSON structures at the start of text - more aggressive cleaning
+        if (cleaned.StartsWith("{\"title\":") || cleaned.Contains("\\\"title\\\""))
         {
             try
             {
@@ -2201,14 +2340,18 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 // JSON parsing failed, continue with regex approach
             }
             
-            // Second try: Extract title from JSON using more comprehensive regex patterns
+            // Enhanced regex patterns to handle more malformed content types
             var patterns = new[]
             {
                 @"\{""title"":""([^""]+)""[^}]*\}",                    // {"title":"Title","content":"..."}
                 @"""title"":""([^""]+)""",                            // "title":"Title"
-                @"\{""title"":""([^""]*?)"".*?\}",                   // More flexible JSON structure
+                @"\{""title"":""([^""]*?)"".*?\}",                   // More flexible JSON structure  
                 @"\{\\""title\\"":\\""([^\\""]*?)\\"".*?\}",         // Escaped quotes
                 @"\{\\?""title\\?"":?\\?""([^\\""]*?)\\?""",        // Various escape patterns
+                @"title[""']:\s*[""']([^""']+)[""']",                // Flexible title extraction
+                @"\{[^}]*""title""[^}]*:\s*""([^""]+)""[^}]*\}",     // JSON with other properties
+                @"\\?\{\\?""title\\?""\\?:\\?""([^\\""]+)\\?""",     // Heavily escaped JSON
+                @"\{""title"":""([^""]*?)"",""content"":",           // More specific JSON pattern
             };
             
             foreach (var pattern in patterns)
@@ -2217,8 +2360,12 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 if (match.Success && !string.IsNullOrWhiteSpace(match.Groups[1].Value))
                 {
                     var extractedTitle = match.Groups[1].Value;
-                    // Decode any remaining escape sequences
-                    extractedTitle = extractedTitle.Replace("\\\"", "\"").Replace("\\n", " ").Replace("\\r", " ");
+                    // Decode escape sequences and clean up
+                    extractedTitle = extractedTitle.Replace("\\\"", "\"")
+                                                   .Replace("\\n", " ")
+                                                   .Replace("\\r", " ")
+                                                   .Replace("\\t", " ")
+                                                   .Replace("\\\\", "\\");
                     return CleanTitle(extractedTitle);
                 }
             }

@@ -379,56 +379,91 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               }}
             />
 
-            {/* Book in right hand */}
+            {/* Messenger bag strap (goes across body from left shoulder to right side) */}
             <div
               aria-hidden
               style={{
                 position: 'absolute',
-                right: '1.5%',
-                top: '42%',
-                width: '16%',
-                height: '22%',
-                background: 'linear-gradient(135deg, #E7CFA4, #C9973E)',
-                borderRadius: '4px',
-                boxShadow: '0 3px 8px rgba(0,0,0,0.15)',
-                border: '1px solid #B8860B',
-                transform: 'rotate(10deg)',
-                transformOrigin: 'center',
-                zIndex: 3
-              }}
-            />
-            {/* Book spine */}
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                right: '13%',
-                top: '43%',
-                width: '2%',
-                height: '20%',
-                background: 'linear-gradient(180deg, #B8860B, #8B5A2B)',
+                left: '20%',
+                top: '35%',
+                width: '60%',
+                height: '3px',
+                background: 'linear-gradient(to right, #654321, #3D2914, #654321)',
                 borderRadius: '2px',
-                transform: 'rotate(10deg)',
-                zIndex: 3
+                transform: 'rotate(12deg)',
+                transformOrigin: 'left center',
+                zIndex: 1
               }}
             />
-
-            {/* Right hand gripping book */}
+            
+            {/* Brown messenger bag (positioned on right side behind arm) */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '2%',
+                top: '50%',
+                width: '18%',
+                height: '25%',
+                background: 'linear-gradient(135deg, #8B4513, #A0522D)',
+                borderRadius: '6px 6px 8px 8px',
+                boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                border: '1px solid #654321',
+                transform: 'rotate(5deg)',
+                transformOrigin: 'center',
+                zIndex: 1
+              }}
+            />
+            
+            {/* Messenger bag flap */}
             <div
               aria-hidden
               style={{
                 position: 'absolute',
                 right: '4%',
-                top: '49%',
-                width: '6%',
-                height: '6%',
-                background: 'radial-gradient(circle at 30% 30%, #9aa0a6, #6b7280)',
-                borderRadius: '50%',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.25)',
-                zIndex: 4
+                top: '52%',
+                width: '14%',
+                height: '10%',
+                background: 'linear-gradient(135deg, #A0522D, #8B4513)',
+                borderRadius: '4px 4px 0 0',
+                border: '1px solid #654321',
+                transform: 'rotate(5deg)',
+                zIndex: 2
               }}
             />
-            {/* Left hand & pen removed; replaced by waving animation above */}
+            
+            {/* Bag buckle/clasp */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '8%',
+                top: '58%',
+                width: '4%',
+                height: '3%',
+                background: 'linear-gradient(135deg, #DAA520, #B8860B)',
+                borderRadius: '1px',
+                border: '1px solid #8B7355',
+                transform: 'rotate(5deg)',
+                zIndex: 3
+              }}
+            />
+            
+            {/* Connection point where strap meets bag */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '18%',
+                top: '48%',
+                width: '4px',
+                height: '4px',
+                background: '#3D2914',
+                borderRadius: '50%',
+                zIndex: 2
+              }}
+            />
+            {/* Left hand waving animation - no longer holding pen, replaced with messenger bag on right */}
           </div>
           
           {/* Round glasses - key feature of the new design */}
