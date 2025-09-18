@@ -4467,15 +4467,53 @@ Translation to {languageName}:";
             // Step 2: Get real content from multiple sources
             var realContentSources = new List<ContentSource>();
             
-            // First, try to get content from the existing discovery logic that's already working
+            // Enhanced multi-product search when "All Products" is selected
             var productFilter = preferences?.ProductFilter ?? "Microsoft";
-            var searchQuery = string.IsNullOrEmpty(productFilter) || productFilter == "All Microsoft Products" 
-                ? $"{name} Microsoft Azure tutorials blog posts"
-                : $"{name} {productFilter} Microsoft tutorials blog posts";
-
-            // Use the existing Brave search that's already returning real content
-            var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 10, "us", "moderate");
-            var existingContentSources = ExtractSourcesFromBraveSearch(braveResults, name, searchQuery);
+            var existingContentSources = new List<ContentSource>();
+            
+            if (string.IsNullOrEmpty(productFilter) || productFilter == "All Microsoft Products")
+            {
+                // Search across multiple Microsoft product categories for broader content discovery
+                var productCategories = new[] { "Azure", "Microsoft 365", "Power Platform", "Teams", "SharePoint", "Dynamics 365" };
+                var allProductSources = new List<ContentSource>();
+                
+                foreach (var product in productCategories.Take(4)) // Limit to top 4 for performance
+                {
+                    try
+                    {
+                        var searchQuery = $"{name} {product} Microsoft tutorials blog posts";
+                        var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, "us", "moderate");
+                        var productSources = ExtractSourcesFromBraveSearch(braveResults, name, searchQuery);
+                        
+                        // Tag sources with the specific product for better categorization
+                        foreach (var source in productSources)
+                        {
+                            if (string.IsNullOrEmpty(source.Description))
+                                source.Description = $"Content related to {product}";
+                            else if (!source.Description.ToLowerInvariant().Contains(product.ToLowerInvariant()))
+                                source.Description += $" (Related to {product})";
+                        }
+                        
+                        allProductSources.AddRange(productSources);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to search for {Product} content for {Name}", product, name);
+                    }
+                }
+                
+                // Deduplicate and select best sources across all products
+                existingContentSources = DeduplicateByUrl(allProductSources).Take(8).ToList();
+                _logger.LogInformation("Multi-product search for {Name} found {Count} sources across all Microsoft products", name, existingContentSources.Count);
+            }
+            else
+            {
+                // Single product search when specific product is selected
+                var searchQuery = $"{name} {productFilter} Microsoft tutorials blog posts";
+                var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 10, "us", "moderate");
+                existingContentSources = ExtractSourcesFromBraveSearch(braveResults, name, searchQuery);
+                _logger.LogInformation("Single product search for {Name} with {Product} found {Count} sources", name, productFilter, existingContentSources.Count);
+            }
             
             // Add existing sources but enhance them with validation
             foreach (var source in existingContentSources.Take(5))
@@ -4894,6 +4932,26 @@ Translation to {languageName}:";
         }
         
         return Math.Min(score, 100);
+    }
+
+    /// <summary>
+    /// Deduplicates content sources by URL to avoid showing duplicate entries
+    /// </summary>
+    private static List<ContentSource> DeduplicateByUrl(List<ContentSource> sources)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var deduplicated = new List<ContentSource>();
+        
+        foreach (var source in sources)
+        {
+            if (!string.IsNullOrEmpty(source.Url) && !seen.Contains(source.Url))
+            {
+                seen.Add(source.Url);
+                deduplicated.Add(source);
+            }
+        }
+        
+        return deduplicated;
     }
 
     /// <summary>
