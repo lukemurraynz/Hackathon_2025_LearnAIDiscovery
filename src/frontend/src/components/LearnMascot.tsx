@@ -379,47 +379,79 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
               }}
             />
 
-            {/* Book in right hand */}
+            {/* Brown messenger bag in right hand */}
             <div
               aria-hidden
               style={{
                 position: 'absolute',
-                right: '1.5%',
-                top: '42%',
-                width: '16%',
-                height: '22%',
-                background: 'linear-gradient(135deg, #E7CFA4, #C9973E)',
-                borderRadius: '4px',
-                boxShadow: '0 3px 8px rgba(0,0,0,0.15)',
-                border: '1px solid #B8860B',
-                transform: 'rotate(10deg)',
+                right: '1%',
+                top: '38%',
+                width: '20%',
+                height: '28%',
+                background: 'linear-gradient(135deg, #8B4513, #A0522D)',
+                borderRadius: '6px 6px 8px 8px',
+                boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                border: '1px solid #654321',
+                transform: 'rotate(8deg)',
                 transformOrigin: 'center',
                 zIndex: 3
               }}
             />
-            {/* Book spine */}
+            {/* Messenger bag flap */}
             <div
               aria-hidden
               style={{
                 position: 'absolute',
-                right: '13%',
-                top: '43%',
-                width: '2%',
-                height: '20%',
-                background: 'linear-gradient(180deg, #B8860B, #8B5A2B)',
+                right: '2%',
+                top: '36%',
+                width: '18%',
+                height: '12%',
+                background: 'linear-gradient(135deg, #A0522D, #8B4513)',
+                borderRadius: '4px 4px 0 0',
+                border: '1px solid #654321',
+                transform: 'rotate(8deg)',
+                zIndex: 4
+              }}
+            />
+            {/* Messenger bag strap */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '8%',
+                top: '32%',
+                width: '3px',
+                height: '15%',
+                background: 'linear-gradient(180deg, #654321, #5D4037)',
                 borderRadius: '2px',
-                transform: 'rotate(10deg)',
-                zIndex: 3
+                transform: 'rotate(25deg)',
+                zIndex: 2
+              }}
+            />
+            {/* Bag buckle/clasp */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                right: '8%',
+                top: '42%',
+                width: '4%',
+                height: '3%',
+                background: 'linear-gradient(135deg, #DAA520, #B8860B)',
+                borderRadius: '1px',
+                border: '1px solid #8B7355',
+                transform: 'rotate(8deg)',
+                zIndex: 5
               }}
             />
 
-            {/* Right hand gripping book */}
+            {/* Right hand gripping messenger bag */}
             <div
               aria-hidden
               style={{
                 position: 'absolute',
-                right: '4%',
-                top: '49%',
+                right: '5%',
+                top: '50%',
                 width: '6%',
                 height: '6%',
                 background: 'radial-gradient(circle at 30% 30%, #9aa0a6, #6b7280)',
@@ -428,7 +460,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
                 zIndex: 4
               }}
             />
-            {/* Left hand & pen removed; replaced by waving animation above */}
+            {/* Left hand waving animation - no longer holding pen, replaced with messenger bag on right */}
           </div>
           
           {/* Round glasses - key feature of the new design */}
