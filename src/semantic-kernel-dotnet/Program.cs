@@ -1,13 +1,85 @@
 using Microsoft.SemanticKernel;
 using SemanticKernel.ContentDiscovery.Services;
 using SemanticKernel.ContentDiscovery.Plugins;
+using SemanticKernel.ContentDiscovery.HealthChecks;
 using Azure.Identity;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Collections;
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using Serilog;
+using Serilog.Events;
+using Serilog.Context;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Serilog for structured logging
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.SemanticKernel", LogEventLevel.Information)
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithEnvironmentName()
+    .Enrich.WithProcessId()
+    .Enrich.WithThreadId()
+    .Enrich.WithCorrelationId()
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}: {Message:lj} {Properties}{NewLine}{Exception}")
+    .WriteTo.ApplicationInsights(builder.Configuration.GetConnectionString("ApplicationInsights"), TelemetryConverter.Traces)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
+// Activity Source for Semantic Kernel observability
+var activitySource = new ActivitySource("SemanticKernel.ContentDiscovery");
+builder.Services.AddSingleton(activitySource);
+
+// Custom Meter for business metrics
+var meter = new Meter("SemanticKernel.ContentDiscovery");
+builder.Services.AddSingleton(meter);
+
+// OpenTelemetry Configuration
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .SetResourceBuilder(ResourceBuilder.CreateDefault()
+            .AddService("microsoft-learn-content-discovery", "1.0.0")
+            .AddAttributes(new Dictionary<string, object>
+            {
+                ["deployment.environment"] = builder.Environment.EnvironmentName,
+                ["service.namespace"] = "microsoft.learn.ai",
+                ["service.instance.id"] = Environment.MachineName
+            }))
+        .AddSource("Microsoft.SemanticKernel")
+        .AddSource("SemanticKernel.ContentDiscovery")
+        .AddSource("ModelContextProtocol")
+        .AddAspNetCoreInstrumentation(options =>
+        {
+            options.RecordException = true;
+        })
+        .AddHttpClientInstrumentation(options =>
+        {
+            options.RecordException = true;
+            options.FilterHttpRequestMessage = req => !req.RequestUri?.ToString().Contains("telemetry") == true;
+        })
+        .AddConsoleExporter()
+        .AddOtlpExporter()) // For Application Insights and other OTLP-compatible systems
+    .WithMetrics(metrics => metrics
+        .SetResourceBuilder(ResourceBuilder.CreateDefault()
+            .AddService("microsoft-learn-content-discovery", "1.0.0"))
+        .AddMeter("Microsoft.SemanticKernel")
+        .AddMeter("SemanticKernel.ContentDiscovery")
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddConsoleExporter()
+        .AddOtlpExporter());
 
 // Add services to the container
 builder.Services.AddControllers();
@@ -32,6 +104,16 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader();
     });
 });
+
+// Health Checks
+builder.Services.AddScoped<SemanticKernelHealthCheck>();
+builder.Services.AddScoped<AzureOpenAIHealthCheck>();
+builder.Services.AddScoped<ExternalServicesHealthCheck>();
+
+builder.Services.AddHealthChecks()
+    .AddCheck<SemanticKernelHealthCheck>("semantic-kernel")
+    .AddCheck<AzureOpenAIHealthCheck>("azure-openai")
+    .AddCheck<ExternalServicesHealthCheck>("external-services");
 
 // Behind Azure reverse proxies (SWA -> Container Apps), honor X-Forwarded-* headers
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -222,6 +304,24 @@ if (app.Environment.IsDevelopment())
 app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
+
+// Add correlation ID middleware for tracing
+app.Use(async (context, next) =>
+{
+    var correlationId = context.Request.Headers["X-Correlation-ID"].FirstOrDefault() 
+                       ?? context.Request.Headers["X-Request-ID"].FirstOrDefault()
+                       ?? Guid.NewGuid().ToString();
+    
+    context.Response.Headers["X-Correlation-ID"] = correlationId;
+    
+    using var activity = activitySource.StartActivity("HTTP Request");
+    activity?.SetTag("http.correlation_id", correlationId);
+    activity?.SetTag("http.method", context.Request.Method);
+    activity?.SetTag("http.path", context.Request.Path);
+    
+    await next.Invoke();
+});
+
 app.UseRouting();
 
 app.MapControllers();
@@ -229,8 +329,39 @@ app.MapControllers();
 // Root route for liveness/readiness probes
 app.MapGet("/", () => Results.Ok(new { status = "ok" }));
 
-// Health check endpoint
-app.MapGet("/health", (IServiceProvider serviceProvider) =>
+// Health check endpoint with detailed diagnostics
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var result = new
+        {
+            status = report.Status.ToString(),
+            timestamp = DateTime.UtcNow,
+            duration = report.TotalDuration.TotalMilliseconds,
+            checks = report.Entries.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new
+                {
+                    status = kvp.Value.Status.ToString(),
+                    duration = kvp.Value.Duration.TotalMilliseconds,
+                    description = kvp.Value.Description,
+                    data = kvp.Value.Data
+                })
+        };
+        await context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(result));
+    },
+    ResultStatusCodes =
+    {
+        [Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy] = StatusCodes.Status200OK,
+        [Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded] = StatusCodes.Status200OK,
+        [Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+    }
+});
+
+// Legacy health endpoint for backward compatibility
+app.MapGet("/health/legacy", (IServiceProvider serviceProvider) =>
 {
     var config = serviceProvider.GetRequiredService<IConfiguration>();
     var azureEndpoint = config["AzureOpenAI:Endpoint"] ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");

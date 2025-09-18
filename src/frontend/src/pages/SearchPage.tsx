@@ -26,6 +26,18 @@ const useStyles = makeStyles({
     maxWidth: '1200px',
     margin: '0 auto'
   },
+  // Enhanced container for visual support with high contrast and improved spacing
+  containerVisualEnhanced: {
+    padding: tokens.spacingVerticalXXL,
+    maxWidth: '1200px',
+    margin: '0 auto',
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `2px solid ${tokens.colorBrandStroke1}`,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow16,
+    lineHeight: '1.6',
+    fontSize: tokens.fontSizeBase300
+  },
   // When cognitive support is enabled, we elevate the main content above an overlay
   focusContainer: {
     position: 'relative',
@@ -51,20 +63,43 @@ const useStyles = makeStyles({
   },
   searchFormEnhanced: {
     marginBottom: tokens.spacingVerticalXL,
-    padding: tokens.spacingVerticalXL,
-    border: `3px solid ${tokens.colorBrandStroke1}`,
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingVerticalXL}`,
+    border: `4px solid ${tokens.colorBrandStroke1}`,
     background: `linear-gradient(145deg, ${tokens.colorNeutralBackground1}, ${tokens.colorNeutralBackground2})`,
-    boxShadow: tokens.shadow16
+    boxShadow: tokens.shadow28,
+    borderRadius: tokens.borderRadiusLarge,
+    '& *': {
+      fontSize: tokens.fontSizeBase300,
+      lineHeight: '1.6'
+    },
+    '& label': {
+      fontSize: tokens.fontSizeBase400,
+      fontWeight: tokens.fontWeightSemibold,
+      color: tokens.colorBrandForeground1
+    }
   },
   buttonPrimary: {
     marginRight: tokens.spacingHorizontalM
   },
   buttonPrimaryEnhanced: {
     marginRight: tokens.spacingHorizontalM,
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXL}`,
-    fontSize: tokens.fontSizeBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    boxShadow: tokens.shadow8
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalXXL}`,
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightBold,
+    boxShadow: tokens.shadow16,
+    border: `3px solid ${tokens.colorBrandStroke1}`,
+    minHeight: '48px',
+    backgroundColor: tokens.colorBrandBackground,
+    color: tokens.colorNeutralForegroundOnBrand,
+    '&:hover': {
+      backgroundColor: tokens.colorBrandBackgroundHover,
+      boxShadow: tokens.shadow28,
+      transform: 'translateY(-2px)'
+    },
+    '&:focus': {
+      outline: `4px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: '2px'
+    }
   },
   keyboardShortcutsPopup: {
     padding: tokens.spacingVerticalM,
@@ -89,6 +124,90 @@ const useStyles = makeStyles({
     fontFamily: 'monospace',
     fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold
+  },
+  // Enhanced visual accessibility styles
+  visualHeading: {
+    fontSize: '36px',
+    fontWeight: 700,
+    color: tokens.colorBrandForeground1,
+    marginBottom: '12px',
+    textShadow: '1px 1px 2px rgba(0,0,0,0.1)',
+    lineHeight: '1.4'
+  },
+  visualSubheading: {
+    fontSize: '20px',
+    color: tokens.colorNeutralForeground2,
+    fontWeight: tokens.fontWeightSemibold,
+    lineHeight: '1.5',
+    marginBottom: '16px'
+  },
+  visualCard: {
+    border: `3px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow28,
+    padding: tokens.spacingVerticalXXL,
+    '& *': {
+      fontSize: tokens.fontSizeBase300,
+      lineHeight: '1.6'
+    }
+  },
+  visualInput: {
+    fontSize: tokens.fontSizeBase300,
+    padding: tokens.spacingVerticalL,
+    border: `3px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusMedium,
+    ':focus': {
+      outline: `3px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: '2px'
+    }
+  },
+  visualSelect: {
+    fontSize: tokens.fontSizeBase300,
+    padding: tokens.spacingVerticalL,
+    border: `3px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusMedium,
+    minHeight: '48px',
+    ':focus': {
+      outline: `3px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: '2px'
+    }
+  },
+  visualCheckbox: {
+    '& .fui-Checkbox__indicator': {
+      width: '20px',
+      height: '20px',
+      border: `3px solid ${tokens.colorNeutralStroke1}`
+    },
+    '& .fui-Checkbox__label': {
+      fontSize: tokens.fontSizeBase300,
+      fontWeight: tokens.fontWeightSemibold,
+      marginLeft: tokens.spacingHorizontalM
+    },
+    '&:focus-within': {
+      outline: `3px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: '2px',
+      borderRadius: tokens.borderRadiusSmall
+    }
+  },
+  visualLabel: {
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightBold,
+    color: tokens.colorBrandForeground1,
+    marginBottom: tokens.spacingVerticalS,
+    display: 'block'
+  },
+  visualBadge: {
+    fontSize: tokens.fontSizeBase300,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    fontWeight: tokens.fontWeightBold,
+    border: `2px solid`,
+    borderRadius: tokens.borderRadiusMedium
+  },
+  visualText: {
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: '1.6',
+    color: tokens.colorNeutralForeground1
   }
 });
 
@@ -292,24 +411,30 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
       {/* Cognitive focus overlay to reduce distractions */}
       {hasCognitiveSupport && <div aria-hidden="true" className={styles.focusOverlay} />}
       <div
-        className={hasCognitiveSupport ? `${styles.container} ${styles.focusContainer}` : styles.container}
+        className={
+          hasCognitiveSupport 
+            ? `${hasVisualSupport ? styles.containerVisualEnhanced : styles.container} ${styles.focusContainer}` 
+            : hasVisualSupport 
+              ? styles.containerVisualEnhanced 
+              : styles.container
+        }
         style={hasCognitiveSupport ? { fontSize: tokens.fontSizeBase300, lineHeight: '1.6' } : undefined}
       >
         <div style={{ marginBottom: tokens.spacingVerticalXL }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ 
-                fontSize: hasVisualSupport ? '32px' : '28px', 
+              <h2 className={hasVisualSupport ? styles.visualHeading : ''} style={!hasVisualSupport ? { 
+                fontSize: '28px', 
                 fontWeight: 600, 
-                color: hasVisualSupport ? tokens.colorBrandForeground1 : '#323130',
+                color: '#323130',
                 marginBottom: '8px'
-              }}>
+              } : undefined}>
                 🎯 Content Discovery
               </h2>
-              <Text style={{ 
-                fontSize: hasVisualSupport ? '18px' : '16px', 
+              <Text className={hasVisualSupport ? styles.visualSubheading : ''} style={!hasVisualSupport ? { 
+                fontSize: '16px', 
                 color: '#605e5c' 
-              }}>
+              } : undefined}>
                 Find Microsoft Learn content from MVPs and experts with accessibility in mind
               </Text>
             </div>
@@ -319,6 +444,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                 icon={<SpeakerMuteFilled />}
                 onClick={() => speakText('Content Discovery page. Find Microsoft Learn content from MVPs and experts with accessibility in mind.')}
                 size={controlSize as any}
+                className={hasVisualSupport ? styles.buttonPrimaryEnhanced : ''}
               >
                 Speak
               </Button>
@@ -329,23 +455,45 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
         {/* Search Form */}
         <Card className={hasVisualSupport ? styles.searchFormEnhanced : styles.searchForm}>
           <div style={{ display: 'grid', gap: hasMotorSupport ? tokens.spacingVerticalL : '16px' }}>
-            <Field label="MVP/Author Name" required>
+            <Field 
+              label={
+                <span className={hasVisualSupport ? styles.visualLabel : ''}>
+                  MVP/Author Name (Required)
+                </span>
+              } 
+              required
+            >
               <Input
                 value={filters.mvpName}
                 onChange={(_, data) => setFilters(prev => ({ ...prev, mvpName: data.value }))}
                 placeholder="e.g., Luke Murray"
                 contentBefore={<Search24Regular />}
                 size={controlSize as any}
+                className={hasVisualSupport ? styles.visualInput : ''}
                 style={hasMotorSupport ? { minHeight: 44 } : undefined}
+                aria-describedby="mvp-name-help"
               />
+              {hasVisualSupport && (
+                <Text id="mvp-name-help" className={styles.visualText} style={{ marginTop: '8px', fontSize: tokens.fontSizeBase200 }}>
+                  Enter the name of a Microsoft MVP or community expert to discover their content
+                </Text>
+              )}
             </Field>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: hasMotorSupport ? tokens.spacingHorizontalL : '16px' }}>
-              <Field label="Product Focus">
+              <Field 
+                label={
+                  <span className={hasVisualSupport ? styles.visualLabel : ''}>
+                    Product Focus
+                  </span>
+                }
+              >
                 <Select 
                   value={filters.productFilter}
                   onChange={(_e, data) => setFilters(prev => ({ ...prev, productFilter: (data as any).value ?? '' }))}
                   size={controlSize as any}
+                  className={hasVisualSupport ? styles.visualSelect : ''}
+                  aria-describedby="product-filter-help"
                 >
                   <option value="">All Products</option>
                   <option value="Azure">Azure</option>
@@ -355,13 +503,26 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                   <option value="Teams">Teams</option>
                   <option value="SharePoint">SharePoint</option>
                 </Select>
+                {hasVisualSupport && (
+                  <Text id="product-filter-help" className={styles.visualText} style={{ marginTop: '8px', fontSize: tokens.fontSizeBase200 }}>
+                    Filter content by specific Microsoft product or service
+                  </Text>
+                )}
               </Field>
 
-              <Field label="Language Preference">
+              <Field 
+                label={
+                  <span className={hasVisualSupport ? styles.visualLabel : ''}>
+                    Language Preference
+                  </span>
+                }
+              >
                 <Select 
                   value={filters.language}
                   onChange={(_e, data) => setFilters(prev => ({ ...prev, language: (data as any).value ?? 'en' }))}
                   size={controlSize as any}
+                  className={hasVisualSupport ? styles.visualSelect : ''}
+                  aria-describedby="language-help"
                 >
                 <option value="en">English</option>
                 <option value="es">Spanish</option>
@@ -372,31 +533,86 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                 <option value="zh">Chinese (Simplified)</option>
                 <option value="hi">Hindi</option>
               </Select>
+              {hasVisualSupport && (
+                <Text id="language-help" className={styles.visualText} style={{ marginTop: '8px', fontSize: tokens.fontSizeBase200 }}>
+                  Content will be prioritized in your preferred language
+                </Text>
+              )}
             </Field>
           </div>
 
-          <Field label="Accessibility Requirements">
+          <Field 
+            label={
+              <span className={hasVisualSupport ? styles.visualLabel : ''}>
+                Accessibility Requirements
+              </span>
+            }
+          >
+            {hasVisualSupport && (
+              <Text className={styles.visualText} style={{ marginBottom: tokens.spacingVerticalM, display: 'block' }}>
+                Select accessibility features to enhance your content discovery experience:
+              </Text>
+            )}
             <div style={{ 
               display: 'flex', 
               flexWrap: 'wrap', 
-              gap: hasMotorSupport ? tokens.spacingHorizontalL : '12px', 
+              gap: hasMotorSupport ? tokens.spacingHorizontalL : hasVisualSupport ? tokens.spacingHorizontalL : '12px', 
               marginTop: '8px' 
             }}>
               {[
-                { value: 'visual', label: 'Visual Support', description: 'High contrast, larger text, visual indicators' },
-                { value: 'hearing', label: 'Hearing Support', description: 'Text-to-speech, captions, transcripts' },
-                { value: 'motor', label: 'Motor Support', description: 'Larger controls, keyboard navigation' },
-                { value: 'cognitive', label: 'Cognitive Support', description: 'Simplified layout, focus mode' }
+                { 
+                  value: 'visual', 
+                  label: 'Visual Support', 
+                  description: 'High contrast, larger text, visual indicators',
+                  icon: '👁️'
+                },
+                { 
+                  value: 'hearing', 
+                  label: 'Hearing Support', 
+                  description: 'Text-to-speech, captions, transcripts',
+                  icon: '🔊'
+                },
+                { 
+                  value: 'motor', 
+                  label: 'Motor Support', 
+                  description: 'Larger controls, keyboard navigation',
+                  icon: '⌨️'
+                },
+                { 
+                  value: 'cognitive', 
+                  label: 'Cognitive Support', 
+                  description: 'Simplified layout, focus mode',
+                  icon: '🧠'
+                }
               ].map(item => (
                 item.value === 'motor' ? (
                   <div key={item.value} style={{ display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS }}>
-                    <Checkbox
-                      label={item.label}
-                      checked={filters.accessibilityNeeds.includes(item.value)}
-                      onChange={() => toggleAccessibility(item.value)}
-                      style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
-                      aria-describedby={`acc-${item.value}-desc`}
-                    />
+                    <div className={hasVisualSupport ? styles.visualCheckbox : ''}>
+                      <Checkbox
+                        label={
+                          hasVisualSupport ? 
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span>{item.icon}</span>
+                              <span>{item.label}</span>
+                            </span> : 
+                            item.label
+                        }
+                        checked={filters.accessibilityNeeds.includes(item.value)}
+                        onChange={() => toggleAccessibility(item.value)}
+                        style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+                        aria-describedby={`acc-${item.value}-desc`}
+                      />
+                    </div>
+                    {hasVisualSupport && (
+                      <Text style={{ 
+                        fontSize: tokens.fontSizeBase200, 
+                        color: tokens.colorNeutralForeground3,
+                        maxWidth: '200px',
+                        marginTop: '4px'
+                      }}>
+                        {item.description}
+                      </Text>
+                    )}
                     {hasMotorSupport && (
                       <Popover withArrow positioning="above-start" open>
                         <PopoverTrigger disableButtonEnhancement>
@@ -436,57 +652,127 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange }) => {
                     )}
                   </div>
                 ) : (
-                  <Checkbox
-                    key={item.value}
-                    label={item.label}
-                    checked={filters.accessibilityNeeds.includes(item.value)}
-                    onChange={() => toggleAccessibility(item.value)}
-                    style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
-                    aria-describedby={`acc-${item.value}-desc`}
-                  />
+                  <div key={item.value} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <div className={hasVisualSupport ? styles.visualCheckbox : ''}>
+                      <Checkbox
+                        label={
+                          hasVisualSupport ? 
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span>{item.icon}</span>
+                              <span>{item.label}</span>
+                            </span> : 
+                            item.label
+                        }
+                        checked={filters.accessibilityNeeds.includes(item.value)}
+                        onChange={() => toggleAccessibility(item.value)}
+                        style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
+                        aria-describedby={`acc-${item.value}-desc`}
+                      />
+                    </div>
+                    {hasVisualSupport && (
+                      <Text style={{ 
+                        fontSize: tokens.fontSizeBase200, 
+                        color: tokens.colorNeutralForeground3,
+                        maxWidth: '200px',
+                        marginLeft: hasVisualSupport ? '28px' : '0',
+                        lineHeight: '1.4'
+                      }}>
+                        {item.description}
+                      </Text>
+                    )}
+                  </div>
                 )
               ))}
             </div>
             
-            {/* Hidden descriptions for screen readers */}
+            {/* Enhanced descriptions for screen readers and visual users */}
             <div style={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>
-              <span id="acc-visual-desc">Adjusts contrast, sizes, and highlights to improve visibility of key elements.</span>
-              <span id="acc-hearing-desc">Enables text-to-speech for summaries and content descriptions.</span>
-              <span id="acc-motor-desc">Increases control sizes and spacing for easier interaction. Keyboard shortcuts: Ctrl+Enter to search, Ctrl+1 to focus MVP name input.</span>
-              <span id="acc-cognitive-desc">Simplifies layout, increases font and line-height, and reduces distractions.</span>
+              <span id="acc-visual-desc">Adjusts contrast, sizes, and highlights to improve visibility of key elements. Increases font sizes, adds visual borders, and enhances color contrast throughout the interface.</span>
+              <span id="acc-hearing-desc">Enables text-to-speech for summaries and content descriptions. Adds audio playback buttons for important content.</span>
+              <span id="acc-motor-desc">Increases control sizes and spacing for easier interaction. Keyboard shortcuts: Ctrl+Enter to search, Ctrl+1 to focus MVP name input. All controls are enlarged for easier targeting.</span>
+              <span id="acc-cognitive-desc">Simplifies layout, increases font and line-height, and reduces distractions. Adds focus overlays and clearer visual hierarchy.</span>
             </div>
           </Field>
 
-            <Button 
-              appearance="primary"
-              onClick={handleSearch}
-              disabled={!filters.mvpName.trim() || isLoading}
-              icon={isLoading ? <Spinner size="tiny" /> : <Search24Regular />}
-              style={{ justifySelf: 'start' }}
-              className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
-              size={controlSize as any}
-            >
-              {isLoading ? 'Discovering Content...' : 'Discover Content'}
-            </Button>
+            <div style={{ display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', justifyContent: 'flex-start' }}>
+              <Button 
+                appearance="primary"
+                onClick={handleSearch}
+                disabled={!filters.mvpName.trim() || isLoading}
+                icon={isLoading ? <Spinner size="tiny" /> : <Search24Regular />}
+                className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
+                size={controlSize as any}
+                aria-describedby="search-button-help"
+              >
+                {isLoading ? 'Discovering Content...' : 'Discover Content'}
+              </Button>
+              
+              {hasVisualSupport && (
+                <Text id="search-button-help" className={styles.visualText} style={{ fontSize: tokens.fontSizeBase200 }}>
+                  Click to find content from the specified MVP across Microsoft Learn and community sources
+                </Text>
+              )}
+            </div>
           </div>
         </Card>
 
-      {/* MVP Verification */}
+      {/* Enhanced MVP Verification */}
       {mvpInfo && (
-        <Card style={{ marginBottom: '12px', padding: '12px', borderLeft: mvpInfo.isMvp ? '4px solid #107C10' : '4px solid #605e5c' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Badge appearance={mvpInfo.isMvp ? 'filled' : 'outline'} color={mvpInfo.isMvp ? 'success' : 'warning'}>
-              {mvpInfo.isMvp ? 'MVP Verified' : 'MVP Not Found'}
+        <Card 
+          className={hasVisualSupport ? styles.visualCard : ''}
+          style={{ 
+            marginBottom: '12px', 
+            padding: hasVisualSupport ? tokens.spacingVerticalXL : '12px', 
+            borderLeft: mvpInfo.isMvp 
+              ? hasVisualSupport 
+                ? '6px solid #107C10' 
+                : '4px solid #107C10' 
+              : hasVisualSupport 
+                ? '6px solid #605e5c' 
+                : '4px solid #605e5c' 
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: hasVisualSupport ? '12px' : '8px' }}>
+            <Badge 
+              appearance={mvpInfo.isMvp ? 'filled' : 'outline'} 
+              color={mvpInfo.isMvp ? 'success' : 'warning'}
+              className={hasVisualSupport ? styles.visualBadge : ''}
+              style={hasVisualSupport ? {
+                borderColor: mvpInfo.isMvp ? '#107C10' : '#D83B01'
+              } : undefined}
+            >
+              {mvpInfo.isMvp ? '✅ MVP Verified' : '⚠️ MVP Not Found'}
             </Badge>
-            <Text size={300}>
+            <Text 
+              size={hasVisualSupport ? 400 : 300}
+              className={hasVisualSupport ? styles.visualText : ''}
+              weight="semibold"
+            >
               {mvpInfo.name || filters.mvpName}
             </Text>
             {mvpInfo.profileUrl && (
-              <a href={mvpInfo.profileUrl} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto' }}>
-                View MVP Profile
+              <a 
+                href={mvpInfo.profileUrl} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                style={{ 
+                  marginLeft: 'auto',
+                  fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                  fontWeight: hasVisualSupport ? tokens.fontWeightSemibold : 'normal',
+                  textDecoration: 'underline',
+                  color: tokens.colorBrandForeground1
+                }}
+                aria-label={`View MVP profile for ${mvpInfo.name || filters.mvpName} in new tab`}
+              >
+                View MVP Profile →
               </a>
             )}
           </div>
+          {hasVisualSupport && mvpInfo.isMvp && (
+            <Text className={styles.visualText} style={{ marginTop: tokens.spacingVerticalS, fontStyle: 'italic' }}>
+              This author has been verified as a Microsoft Most Valuable Professional (MVP) with expertise in Microsoft technologies.
+            </Text>
+          )}
         </Card>
       )}
 

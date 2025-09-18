@@ -4,3 +4,17 @@ GET {{SemanticKernel.ContentDiscovery_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+# Test French Learning Journey
+POST {{SemanticKernel.ContentDiscovery_HostAddress}}/api/contentdiscovery/learning-journey
+Content-Type: application/json
+
+{
+  "topic": "Azure Functions",
+  "learningStyle": "Visual", 
+  "currentLevel": "beginner",
+  "targetLevel": "intermediate",
+  "language": "fr"
+}
+
+###

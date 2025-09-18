@@ -81,6 +81,18 @@ const useStyles = makeStyles({
     maxWidth: '1200px',
     margin: '0 auto'
   },
+  // Enhanced container for visual support with high contrast and improved spacing
+  containerVisualEnhanced: {
+    padding: tokens.spacingVerticalXXL,
+    maxWidth: '1200px',
+    margin: '0 auto',
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `2px solid ${tokens.colorBrandStroke1}`,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow16,
+    lineHeight: '1.6',
+    fontSize: tokens.fontSizeBase300
+  },
   // When cognitive support is enabled, we elevate the main content above an overlay
   focusContainer: {
     position: 'relative',
@@ -106,10 +118,46 @@ const useStyles = makeStyles({
     gridTemplateColumns: 'repeat(2, minmax(260px, 1fr))',
     marginBottom: tokens.spacingVerticalL
   },
+  // Enhanced form grid for visual support with better spacing and contrast
+  formGridVisualEnhanced: {
+    display: 'grid',
+    gap: tokens.spacingVerticalXL,
+    gridTemplateColumns: 'repeat(2, minmax(280px, 1fr))',
+    marginBottom: tokens.spacingVerticalXL,
+    padding: tokens.spacingVerticalL,
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `2px solid ${tokens.colorBrandStroke1}`
+  },
   formField: {
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXS
+  },
+  // Enhanced form field for visual support with better labels and help text
+  formFieldVisualEnhanced: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingVerticalM,
+    backgroundColor: tokens.colorNeutralBackground1,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `1px solid ${tokens.colorNeutralStroke2}`
+  },
+  // Visual form labels with enhanced typography
+  visualFormLabel: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+    lineHeight: '1.5',
+    marginBottom: tokens.spacingVerticalXXS
+  },
+  // Visual form help text
+  visualFormHelp: {
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground3,
+    lineHeight: '1.6',
+    fontStyle: 'italic'
   },
   fullSpan: {
     gridColumn: '1 / -1'
@@ -207,6 +255,51 @@ const useStyles = makeStyles({
     padding: tokens.spacingVerticalM,
     minWidth: '300px',
     maxWidth: '350px'
+  },
+  // Enhanced visual section headers
+  visualSectionHeader: {
+    fontSize: tokens.fontSizeHero800,
+    fontWeight: tokens.fontWeightBold,
+    color: tokens.colorBrandForeground1,
+    lineHeight: '1.3',
+    marginBottom: tokens.spacingVerticalL,
+    letterSpacing: '0.02em',
+    textAlign: 'center' as const,
+    padding: tokens.spacingVerticalM,
+    borderBottom: `3px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: tokens.borderRadiusMedium
+  },
+  // Enhanced visual page title
+  visualPageTitle: {
+    fontSize: tokens.fontSizeHero900,
+    fontWeight: tokens.fontWeightBold,
+    color: tokens.colorBrandForeground1,
+    lineHeight: '1.2',
+    marginBottom: tokens.spacingVerticalL,
+    textAlign: 'center' as const,
+    letterSpacing: '0.02em'
+  },
+  // Enhanced visual subsection headers
+  visualSubsectionHeader: {
+    fontSize: tokens.fontSizeBase500,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+    lineHeight: '1.4',
+    marginBottom: tokens.spacingVerticalM,
+    marginTop: tokens.spacingVerticalL,
+    letterSpacing: '0.01em',
+    borderLeft: `4px solid ${tokens.colorBrandStroke1}`,
+    paddingLeft: tokens.spacingHorizontalM
+  },
+  // Enhanced visual descriptions
+  visualDescription: {
+    fontSize: tokens.fontSizeBase300,
+    color: tokens.colorNeutralForeground2,
+    lineHeight: '1.7',
+    maxWidth: '65ch',
+    marginBottom: tokens.spacingVerticalM,
+    letterSpacing: '0.01em'
   },
   keyboardShortcut: {
     display: 'flex',
@@ -550,14 +643,33 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
       {/* Cognitive focus overlay to reduce distractions */}
       {hasCognitiveSupport && <div aria-hidden="true" className={styles.focusOverlay} />}
       <div
-        className={hasCognitiveSupport ? `${styles.container} ${styles.focusContainer}` : styles.container}
+        className={
+          hasCognitiveSupport 
+            ? `${hasVisualSupport ? styles.containerVisualEnhanced : styles.container} ${styles.focusContainer}`
+            : hasVisualSupport 
+              ? styles.containerVisualEnhanced 
+              : styles.container
+        }
         style={hasCognitiveSupport ? { fontSize: tokens.fontSizeBase300, lineHeight: '1.6' } : undefined}
       >
-        <Title2>🗺️ Learning Journey</Title2>
-        <Body1>Create personalized learning paths based on your preferences and accessibility needs. This uses Microsoft Learn as the primary source via MCP.</Body1>
+        <div className={hasVisualSupport ? styles.visualPageTitle : undefined}>
+          <Title2>🗺️ Learning Journey</Title2>
+        </div>
+        <div className={hasVisualSupport ? styles.visualDescription : undefined}>
+          <Body1>
+            Create personalized learning paths based on your preferences and accessibility needs. 
+            This uses Microsoft Learn as the primary source via MCP.
+          </Body1>
+          {hasVisualSupport && (
+            <div className={styles.visualFormHelp}>
+              Enhanced visual mode is active with improved contrast, larger text, and better spacing for easier reading.
+            </div>
+          )}
+        </div>
 
-        <div className={styles.formGrid} role="group" aria-labelledby="journey-form-label">
-          <div className={styles.formField}>
+        <div className={hasVisualSupport ? styles.formGridVisualEnhanced : styles.formGrid} role="group" aria-labelledby="journey-form-label">
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Topic</div>}
             <Label htmlFor="topic">Topic</Label>
             <Input 
               id="topic"
@@ -566,8 +678,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               size={controlSize as any}
               style={hasMotorSupport ? { minHeight: 44 } : undefined}
             />
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Enter the topic you want to learn about (e.g., "Microsoft Azure", "React Development")
+              </div>
+            )}
           </div>
-          <div className={styles.formField}>
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Language</div>}
             <Label htmlFor="language">Language</Label>
             <Dropdown 
               id="language"
@@ -585,8 +703,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Option value="zh">Chinese (Simplified)</Option>
               <Option value="hi">Hindi</Option>
             </Dropdown>
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Select your preferred language for learning content
+              </div>
+            )}
           </div>
-          <div className={styles.formField}>
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Current Level</div>}
             <Label htmlFor="currentLevel">Current level</Label>
             <Dropdown 
               id="currentLevel"
@@ -599,8 +723,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Option value="intermediate">Intermediate</Option>
               <Option value="advanced">Advanced</Option>
             </Dropdown>
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Choose your current skill level in this topic
+              </div>
+            )}
           </div>
-          <div className={styles.formField}>
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Target Level</div>}
             <Label htmlFor="targetLevel">Target level</Label>
             <Dropdown 
               id="targetLevel"
@@ -612,8 +742,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Option value="intermediate">Intermediate</Option>
               <Option value="advanced">Advanced</Option>
             </Dropdown>
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Choose your desired skill level to achieve
+              </div>
+            )}
           </div>
-          <div className={styles.formField}>
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Learning Style</div>}
             <Label htmlFor="learningStyle">Learning style</Label>
             <Dropdown 
               id="learningStyle"
@@ -628,8 +764,14 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Option value="kinesthetic">Kinesthetic</Option>
               <Option value="reading">Reading/Writing</Option>
             </Dropdown>
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Select how you prefer to learn: visual diagrams, audio content, hands-on practice, or reading
+              </div>
+            )}
           </div>
-          <div className={styles.formField}>
+          <div className={hasVisualSupport ? styles.formFieldVisualEnhanced : styles.formField}>
+            {hasVisualSupport && <div className={styles.visualFormLabel}>Time Constraints</div>}
             <Label htmlFor="timeConstraints">Time constraints</Label>
             <Input 
               id="timeConstraints"
@@ -638,6 +780,11 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               size={controlSize as any}
               style={hasMotorSupport ? { minHeight: 44 } : undefined}
             />
+            {hasVisualSupport && (
+              <div className={styles.visualFormHelp}>
+                Specify your time availability (e.g., "2 hours per week", "6 weeks total", "flexible")
+              </div>
+            )}
           </div>
           {/* Form actions full-row */}
           <div className={styles.fullSpan} style={{ display: 'flex', alignItems: 'center' }}>
@@ -646,19 +793,25 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
         </div>
 
         <div style={{ marginBottom: tokens.spacingVerticalM }}>
+          {hasVisualSupport && <div className={styles.visualSubsectionHeader}>Accessibility Needs</div>}
           <Label>Accessibility needs</Label>
+          {hasVisualSupport && (
+            <div className={styles.visualFormHelp} style={{ marginBottom: tokens.spacingVerticalM }}>
+              Select the accessibility features you need. This will optimize your learning journey with appropriate content and resources.
+            </div>
+          )}
           <div style={{ display: 'flex', gap: hasMotorSupport ? tokens.spacingHorizontalXL : tokens.spacingHorizontalL, flexWrap: 'wrap', alignItems: 'center' }}>
             <Checkbox 
               checked={accessibilityNeeds.includes('visual')} 
               onChange={() => toggleAcc('visual')}
-              label="Visual"
+              label={hasVisualSupport ? "Visual Support (High Contrast, Large Text)" : "Visual"}
               aria-describedby="acc-visual-desc"
               style={hasMotorSupport ? { transform: 'scale(1.15)', transformOrigin: 'left center' } : undefined}
             />
             <Checkbox 
               checked={accessibilityNeeds.includes('hearing')} 
               onChange={() => toggleAcc('hearing')}
-              label="Hearing"
+              label={hasVisualSupport ? "Hearing Support (Captions, Transcripts)" : "Hearing"}
               aria-describedby="acc-hearing-desc"
               style={hasMotorSupport ? { transform: 'scale(1.15)', transformOrigin: 'left center' } : undefined}
             />
@@ -666,7 +819,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
               <Checkbox 
                 checked={accessibilityNeeds.includes('motor')} 
                 onChange={() => toggleAcc('motor')}
-                label="Motor"
+                label={hasVisualSupport ? "Motor Support (Keyboard Navigation, Large Targets)" : "Motor"}
                 aria-describedby="acc-motor-desc"
                 style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
               />
@@ -715,7 +868,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
             <Checkbox 
               checked={accessibilityNeeds.includes('cognitive')} 
               onChange={() => toggleAcc('cognitive')}
-              label="Cognitive"
+              label={hasVisualSupport ? "Cognitive Support (Simplified Layout, Focus Mode)" : "Cognitive"}
               aria-describedby="acc-cognitive-desc"
               style={hasMotorSupport ? { transform: 'scale(1.2)', transformOrigin: 'left center' } : undefined}
             />
@@ -732,13 +885,20 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
         <Button 
           appearance="primary" 
           onClick={createJourney} 
-          disabled={loading}
+          disabled={loading || !topic.trim()}
           icon={loading ? <Spinner size="tiny" /> : <PlayFilled />}
           className={hasVisualSupport ? styles.buttonPrimaryEnhanced : styles.buttonPrimary}
           size={controlSize as any}
+          aria-label={hasVisualSupport ? "Create personalized learning journey with enhanced visual accessibility" : "Create learning journey"}
         >
-          {loading ? 'Creating…' : 'Create learning journey'}
+          {loading ? 'Creating Learning Journey…' : 'Create Learning Journey'}
         </Button>
+        
+        {hasVisualSupport && !loading && (
+          <div className={styles.visualFormHelp} style={{ marginTop: tokens.spacingVerticalS }}>
+            Click to generate a personalized learning path with resources tailored to your accessibility needs and preferences.
+          </div>
+        )}
 
         {error && (
           <MessageBar intent="error" style={{ marginTop: tokens.spacingVerticalM }}>
@@ -754,10 +914,28 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                 header={
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <Title3 style={{ margin: 0, color: 'inherit' }}>📋 {result.learningJourney.topic}</Title3>
-                      <Text style={{ color: 'inherit', opacity: 0.9 }}>
+                      {hasVisualSupport && <div className={styles.visualSectionHeader}>Learning Journey Created</div>}
+                      <Title3 style={{ 
+                        margin: 0, 
+                        color: 'inherit',
+                        fontSize: hasVisualSupport ? tokens.fontSizeHero700 : undefined,
+                        lineHeight: hasVisualSupport ? '1.3' : undefined
+                      }}>
+                        📋 {result.learningJourney.topic}
+                      </Title3>
+                      <Text style={{ 
+                        color: 'inherit', 
+                        opacity: 0.9,
+                        fontSize: hasVisualSupport ? tokens.fontSizeBase300 : undefined,
+                        lineHeight: hasVisualSupport ? '1.6' : undefined
+                      }}>
                         ⏱️ {result.learningJourney.totalEstimatedTime} • 🎯 Confidence: {result.learningJourney.confidenceLevel}
                       </Text>
+                      {hasVisualSupport && (
+                        <div className={styles.visualFormHelp} style={{ marginTop: tokens.spacingVerticalS, color: 'inherit', opacity: 0.8 }}>
+                          Your personalized learning journey with enhanced visual accessibility features has been generated.
+                        </div>
+                      )}
                     </div>
                     {hasHearingSupport && (
                       <Button 
@@ -777,7 +955,13 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
 
             {/* Progress Bar */}
             <div className={hasVisualSupport ? styles.progressSectionEnhanced : styles.progressSection}>
+              {hasVisualSupport && <div className={styles.visualSubsectionHeader}>Your Learning Progress</div>}
               <Title3>📊 Your Progress</Title3>
+              {hasVisualSupport && (
+                <div className={styles.visualFormHelp} style={{ marginBottom: tokens.spacingVerticalM }}>
+                  Track your progress through each phase. Click on phase cards to navigate and mark phases as complete.
+                </div>
+              )}
               <div style={{ display: 'flex', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalM }}>
                 {result.learningJourney.phases.map((phase, idx) => (
                   <div key={idx} style={{ flex: 1, textAlign: 'center' as const }}>
@@ -787,7 +971,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                       thickness="large"
                       style={{ marginBottom: tokens.spacingVerticalXS }}
                     />
-                    <Text size={200} weight={idx === activePhase ? 'semibold' : 'regular'}>
+                    <Text size={hasVisualSupport ? 300 : 200} weight={idx === activePhase ? 'semibold' : 'regular'}>
                       {getPhaseIcon(phase.phase)} {phase.phase}
                     </Text>
                   </div>
@@ -818,7 +1002,11 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                 <CardHeader
                   header={
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Title3>
+                      {hasVisualSupport && <div className={styles.visualSubsectionHeader}>Current Phase</div>}
+                      <Title3 style={{ 
+                        fontSize: hasVisualSupport ? tokens.fontSizeHero700 : undefined,
+                        lineHeight: hasVisualSupport ? '1.3' : undefined 
+                      }}>
                         {getPhaseIcon(result.learningJourney.phases[activePhase].phase)} 
                         {result.learningJourney.phases[activePhase].phase} 
                         ({result.learningJourney.phases[activePhase].difficultyRange})
@@ -838,24 +1026,50 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                 />
                 
                 <CardPreview>
-                  <Text weight="bold" style={{ color: tokens.colorPaletteGreenForeground2, fontSize: hasVisualSupport ? tokens.fontSizeBase300 : tokens.fontSizeBase200 }}>
+                  <Text weight="bold" style={{ 
+                    color: tokens.colorPaletteGreenForeground2, 
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase400 : tokens.fontSizeBase200,
+                    lineHeight: hasVisualSupport ? '1.5' : undefined
+                  }}>
                     ⏱️ Estimated Duration: {result.learningJourney.phases[activePhase].estimatedDuration}
                   </Text>
+                  {hasVisualSupport && (
+                    <div className={styles.visualFormHelp} style={{ marginTop: tokens.spacingVerticalS }}>
+                      This phase focuses on building your skills progressively with carefully selected learning resources.
+                    </div>
+                  )}
                 </CardPreview>
 
                 <CardFooter>
                   <div>
                     {/* Learning Objectives */}
                     <div style={{ marginBottom: tokens.spacingVerticalL }}>
-                      <Title3 style={{ color: tokens.colorBrandForeground1 }}>🎯 Learning Objectives</Title3>
-                      <div style={{ display: 'grid', gap: tokens.spacingVerticalS }}>
+                      {hasVisualSupport && <div className={styles.visualSubsectionHeader}>Learning Objectives</div>}
+                      <Title3 style={{ 
+                        color: tokens.colorBrandForeground1,
+                        fontSize: hasVisualSupport ? tokens.fontSizeBase500 : undefined
+                      }}>
+                        🎯 Learning Objectives
+                      </Title3>
+                      {hasVisualSupport && (
+                        <div className={styles.visualFormHelp} style={{ marginBottom: tokens.spacingVerticalM }}>
+                          These are the key skills and knowledge you'll gain in this phase:
+                        </div>
+                      )}
+                      <div style={{ display: 'grid', gap: hasVisualSupport ? tokens.spacingVerticalM : tokens.spacingVerticalS }}>
                         {result.learningJourney.phases[activePhase].learningObjectives.map((obj, i) => (
                           <Card key={i} style={{ 
                             background: hasVisualSupport ? tokens.colorNeutralBackground2 : tokens.colorNeutralBackground1,
-                            padding: tokens.spacingVerticalM,
-                            borderLeft: hasVisualSupport ? `4px solid ${tokens.colorBrandStroke1}` : `3px solid ${tokens.colorBrandStroke1}`
+                            padding: hasVisualSupport ? tokens.spacingVerticalL : tokens.spacingVerticalM,
+                            borderLeft: hasVisualSupport ? `4px solid ${tokens.colorBrandStroke1}` : `3px solid ${tokens.colorBrandStroke1}`,
+                            boxShadow: hasVisualSupport ? tokens.shadow8 : undefined
                           }}>
-                            <Text>✅ {obj}</Text>
+                            <Text style={{ 
+                              fontSize: hasVisualSupport ? tokens.fontSizeBase300 : undefined,
+                              lineHeight: hasVisualSupport ? '1.6' : undefined
+                            }}>
+                              ✅ {obj}
+                            </Text>
                           </Card>
                         ))}
                       </div>
@@ -864,6 +1078,7 @@ const LearningJourneyPage: React.FC<LearningJourneyPageProps> = ({ onMascotConte
                     {/* Supplementary Information - More Compact */}
                     {/* Phase-specific Learning Resources - Inside the phase card */}
                     <div style={{ marginTop: tokens.spacingVerticalL }}>
+                      {hasVisualSupport && <div className={styles.visualSubsectionHeader}>Learning Resources</div>}
                       <Title3 style={{ color: tokens.colorBrandForeground1, marginBottom: tokens.spacingVerticalS }}>
                         📖 Learning Resources for {result.learningJourney.phases[activePhase]?.phase} ({getPhaseRelevantResources(activePhase).length})
                       </Title3>

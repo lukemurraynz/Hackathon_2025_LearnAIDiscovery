@@ -981,6 +981,13 @@ public sealed class ContentDiscoveryKernelService
                 // Translate the learning journey structure (phases, objectives, etc.)
                 response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
             }
+            else if (request.Language != "en" && _chatService == null)
+            {
+                _logger.LogInformation("AI service unavailable, applying basic translation for {Language}", request.Language);
+                
+                // Apply basic static translations when AI is not available
+                response = ApplyStaticTranslations(response, request.Language);
+            }
             else
             {
                 _logger.LogInformation("Skipping learning journey translation - Language: {Language}, Chat service available: {ChatServiceAvailable}", 
@@ -992,7 +999,17 @@ public sealed class ContentDiscoveryKernelService
             {
                 _logger.LogInformation("Calling EnhanceSourcesWithLLMAsync for {SourceCount} sources with language {Language}", 
                     response.Sources.Count, request.Language);
-                response.Sources = await EnhanceSourcesWithLLMAsync(response.Sources, request.Language, request.Topic);
+                
+                if (_chatService != null)
+                {
+                    response.Sources = await EnhanceSourcesWithLLMAsync(response.Sources, request.Language, request.Topic);
+                }
+                else if (request.Language != "en")
+                {
+                    _logger.LogInformation("AI service unavailable, applying basic source translations for {Language}", request.Language);
+                    // Apply basic static translations to source titles/descriptions
+                    response.Sources = ApplyStaticSourceTranslations(response.Sources, request.Language);
+                }
             }
             else
             {
@@ -1076,7 +1093,35 @@ public sealed class ContentDiscoveryKernelService
             _logger.LogInformation("Root element properties: {Properties}",
                 string.Join(", ", doc.RootElement.EnumerateObject().Select(p => p.Name)));
 
-            // Try MCP result format first
+            // Check for mock data format first
+            if (doc.RootElement.TryGetProperty("isMockData", out var isMock) && isMock.GetBoolean())
+            {
+                _logger.LogInformation("Processing mock data response");
+                if (doc.RootElement.TryGetProperty("results", out var mockResults) && mockResults.ValueKind == JsonValueKind.Array)
+                {
+                    _logger.LogInformation("Found mock results array with {Count} items", mockResults.GetArrayLength());
+                    foreach (var item in mockResults.EnumerateArray())
+                    {
+                        var url = item.TryGetProperty("url", out var u) ? u.GetString() ?? string.Empty : string.Empty;
+                        if (string.IsNullOrEmpty(url)) continue;
+                        
+                        var source = new ContentSource
+                        {
+                            Type = "documentation",
+                            Title = item.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty,
+                            Url = url,
+                            Description = item.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
+                            Source = "Microsoft Learn (Demo)",
+                            RelevanceScore = 85, // Slightly lower for mock data
+                            AccessibilityFeatures = new List<string> { "WCAG 2.1 AA", "Keyboard Navigation", "Multilingual Content" }
+                        };
+                        sources.Add(EnhanceContentDescription(source, learningPhase, topic));
+                    }
+                }
+                return sources;
+            }
+
+            // Try MCP result format
             if (doc.RootElement.TryGetProperty("result", out var result))
             {
                 _logger.LogInformation("Found MCP result property");
@@ -1261,6 +1306,27 @@ public sealed class ContentDiscoveryKernelService
         _logger.LogInformation("EnhanceSourcesWithLLMAsync called with {SourceCount} sources, language: {Language}, topic: {Topic}", 
             sources.Count, language, topic);
 
+        // If no AI service is available, apply basic cleaning and static translation
+        if (_chatService == null)
+        {
+            _logger.LogInformation("AI service not available, applying basic cleaning and static translation for language: {Language}", language);
+            
+            // Apply basic HTML cleanup
+            foreach (var source in sources)
+            {
+                source.Title = RemoveHtml(source.Title);
+                source.Description = RemoveHtml(source.Description);
+            }
+            
+            // Apply static translations if not English
+            if (language != "en")
+            {
+                sources = ApplyStaticSourceTranslations(sources, language);
+            }
+            
+            return sources;
+        }
+
         try
         {
             var enhancementPrompt = "You are a content enhancement specialist. Your task is to clean and enhance content titles and descriptions.\n\n";
@@ -1356,7 +1422,7 @@ public sealed class ContentDiscoveryKernelService
                 }
                 catch (JsonException ex)
                 {
-                    _logger.LogWarning(ex, "Failed to parse LLM enhancement response, falling back to regex cleaning");
+                    _logger.LogWarning(ex, "Failed to parse LLM enhancement response, falling back to regex cleaning and static translation");
 
                     // Fallback to regex-based cleaning for sources
                     foreach (var source in sources)
@@ -1364,11 +1430,17 @@ public sealed class ContentDiscoveryKernelService
                         source.Title = RemoveHtml(source.Title);
                         source.Description = RemoveHtml(source.Description);
                     }
+                    
+                    // Apply static translation for non-English languages
+                    if (language != "en")
+                    {
+                        sources = ApplyStaticSourceTranslations(sources, language);
+                    }
                 }
             }
             else
             {
-                _logger.LogWarning("LLM enhancement returned empty response, falling back to regex cleaning");
+                _logger.LogWarning("LLM enhancement returned empty response, falling back to regex cleaning and static translation");
 
                 // Fallback to regex-based cleaning
                 foreach (var source in sources)
@@ -1376,17 +1448,29 @@ public sealed class ContentDiscoveryKernelService
                     source.Title = RemoveHtml(source.Title);
                     source.Description = RemoveHtml(source.Description);
                 }
+                
+                // Apply static translation for non-English languages
+                if (language != "en")
+                {
+                    sources = ApplyStaticSourceTranslations(sources, language);
+                }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to enhance sources with LLM, falling back to regex cleaning");
+            _logger.LogWarning(ex, "Failed to enhance sources with LLM, falling back to regex cleaning and static translation");
 
             // Fallback to regex-based cleaning
             foreach (var source in sources)
             {
                 source.Title = RemoveHtml(source.Title);
                 source.Description = RemoveHtml(source.Description);
+            }
+            
+            // Apply static translation for non-English languages
+            if (language != "en")
+            {
+                sources = ApplyStaticSourceTranslations(sources, language);
             }
         }
 
@@ -2133,21 +2217,26 @@ public sealed class ContentDiscoveryKernelService
             // More aggressive language detection - check for ANY common English words
             var commonEnglishWords = new[] {
                 "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that",
-                "Microsoft", "Learn", "Azure", "tutorial", "guide", "documentation", "Foundation",
+                "tutorial", "guide", "documentation", "Foundation",
                 "Skill", "Building", "Mastery", "Prerequisites", "Assessment", "Learning", "Objectives",
                 "understand", "implement", "create", "develop", "use", "configure", "deploy", "manage",
-                "advanced", "basic", "introduction", "concepts", "practices", "methods", "features"
+                "advanced", "basic", "introduction", "concepts", "practices", "methods", "features",
+                "course", "module", "lesson", "exercise", "project", "hands-on", "step-by-step"
             };
+
+            // Also check for key phase names that should always be translated
+            var keyPhaseIndicators = new[] { "Foundation", "Skill Building", "Mastery" };
+            var hasUntranslatedPhases = keyPhaseIndicators.Any(phase => contentToCheck.Contains(phase, StringComparison.OrdinalIgnoreCase));
 
             var contentWords = contentToCheck.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
             var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
 
-            _logger.LogInformation("Language validation: {EnglishWords}/{TotalWords} = {Ratio} English ratio. Target: {Language}",
-                englishWordCount, contentWords.Length, englishRatio, targetLanguage);
+            _logger.LogInformation("Language validation: {EnglishWords}/{TotalWords} = {Ratio} English ratio. Target: {Language}. Has untranslated phases: {HasUntranslatedPhases}",
+                englishWordCount, contentWords.Length, englishRatio, targetLanguage, hasUntranslatedPhases);
 
-            // If more than 3% are common English words, likely needs translation (more aggressive threshold)
-            if (englishRatio > 0.03)
+            // More aggressive threshold: if more than 1% are common English words OR key phases are untranslated, translate
+            if (englishRatio > 0.01 || hasUntranslatedPhases)
             {
                 _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
@@ -3343,5 +3432,183 @@ Translation to {languageName}:";
         }
 
         return concepts.Count > 0 ? string.Join(", ", concepts.Take(3)) : string.Empty;
+    }
+
+    /// <summary>
+    /// Applies static translations for learning journey when AI is unavailable
+    /// </summary>
+    private static LearningJourneyResponse ApplyStaticTranslations(LearningJourneyResponse response, string targetLanguage)
+    {
+        var translations = GetStaticTranslations(targetLanguage);
+        
+        // Translate main learning journey properties
+        if (translations.ContainsKey("Foundation"))
+            response.LearningJourney.Phases.Where(p => p.Phase == "Foundation").ToList()
+                .ForEach(p => p.Phase = translations["Foundation"]);
+                
+        if (translations.ContainsKey("Skill Building"))
+            response.LearningJourney.Phases.Where(p => p.Phase == "Skill Building").ToList()
+                .ForEach(p => p.Phase = translations["Skill Building"]);
+                
+        if (translations.ContainsKey("Mastery"))
+            response.LearningJourney.Phases.Where(p => p.Phase == "Mastery").ToList()
+                .ForEach(p => p.Phase = translations["Mastery"]);
+
+        // Translate common content types and objectives
+        foreach (var phase in response.LearningJourney.Phases)
+        {
+            for (int i = 0; i < phase.ContentTypes.Count; i++)
+            {
+                if (translations.ContainsKey(phase.ContentTypes[i]))
+                {
+                    phase.ContentTypes[i] = translations[phase.ContentTypes[i]];
+                }
+            }
+            
+            for (int i = 0; i < phase.LearningObjectives.Count; i++)
+            {
+                var objective = phase.LearningObjectives[i];
+                foreach (var translation in translations)
+                {
+                    if (objective.Contains(translation.Key, StringComparison.OrdinalIgnoreCase))
+                    {
+                        phase.LearningObjectives[i] = objective.Replace(translation.Key, translation.Value, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+            }
+        }
+
+        // Translate prerequisites and next steps
+        for (int i = 0; i < response.LearningJourney.Prerequisites.Count; i++)
+        {
+            var prereq = response.LearningJourney.Prerequisites[i];
+            foreach (var translation in translations)
+            {
+                if (prereq.Contains(translation.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    response.LearningJourney.Prerequisites[i] = prereq.Replace(translation.Key, translation.Value, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+        }
+
+        return response;
+    }
+
+    /// <summary>
+    /// Applies static translations to source titles and descriptions when AI is unavailable
+    /// </summary>
+    private static List<ContentSource> ApplyStaticSourceTranslations(List<ContentSource> sources, string targetLanguage)
+    {
+        var translations = GetStaticTranslations(targetLanguage);
+        
+        foreach (var source in sources)
+        {
+            // Apply basic translations to titles and descriptions
+            foreach (var translation in translations)
+            {
+                if (source.Title.Contains(translation.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    source.Title = source.Title.Replace(translation.Key, translation.Value, StringComparison.OrdinalIgnoreCase);
+                }
+                
+                if (source.Description.Contains(translation.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    source.Description = source.Description.Replace(translation.Key, translation.Value, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Gets static translation dictionary for common learning terms
+    /// </summary>
+    private static Dictionary<string, string> GetStaticTranslations(string targetLanguage)
+    {
+        return targetLanguage.ToLowerInvariant() switch
+        {
+            "fr" => new Dictionary<string, string>
+            {
+                ["Foundation"] = "Fondamentaux",
+                ["Skill Building"] = "Développement des compétences", 
+                ["Mastery"] = "Maîtrise",
+                ["Documentation"] = "Documentation",
+                ["Tutorial"] = "Tutoriel",
+                ["Guide"] = "Guide",
+                ["Introduction"] = "Introduction",
+                ["Getting Started"] = "Prise en main",
+                ["Overview"] = "Vue d'ensemble",
+                ["Concepts"] = "Concepts",
+                ["Best Practices"] = "Meilleures pratiques",
+                ["Advanced"] = "Avancé",
+                ["Learn"] = "Apprendre",
+                ["Complete"] = "Complet",
+                ["Comprehensive"] = "Complet",
+                ["Step-by-step"] = "Étape par étape",
+                ["Hands-on"] = "Pratique"
+            },
+            "es" => new Dictionary<string, string>
+            {
+                ["Foundation"] = "Fundamentos",
+                ["Skill Building"] = "Desarrollo de habilidades",
+                ["Mastery"] = "Maestría", 
+                ["Documentation"] = "Documentación",
+                ["Tutorial"] = "Tutorial",
+                ["Guide"] = "Guía",
+                ["Introduction"] = "Introducción",
+                ["Getting Started"] = "Primeros pasos",
+                ["Overview"] = "Descripción general",
+                ["Concepts"] = "Conceptos",
+                ["Best Practices"] = "Mejores prácticas",
+                ["Advanced"] = "Avanzado",
+                ["Learn"] = "Aprender",
+                ["Complete"] = "Completo",
+                ["Comprehensive"] = "Integral",
+                ["Step-by-step"] = "Paso a paso",
+                ["Hands-on"] = "Práctico"
+            },
+            "de" => new Dictionary<string, string>
+            {
+                ["Foundation"] = "Grundlagen",
+                ["Skill Building"] = "Kompetenzaufbau",
+                ["Mastery"] = "Meisterschaft",
+                ["Documentation"] = "Dokumentation", 
+                ["Tutorial"] = "Tutorial",
+                ["Guide"] = "Leitfaden",
+                ["Introduction"] = "Einführung",
+                ["Getting Started"] = "Erste Schritte",
+                ["Overview"] = "Übersicht",
+                ["Concepts"] = "Konzepte",
+                ["Best Practices"] = "Best Practices",
+                ["Advanced"] = "Erweitert",
+                ["Learn"] = "Lernen",
+                ["Complete"] = "Vollständig",
+                ["Comprehensive"] = "Umfassend",
+                ["Step-by-step"] = "Schritt für Schritt",
+                ["Hands-on"] = "Praktisch"
+            },
+            "ja" => new Dictionary<string, string>
+            {
+                ["Foundation"] = "基礎",
+                ["Skill Building"] = "スキル構築",
+                ["Mastery"] = "習得",
+                ["Documentation"] = "ドキュメント",
+                ["Tutorial"] = "チュートリアル", 
+                ["Guide"] = "ガイド",
+                ["Introduction"] = "紹介",
+                ["Getting Started"] = "はじめに",
+                ["Overview"] = "概要",
+                ["Concepts"] = "概念",
+                ["Best Practices"] = "ベスト プラクティス",
+                ["Advanced"] = "上級",
+                ["Learn"] = "学習",
+                ["Complete"] = "完全",
+                ["Comprehensive"] = "包括的",
+                ["Step-by-step"] = "ステップ バイ ステップ",
+                ["Hands-on"] = "ハンズオン"
+            },
+            _ => new Dictionary<string, string>()
+        };
     }
 }
