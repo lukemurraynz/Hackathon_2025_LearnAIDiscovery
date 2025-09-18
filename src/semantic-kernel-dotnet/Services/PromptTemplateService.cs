@@ -150,7 +150,7 @@ public static class PromptTemplateService
     prompt.AppendLine("- Only use Microsoft Learn MCP for official documentation when specifically requested or when community sources are insufficient.");
     prompt.AppendLine("- Focus on: MVP blogs, community tutorials, video content, GitHub repositories, and hands-on examples.");
     prompt.AppendLine("- Ensure citations include URLs. Prioritize accessibility and multilingual needs.");
-    prompt.AppendLine("- Respect accessibility needs, learning style, and language. Translate the final answer as needed.");
+    prompt.AppendLine($"- CRITICAL: ALL responses MUST be 100% in {language}. Do NOT mix English with target language. If content is in English, translate everything to {language} before responding.");
     if (preferences?.AccessibilityNeeds?.Any() == true)
       prompt.AppendLine($"- Accessibility: {string.Join(", ", preferences.AccessibilityNeeds.Select(SanitizeInput))}");
     prompt.AppendLine();
@@ -175,7 +175,7 @@ public static class PromptTemplateService
     prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
     prompt.AppendLine($$"""
             {
-              "response": "CRITICAL LANGUAGE ENFORCEMENT: This response MUST be written ENTIRELY in {{language}} language. If {{language}} is not 'en', DO NOT use any English words. Every single word, including technical explanations, must be in {{language}}. Use native {{language}} technical terminology and culturally relevant examples for {{SanitizeInput(cultural)}} context. ZERO English words allowed when target language is not English.",
+              "response": "MANDATORY LANGUAGE ENFORCEMENT: This entire response MUST be written 100% in {{language}} language. If the target language is NOT 'en' (English), then you MUST NOT include ANY English words whatsoever. Every single word, sentence, technical explanation, and description MUST be in {{language}}. Use proper {{language}} technical terminology as used in official Microsoft documentation in that language. Provide culturally appropriate examples for {{SanitizeInput(cultural)}} context. ABSOLUTELY ZERO English words permitted when target language is not English. This is critical for accessibility and user experience.",
               "sources": [
                 { "title": "...", "url": "https://...", "description": "...", "source": "Community|Brave|MVP|Microsoft Learn", "type": "community|documentation", "relevanceScore": 0 }
               ],

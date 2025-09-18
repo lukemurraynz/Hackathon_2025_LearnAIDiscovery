@@ -286,3 +286,12 @@ public class EnvironmentOptimizationRequest
     [JsonPropertyName("energyLevel")]
     public int EnergyLevel { get; set; } = 7;
 }
+
+/// <summary>
+/// Request for translation testing
+/// </summary>
+public class TranslationTestRequest
+{
+    [JsonPropertyName("language")]
+    public string Language { get; set; } = "en";
+}

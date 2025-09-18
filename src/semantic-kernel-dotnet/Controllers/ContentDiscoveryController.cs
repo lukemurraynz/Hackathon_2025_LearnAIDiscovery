@@ -4,6 +4,7 @@ using SemanticKernel.ContentDiscovery.Services;
 using Microsoft.SemanticKernel;
 using SemanticKernel.ContentDiscovery.Plugins;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SemanticKernel.ContentDiscovery.Controllers;
 
@@ -458,5 +459,138 @@ public class ContentDiscoveryController : ControllerBase
             _logger.LogError(ex, "Error optimizing learning environment");
             return StatusCode(500, new { success = false, error = "Environment optimization failed" });
         }
+    }
+
+    /// <summary>
+    /// Test endpoint to verify translation functionality
+    /// </summary>
+    [HttpPost("test-translation")]
+    public IActionResult TestTranslation([FromBody] TranslationTestRequest request)
+    {
+        try
+        {
+            // Test language detection and validation logic without AI
+            var testContent = "Welcome to Microsoft Learn. This is a comprehensive guide to Azure services. You can find documentation, tutorials, and hands-on labs here.";
+            
+            var preferences = new UserPreferences
+            {
+                Language = request.Language ?? "en",
+                CulturalContext = "global",
+                LearningStyle = "mixed",
+                ExperienceLevel = "intermediate"
+            };
+
+            // Test language detection algorithms
+            var detectedLang = DetectLanguage(testContent);
+            var englishPercentage = CalculateEnglishPercentage(testContent);
+            
+            // Simulate translation validation results for different scenarios
+            var simulatedResults = new Dictionary<string, object>();
+            
+            if (request.Language == "es")
+            {
+                simulatedResults["simulatedTranslation"] = "Bienvenido a Microsoft Learn. Esta es una guía completa de los servicios de Azure. Aquí puedes encontrar documentación, tutoriales y laboratorios prácticos.";
+                simulatedResults["wouldTriggerTranslation"] = englishPercentage > 3.0;
+            }
+            else if (request.Language == "fr")
+            {
+                simulatedResults["simulatedTranslation"] = "Bienvenue sur Microsoft Learn. Ceci est un guide complet des services Azure. Vous pouvez trouver ici de la documentation, des tutoriels et des laboratoires pratiques.";
+                simulatedResults["wouldTriggerTranslation"] = englishPercentage > 3.0;
+            }
+            else if (request.Language == "ja")
+            {
+                simulatedResults["simulatedTranslation"] = "Microsoft Learn へようこそ。これは Azure サービスの包括的なガイドです。ここでドキュメント、チュートリアル、ハンズオン ラボを見つけることができます。";
+                simulatedResults["wouldTriggerTranslation"] = englishPercentage > 3.0;
+            }
+            else
+            {
+                simulatedResults["simulatedTranslation"] = testContent;
+                simulatedResults["wouldTriggerTranslation"] = false;
+            }
+            
+            return Ok(new
+            {
+                success = true,
+                originalContent = testContent,
+                targetLanguage = request.Language,
+                detectedLanguage = detectedLang,
+                englishPercentage = Math.Round(englishPercentage, 2),
+                translationThreshold = 3.0,
+                enhancedDetection = new
+                {
+                    hasChineseCharacters = Regex.IsMatch(testContent, @"[\u4e00-\u9fff]"),
+                    hasJapaneseCharacters = Regex.IsMatch(testContent, @"[\u3040-\u309f\u30a0-\u30ff]"),
+                    hasArabicCharacters = Regex.IsMatch(testContent, @"[\u0600-\u06ff]"),
+                    hasHindiCharacters = Regex.IsMatch(testContent, @"[\u0900-\u097f]"),
+                    hasKoreanCharacters = Regex.IsMatch(testContent, @"[\uac00-\ud7af]")
+                },
+                simulatedResults,
+                improvements = new
+                {
+                    enhancedThreshold = "Lowered from 5% to 3% for more aggressive translation",
+                    characterDetection = "Added Unicode range detection for Asian languages",
+                    promptEnforcement = "Strengthened AI prompts to require 100% target language",
+                    sourceTranslation = "Added description translation for content sources"
+                },
+                metadata = new
+                {
+                    timestamp = DateTime.UtcNow,
+                    testId = Guid.NewGuid().ToString(),
+                    note = "This test simulates translation validation without requiring AI service"
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Translation test failed for language {Language}", request.Language);
+            return StatusCode(500, new { success = false, error = ex.Message });
+        }
+    }
+
+    private static string DetectLanguage(string content)
+    {
+        // Simple language detection based on character sets and common words
+        if (Regex.IsMatch(content, @"[\u4e00-\u9fff]"))
+            return "zh"; // Chinese
+        if (Regex.IsMatch(content, @"[\u3040-\u309f\u30a0-\u30ff]"))
+            return "ja"; // Japanese
+        if (Regex.IsMatch(content, @"[\u0600-\u06ff]"))
+            return "ar"; // Arabic
+        if (Regex.IsMatch(content, @"[\u0900-\u097f]"))
+            return "hi"; // Hindi
+        if (Regex.IsMatch(content, @"[\uac00-\ud7af]"))
+            return "ko"; // Korean
+        
+        // European language detection
+        if (content.Contains("le ") || content.Contains("la ") || content.Contains("les ") || content.Contains("des "))
+            return "fr"; // French
+        if (content.Contains("el ") || content.Contains("la ") || content.Contains("los ") || content.Contains("las "))
+            return "es"; // Spanish
+        if (content.Contains("der ") || content.Contains("die ") || content.Contains("das ") || content.Contains("ein "))
+            return "de"; // German
+        if (content.Contains("o ") || content.Contains("a ") || content.Contains("os ") || content.Contains("as "))
+            return "pt"; // Portuguese
+        
+        return "en"; // Default to English
+    }
+
+    private static double CalculateEnglishPercentage(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return 0.0;
+
+        var words = content.Split(new[] { ' ', '\n', '\r', '\t', '.', ',', '!', '?' }, 
+                                 StringSplitOptions.RemoveEmptyEntries);
+        
+        if (words.Length == 0)
+            return 0.0;
+
+        var englishWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not", "on", "with", "he", "as", "you", "do", "at", "this", "but", "his", "by", "from", "they", "she", "or", "an", "will", "my", "one", "all", "would", "there", "their", "what", "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time", "no", "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could", "them", "see", "other", "than", "then", "now", "look", "only", "come", "its", "over", "think", "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", "way", "even", "new", "want", "because", "any", "these", "give", "day", "most", "us", "is", "was", "are", "been", "has", "had", "were", "said", "each", "which", "she", "do", "how", "their", "if", "will", "up", "other", "about", "out", "many", "then", "them", "these", "so", "some", "her", "would", "make", "like", "into", "him", "time", "has", "two", "more", "go", "no", "way", "could", "my", "than", "first", "water", "been", "call", "who", "its", "now", "find", "long", "down", "day", "did", "get", "come", "made", "may", "part", "over", "new", "sound", "take", "only", "little", "work", "know", "place", "year", "live", "me", "back", "give", "most", "very", "after", "thing", "our", "just", "name", "good", "sentence", "man", "think", "say", "great", "where", "help", "through", "much", "before", "line", "right", "too", "mean", "old", "any", "same", "tell", "boy", "follow", "came", "want", "show", "also", "around", "form", "three", "small", "set", "put", "end", "why", "again", "turn", "here", "off", "went", "old", "number", "great", "tell", "men", "say", "small", "every", "found", "still", "between", "mea", "another", "even", "because", "turned", "here", "why", "asked", "went", "men", "read", "need", "land", "different", "home", "us", "move", "try", "kind", "hand", "picture", "again", "change", "off", "play", "spell", "air", "away", "animal", "house", "point", "page", "letter", "mother", "answer", "found", "study", "still", "learn", "should", "america", "world"
+        };
+
+        var englishCount = words.Count(word => englishWords.Contains(word.ToLowerInvariant()));
+        return (double)englishCount / words.Length * 100.0;
     }
 }

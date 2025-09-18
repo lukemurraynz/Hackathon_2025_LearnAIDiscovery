@@ -12,11 +12,13 @@ public sealed class QuizGenerationPlugin
 {
     private readonly MicrosoftLearnMCPPlugin _mcpPlugin;
     private readonly ILogger<QuizGenerationPlugin> _logger;
+    private readonly Kernel _kernel;
 
-    public QuizGenerationPlugin(MicrosoftLearnMCPPlugin mcpPlugin, ILogger<QuizGenerationPlugin> logger)
+    public QuizGenerationPlugin(MicrosoftLearnMCPPlugin mcpPlugin, ILogger<QuizGenerationPlugin> logger, Kernel kernel)
     {
         _mcpPlugin = mcpPlugin ?? throw new ArgumentNullException(nameof(mcpPlugin));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _kernel = kernel ?? throw new ArgumentNullException(nameof(kernel));
     }
 
     [KernelFunction("generate_interactive_quiz")]
@@ -60,8 +62,8 @@ public sealed class QuizGenerationPlugin
                 mcpSources = ExtractSourcesFromMcp(fallbackJson);
             }
 
-            // Generate questions based on the difficulty range and phase
-            var questions = GenerateQuestionsByPhase(topic, phase, difficultyRange, questionCount, mcpSources, accessibilityNeeds);
+            // Generate questions using LLM instead of hardcoded templates
+            var questions = await GenerateQuestionsByPhaseAsync(topic, phase, difficultyRange, questionCount, mcpSources, accessibilityNeeds, language);
 
             // Create comprehensive quiz structure
             var quiz = new
@@ -308,7 +310,88 @@ public sealed class QuizGenerationPlugin
     }
 
     /// <summary>
-    /// Generates questions based on learning phase and difficulty
+    /// Generates questions using LLM based on learning phase and difficulty
+    /// </summary>
+    private async Task<List<object>> GenerateQuestionsByPhaseAsync(string topic, string phase, string difficultyRange,
+        int questionCount, List<McpSource> sources, string accessibilityNeeds, string language)
+    {
+        var questions = new List<object>();
+        var baseId = Guid.NewGuid().ToString("N")[..8];
+
+        try
+        {
+            // Create context about the topic from Microsoft Learn sources
+            var sourceContext = sources.Any() 
+                ? string.Join("\n", sources.Take(3).Select(s => $"- {s.Title}: {s.Description}"))
+                : $"General Microsoft {topic} documentation";
+
+            // Define difficulty and complexity based on phase
+            var (difficultyDescription, complexity, passingScore) = phase.ToLowerInvariant() switch
+            {
+                "foundation" => ("beginner-friendly with basic concepts", "simple", 70),
+                "skill building" => ("intermediate with practical implementation", "moderate", 75),
+                "mastery" => ("advanced with complex scenarios and best practices", "complex", 80),
+                _ => ("beginner-friendly with basic concepts", "simple", 70)
+            };
+
+            // Generate questions using LLM with proper prompting
+            var prompt = $@"You are an expert Microsoft technology educator creating quiz questions in {GetLanguageName(language)}.
+
+Topic: {topic}
+Learning Phase: {phase} ({difficultyDescription})
+Content Sources: {sourceContext}
+Accessibility Requirements: {accessibilityNeeds}
+
+Generate {questionCount} multiple-choice quiz questions that are:
+1. Written entirely in {GetLanguageName(language)}
+2. {complexity} difficulty level appropriate for {phase} learners
+3. Based on Microsoft Learn content and best practices
+4. Accessible to users with disabilities
+5. Include clear explanations for correct answers
+
+For each question, provide:
+- A clear question in {GetLanguageName(language)}
+- 4 answer options (A, B, C, D) in {GetLanguageName(language)}
+- The correct answer letter
+- A detailed explanation in {GetLanguageName(language)}
+- Relevant Microsoft Learn URL if applicable
+
+Format as JSON array with this structure:
+[
+  {{
+    ""question"": ""Question text in {GetLanguageName(language)}"",
+    ""options"": [""A. Option 1"", ""B. Option 2"", ""C. Option 3"", ""D. Option 4""],
+    ""correctAnswer"": ""A"",
+    ""explanation"": ""Detailed explanation in {GetLanguageName(language)}"",
+    ""difficulty"": {GetDifficultyScore(phase)},
+    ""tags"": [""{phase.ToLowerInvariant()}"", ""{topic.ToLowerInvariant()}""]
+  }}
+]
+
+Generate questions that test understanding of key concepts, practical implementation, and best practices for {topic}.";
+
+            var result = await _kernel.InvokePromptAsync(prompt);
+            var llmResponse = result.GetValue<string>() ?? "";
+
+            // Parse the LLM response and convert to our format
+            questions = ParseLLMQuestions(llmResponse, baseId, phase, sources, accessibilityNeeds, language);
+
+            _logger.LogInformation("Generated {QuestionCount} LLM-powered questions for {Topic} in {Language}", 
+                questions.Count, topic, language);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating LLM questions for {Topic} in {Language}, falling back to templates", topic, language);
+            
+            // Fallback to the original template-based method
+            questions = GenerateQuestionsByPhase(topic, phase, difficultyRange, questionCount, sources, accessibilityNeeds);
+        }
+
+        return questions.Take(questionCount).ToList();
+    }
+
+    /// <summary>
+    /// Generates questions based on learning phase and difficulty (FALLBACK METHOD)
     /// </summary>
     private static List<object> GenerateQuestionsByPhase(string topic, string phase, string difficultyRange,
         int questionCount, List<McpSource> sources, string accessibilityNeeds)
@@ -771,6 +854,94 @@ public sealed class QuizGenerationPlugin
             ? "Learning is a journey, and every step forward counts. You're building valuable skills!"
             : GetLocalizedText("encouragement_high", language)
             ?? "Keep up the excellent work! Your dedication to learning is paying off.";
+    }
+
+    /// <summary>
+    /// Gets language name for prompt generation
+    /// </summary>
+    private static string GetLanguageName(string languageCode)
+    {
+        return languageCode.ToLower() switch
+        {
+            "es" => "Spanish",
+            "fr" => "French", 
+            "de" => "German",
+            "ja" => "Japanese",
+            "pt" => "Portuguese",
+            "zh" => "Chinese",
+            "hi" => "Hindi",
+            "ar" => "Arabic",
+            _ => "English"
+        };
+    }
+
+    /// <summary>
+    /// Gets difficulty score based on learning phase
+    /// </summary>
+    private static int GetDifficultyScore(string phase)
+    {
+        return phase.ToLowerInvariant() switch
+        {
+            "foundation" => 120,
+            "skill building" => 180,
+            "mastery" => 250,
+            _ => 120
+        };
+    }
+
+    /// <summary>
+    /// Parses LLM response and converts to quiz question format
+    /// </summary>
+    private List<object> ParseLLMQuestions(string llmResponse, string baseId, string phase, 
+        List<McpSource> sources, string accessibilityNeeds, string language)
+    {
+        var questions = new List<object>();
+        
+        try
+        {
+            // Try to extract JSON from the LLM response
+            var jsonStart = llmResponse.IndexOf('[');
+            var jsonEnd = llmResponse.LastIndexOf(']');
+            
+            if (jsonStart >= 0 && jsonEnd > jsonStart)
+            {
+                var jsonContent = llmResponse.Substring(jsonStart, jsonEnd - jsonStart + 1);
+                var parsedQuestions = JsonSerializer.Deserialize<JsonElement[]>(jsonContent);
+                
+                if (parsedQuestions != null)
+                {
+                    for (int i = 0; i < parsedQuestions.Length; i++)
+                    {
+                        var q = parsedQuestions[i];
+                        var questionObj = new
+                        {
+                            id = $"{baseId}_{phase.Substring(0, 1).ToLower()}_{i + 1}",
+                            type = "multiple-choice",
+                            difficulty = q.TryGetProperty("difficulty", out var diff) ? diff.GetInt32() : GetDifficultyScore(phase),
+                            question = q.TryGetProperty("question", out var quest) ? quest.GetString() : "",
+                            options = q.TryGetProperty("options", out var opts) ? 
+                                opts.EnumerateArray().Select(o => o.GetString()).ToArray() : new string[0],
+                            correctAnswer = q.TryGetProperty("correctAnswer", out var correct) ? correct.GetString() : "",
+                            explanation = q.TryGetProperty("explanation", out var exp) ? exp.GetString() : "",
+                            microsoftLearnReference = sources.Skip(i).FirstOrDefault()?.Url ?? 
+                                $"https://learn.microsoft.com/search?terms={Uri.EscapeDataString($"{phase} learning")}",
+                            accessibilityFeatures = GenerateQuestionAccessibility(accessibilityNeeds),
+                            tags = q.TryGetProperty("tags", out var tags) ? 
+                                tags.EnumerateArray().Select(t => t.GetString()).ToArray() : 
+                                new[] { phase.ToLowerInvariant(), "generated", language }
+                        };
+                        
+                        questions.Add(questionObj);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error parsing LLM questions, using fallback");
+        }
+        
+        return questions;
     }
 
     /// <summary>

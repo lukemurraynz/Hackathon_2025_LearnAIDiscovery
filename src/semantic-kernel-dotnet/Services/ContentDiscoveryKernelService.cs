@@ -2519,7 +2519,7 @@ RETURN ONLY THE JSON ARRAY - NO MARKDOWN, NO EXPLANATIONS:";
     /// <summary>
     /// Validates that the response is in the correct language and attempts to fix it if not
     /// </summary>
-    private async Task<ChatResponse> ValidateAndFixLanguageAsync(ChatResponse response, UserPreferences? preferences)
+    public async Task<ChatResponse> ValidateAndFixLanguageAsync(ChatResponse response, UserPreferences? preferences)
     {
         var targetLanguage = preferences?.Language ?? "en";
 
@@ -2527,66 +2527,137 @@ RETURN ONLY THE JSON ARRAY - NO MARKDOWN, NO EXPLANATIONS:";
         if (targetLanguage == "en" || _chatService == null)
             return response;
 
-        // Simple language detection heuristic - check if response contains non-ASCII characters for non-English languages
+        // Aggressive language detection for ALL non-English languages
+        bool needsTranslation = false;
+        var responseText = response.Response.ToLowerInvariant();
+        
+        // For any non-English language, check if response contains common English words/patterns
+        var commonEnglishWords = new[] { 
+            "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", 
+            "microsoft", "learn", "azure", "documentation", "guide", "tutorial", "example",
+            "configure", "create", "install", "setup", "development", "application", "service",
+            "using", "from", "can", "will", "when", "how", "what", "where", "why", "which"
+        };
+        
+        var responseWords = responseText.Split(new char[] { ' ', '\n', '\r', '\t', '.', ',', '!', '?', ';', ':' }, 
+            StringSplitOptions.RemoveEmptyEntries);
+        var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word.Trim()));
+        var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
+
+        // Much more aggressive threshold: if more than 3% are common English words, translate
+        if (englishRatio > 0.03)
+        {
+            needsTranslation = true;
+        }
+
+        // Also check for specific language characteristics
         var hasTargetLanguageCharacters = targetLanguage switch
         {
             "ja" => response.Response.Any(c => c >= 0x3040 && c <= 0x309F) || response.Response.Any(c => c >= 0x30A0 && c <= 0x30FF) || response.Response.Any(c => c >= 0x4E00 && c <= 0x9FAF),
             "zh" => response.Response.Any(c => c >= 0x4E00 && c <= 0x9FAF),
             "ar" => response.Response.Any(c => c >= 0x0600 && c <= 0x06FF),
             "hi" => response.Response.Any(c => c >= 0x0900 && c <= 0x097F),
-            _ => false // For European languages, check if it's predominantly English words
+            "ko" => response.Response.Any(c => c >= 0xAC00 && c <= 0xD7AF),
+            _ => false
         };
 
-        // For European languages, check if response seems to be in English
-        if (!hasTargetLanguageCharacters && targetLanguage != "en")
+        // For character-based languages, lack of target characters is a strong indicator
+        if (!hasTargetLanguageCharacters && (targetLanguage == "ja" || targetLanguage == "zh" || targetLanguage == "ar" || targetLanguage == "hi" || targetLanguage == "ko"))
         {
-            var commonEnglishWords = new[] { "the", "and", "is", "in", "to", "of", "a", "for", "with", "on", "you", "this", "that", "Microsoft", "Learn" };
-            var responseWords = response.Response.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word));
-            var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
+            needsTranslation = true;
+        }
 
-            // If more than 5% are common English words, likely needs translation (more aggressive threshold)
-            if (englishRatio > 0.05)
+        if (needsTranslation)
+        {
+            try
             {
-                try
-                {
-                    var translationPrompt = $@"MANDATORY TRANSLATION: You must translate EVERY SINGLE WORD of the following content to {GetLanguageName(targetLanguage)}. This is critical for accessibility and user experience.
+                var languageName = GetLanguageName(targetLanguage);
+                var translationPrompt = $@"CRITICAL MANDATORY TRANSLATION TO {languageName.ToUpper()}:
 
-STRICT TRANSLATION REQUIREMENTS:
-1. Translate EVERY word to {GetLanguageName(targetLanguage)} - absolutely NO English words allowed except proper nouns like ""Microsoft"", ""Azure"", ""GitHub"" and URLs
-2. Use natural, fluent {GetLanguageName(targetLanguage)} expressions, not literal word-for-word translation
-3. Adapt technical concepts to {GetLanguageName(targetLanguage)} technical terminology  
-4. Maintain the same informative tone and structure
-5. Keep all URLs and proper product names unchanged
-6. Return ONLY the translated content with no additional commentary or explanations
+You MUST translate the entire content below to fluent, natural {languageName}. This is non-negotiable for accessibility.
+
+STRICT REQUIREMENTS:
+1. Translate EVERY SINGLE WORD to {languageName} - absolutely ZERO English words allowed except:
+   - Product names: ""Microsoft"", ""Azure"", ""GitHub"", ""Visual Studio""
+   - Technical acronyms: ""API"", ""SDK"", ""HTTP"", ""JSON""
+   - URLs and code examples (keep unchanged)
+2. Use natural, professional {languageName} expressions - not literal word-by-word translation
+3. Adapt technical concepts to standard {languageName} terminology used in Microsoft documentation
+4. Maintain the same structure: headings, lists, formatting
+5. Keep all URLs and technical code snippets unchanged
+6. Return ONLY the complete translation with no additional commentary
+
+TARGET LANGUAGE: {languageName.ToUpper()}
 
 CONTENT TO TRANSLATE:
 {response.Response}
 
-COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
+BEGIN TRANSLATION TO {languageName.ToUpper()}:";
 
-                    var history = new ChatHistory();
-                    history.AddUserMessage(translationPrompt);
+                var history = new ChatHistory();
+                history.AddUserMessage(translationPrompt);
 
-                    var settings = new OpenAIPromptExecutionSettings
+                var settings = new OpenAIPromptExecutionSettings
+                {
+                    Temperature = 0.2, // Low temperature for consistent translation
+                    MaxTokens = 3000,
+                    PresencePenalty = 0.1,
+                    FrequencyPenalty = 0.1
+                };
+
+                var chatResponse = await _chatService.GetChatMessageContentAsync(history, settings);
+                var translatedResponse = chatResponse?.Content?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(translatedResponse))
+                {
+                    response.Response = translatedResponse;
+                    _logger.LogInformation("Response translated to {Language} (English ratio was {Ratio})", targetLanguage, englishRatio);
+                    
+                    // Also translate source titles and descriptions if possible
+                    foreach (var source in response.Sources)
                     {
-                        Temperature = 0.3, // Lower temperature for consistent translation
-                        MaxTokens = 2000
-                    };
+                        if (!string.IsNullOrWhiteSpace(source.Description) && source.Description.Any(c => char.IsLetter(c)))
+                        {
+                            try
+                            {
+                                var sourceTranslationPrompt = $@"Translate this content description to {languageName}, keeping technical terms and URLs unchanged:
 
-                    var chatResponse = await _chatService.GetChatMessageContentAsync(history, settings);
-                    var translatedResponse = chatResponse?.Content?.Trim();
+{source.Description}
 
-                    if (!string.IsNullOrWhiteSpace(translatedResponse))
-                    {
-                        response.Response = translatedResponse;
-                        _logger.LogInformation("Response translated to {Language} (English ratio was {Ratio})", targetLanguage, englishRatio);
+Translation to {languageName}:";
+
+                                var sourceHistory = new ChatHistory();
+                                sourceHistory.AddUserMessage(sourceTranslationPrompt);
+                                
+                                var sourceSettings = new OpenAIPromptExecutionSettings
+                                {
+                                    Temperature = 0.2,
+                                    MaxTokens = 500
+                                };
+
+                                var sourceResponse = await _chatService.GetChatMessageContentAsync(sourceHistory, sourceSettings);
+                                var translatedDescription = sourceResponse?.Content?.Trim();
+
+                                if (!string.IsNullOrWhiteSpace(translatedDescription) && translatedDescription.Length > 10)
+                                {
+                                    source.Description = translatedDescription;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex, "Failed to translate source description for {Language}", targetLanguage);
+                            }
+                        }
                     }
                 }
-                catch (Exception ex)
+                else
                 {
-                    _logger.LogWarning(ex, "Failed to translate response to {Language}", targetLanguage);
+                    _logger.LogWarning("Translation returned empty result for {Language}", targetLanguage);
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to translate response to {Language}", targetLanguage);
             }
         }
 
