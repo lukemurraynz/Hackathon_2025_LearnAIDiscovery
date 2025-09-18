@@ -138,7 +138,7 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Validates MVP author and collects external links with minimal previews.
-    /// Enhanced to support product filtering and language preferences.
+    /// Enhanced to support product filtering and language preferences with improved deduplication.
     /// </summary>
     public async Task<ContentDiscoveryResponse> DiscoverAuthorAsync(string name, string? productFilter = null, string language = "en")
     {
@@ -146,6 +146,7 @@ public sealed class ContentDiscoveryKernelService
 
         var mvpJson = await _mvpPlugin.LookupAuthorAsync(name);
         bool? isMvp = null; string profileUrl = string.Empty; var links = new List<ExternalLink>();
+        
         try
         {
             using var doc = JsonDocument.Parse(mvpJson);
@@ -165,150 +166,442 @@ public sealed class ContentDiscoveryKernelService
         }
         catch { /* tolerate changes */ }
 
-        // Convert external links to content sources (best effort)
-        var sources = new List<ContentSource>();
-        foreach (var link in links)
+        // Initialize tracking for discovered content
+        var allSources = new List<ContentSource>();
+        var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Strategy: Start with high-confidence MVP content discovery instead of profile harvesting
+        if (isMvp == true)
         {
-            var loweredPlatform = link.Platform.ToLowerInvariant();
-            bool harvested = false;
-
-            try
+            var mvpContentSources = await DiscoverHighConfidenceMvpContentAsync(name, productFilter, language, 12);
+            foreach (var source in mvpContentSources.Where(s => !string.IsNullOrEmpty(s.Url) && !seenUrls.Contains(s.Url)))
             {
-                if (loweredPlatform.Contains("youtube"))
-                {
-                    var ytItems = await HarvestYouTubeAsync(link.Url, 8);
-                    sources.AddRange(ytItems);
-                    harvested = ytItems.Count > 0;
-
-                    // Enhanced YouTube discovery - search for additional content from this MVP
-                    if (!string.IsNullOrWhiteSpace(productFilter))
-                    {
-                        var extraYtItems = await DiscoverAdditionalYouTubeContentAsync(name, productFilter, 5);
-                        sources.AddRange(extraYtItems);
-                    }
-                }
-                else if (loweredPlatform.Contains("linkedin"))
-                {
-                    // LinkedIn content discovery - posts, articles, and activity
-                    var linkedInItems = await HarvestLinkedInContentAsync(link.Url, name, productFilter, 8);
-                    sources.AddRange(linkedInItems);
-                    harvested = linkedInItems.Count > 0;
-                }
-                else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
-                {
-                    var blogItems = await HarvestRssAsync(link.Url, 10);
-                    sources.AddRange(blogItems);
-                    harvested = blogItems.Count > 0;
-                }
+                allSources.Add(source);
+                seenUrls.Add(source.Url);
             }
-            catch (Exception ex)
-            {
-                _logger.LogDebug(ex, "Harvest failed for {Url}", link.Url);
-            }
-
-            // Fallback: single source preview if no harvest
-            if (!harvested)
-            {
-                try
-                {
-                    var preview = await _bravePlugin.FetchUrlAsync(link.Url);
-                    using var d = JsonDocument.Parse(preview);
-                    var r = d.RootElement;
-                    var title = r.TryGetProperty("Title", out var ti) ? ti.GetString() ?? link.Url : link.Url;
-                    var desc = r.TryGetProperty("Description", out var de) ? de.GetString() ?? string.Empty : string.Empty;
-                    sources.Add(new ContentSource
-                    {
-                        Type = link.Type == "code" ? "code" : link.Type == "video" ? "video" : link.Type == "blog" ? "community" : "community",
-                        Title = title,
-                        Url = link.Url,
-                        Description = desc,
-                        Source = link.Platform,
-                        RelevanceScore = 70,
-                        AccessibilityFeatures = new List<string>()
-                    });
-                }
-                catch
-                {
-                    sources.Add(new ContentSource
-                    {
-                        Type = "community",
-                        Title = link.Url,
-                        Url = link.Url,
-                        Description = string.Empty,
-                        Source = link.Platform,
-                        RelevanceScore = 60,
-                        AccessibilityFeatures = new List<string>()
-                    });
-                }
-            }
+            
+            _logger.LogInformation("Discovered {Count} high-confidence MVP content sources for {Name}", allSources.Count, name);
         }
 
-        // Enhanced product-aware content discovery for valid MVPs
-        if (isMvp == true && !string.IsNullOrWhiteSpace(productFilter))
+        // Only harvest profile links if we need more content to reach target (avoid duplication)
+        var targetCount = string.IsNullOrWhiteSpace(productFilter) || productFilter.Equals("all", StringComparison.OrdinalIgnoreCase) ? 10 : 10;
+        if (allSources.Count < targetCount)
         {
-            try
+            var profileSources = await HarvestProfileLinksAsync(links, name, productFilter, targetCount - allSources.Count);
+            foreach (var source in profileSources.Where(s => !string.IsNullOrEmpty(s.Url) && !seenUrls.Contains(s.Url)))
             {
-                var enhancedContentJson = await _mvpPlugin.GetEnhancedMvpContentAsync(mvpJson, productFilter, 15);
-                using var enhancedDoc = JsonDocument.Parse(enhancedContentJson);
-
-                if (enhancedDoc.RootElement.TryGetProperty("Success", out var successProp) &&
-                    successProp.GetBoolean() &&
-                    enhancedDoc.RootElement.TryGetProperty("EnhancedContent", out var enhancedContent) &&
-                    enhancedContent.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var item in enhancedContent.EnumerateArray())
-                    {
-                        var contentType = item.TryGetProperty("Type", out var typeProp) ? typeProp.GetString() : null;
-                        var title = item.TryGetProperty("Title", out var titleProp) ? titleProp.GetString() : null;
-                        var url = item.TryGetProperty("Url", out var urlProp) ? urlProp.GetString() : null;
-                        var description = item.TryGetProperty("Description", out var descProp) ? descProp.GetString() : null;
-                        var platform = item.TryGetProperty("Platform", out var platProp) ? platProp.GetString() : null;
-                        var relevanceScore = item.TryGetProperty("RelevanceScore", out var scoreProp) ? scoreProp.GetInt32() : 50;
-
-                        if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(url))
-                        {
-                            sources.Add(new ContentSource
-                            {
-                                Type = contentType ?? "community",
-                                Title = title,
-                                Url = url,
-                                Description = description ?? string.Empty,
-                                Source = $"MVP Content ({platform ?? "Unknown"})",
-                                RelevanceScore = relevanceScore,
-                                AccessibilityFeatures = GetAccessibilityFeatures(contentType ?? "community")
-                            });
-                        }
-                    }
-                }
+                allSources.Add(source);
+                seenUrls.Add(source.Url);
             }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Enhanced MVP content discovery failed for {Name} with product filter {ProductFilter}", name, productFilter);
-            }
-
-            // Fallback to traditional search enhancement
-            await EnhanceWithProductSpecificContentAsync(sources, name, productFilter, language);
-        }
-        else if (isMvp == true && (string.IsNullOrWhiteSpace(productFilter) || productFilter.Equals("all", StringComparison.OrdinalIgnoreCase)))
-        {
-            // "All Products" - search across major Microsoft product areas
-            await EnhanceWithAllProductsContentAsync(sources, name, language);
+            
+            _logger.LogInformation("Added {Count} profile link sources, total: {Total}", 
+                profileSources.Count(s => !seenUrls.Contains(s.Url)), allSources.Count);
         }
 
         // Apply language-based filtering and ranking
-        sources = FilterAndRankByLanguage(sources, language);
+        allSources = FilterAndRankByLanguage(allSources, language);
 
-        // Apply enhanced content cleanup and translation
-        if (sources.Count > 0)
+        // Apply enhanced content cleanup and limit results
+        var finalSources = DeduplicateAndLimitSources(allSources, targetCount);
+
+        // Apply LLM enhancement for translation and quality improvement
+        if (finalSources.Count > 0)
         {
-            sources = await EnhanceSourcesWithLLMAsync(sources, language, productFilter ?? name);
+            finalSources = await EnhanceSourcesWithLLMAsync(finalSources, language, productFilter ?? name);
         }
 
         return new ContentDiscoveryResponse
         {
             Mvp = new AuthorMvpInfo { IsMvp = isMvp, Name = name, ProfileUrl = profileUrl, Links = links },
-            Sources = sources
+            Sources = finalSources
         };
+    }
+
+    /// <summary>
+    /// Discovers high-confidence MVP content using enhanced search strategies
+    /// Focuses on 95% confidence that content is authored by the MVP
+    /// </summary>
+    private async Task<List<ContentSource>> DiscoverHighConfidenceMvpContentAsync(string authorName, string? productFilter, string language, int maxResults)
+    {
+        var sources = new List<ContentSource>();
+        var country = ToCountry(language);
+
+        try
+        {
+            // Strategy 1: Search for content with strong author attribution patterns
+            var highConfidenceQueries = new List<string>();
+            
+            if (!string.IsNullOrWhiteSpace(productFilter) && !productFilter.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                // Product-specific high-confidence searches
+                highConfidenceQueries.AddRange(new[]
+                {
+                    $"\"{authorName}\" {productFilter} \"by {authorName}\" (blog OR tutorial OR guide)",
+                    $"site:medium.com \"{authorName}\" {productFilter} Microsoft",
+                    $"site:dev.to \"{authorName}\" {productFilter}",
+                    $"site:github.com \"{authorName}\" {productFilter}",
+                    $"\"{authorName}\" {productFilter} Microsoft tutorial author",
+                    $"\"{authorName}\" {productFilter} MVP blog post"
+                });
+            }
+            else
+            {
+                // General high-confidence searches across all products
+                highConfidenceQueries.AddRange(new[]
+                {
+                    $"\"{authorName}\" Microsoft \"by {authorName}\" (Azure OR \"Microsoft 365\" OR \"Power Platform\")",
+                    $"site:medium.com \"{authorName}\" Microsoft MVP",
+                    $"site:dev.to \"{authorName}\" Microsoft",
+                    $"site:github.com \"{authorName}\" Microsoft",
+                    $"\"{authorName}\" Microsoft MVP tutorial author",
+                    $"\"{authorName}\" Microsoft technology blog"
+                });
+            }
+
+            // Execute searches with high confidence filtering
+            foreach (var query in highConfidenceQueries.Take(3)) // Limit to avoid rate limiting
+            {
+                try
+                {
+                    var braveResults = await _bravePlugin.WebSearchAsync(query, 4, country, "moderate");
+                    var querySources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {productFilter}");
+                    
+                    // Apply strict MVP authorship filtering
+                    var verifiedSources = querySources.Where(source => IsHighConfidenceMvpContent(source, authorName)).ToList();
+                    
+                    // Boost scores for high-confidence content
+                    foreach (var source in verifiedSources)
+                    {
+                        source.RelevanceScore = Math.Min(source.RelevanceScore + 30, 100);
+                        source.Source = $"High-Confidence MVP Content";
+                        if (!string.IsNullOrWhiteSpace(productFilter))
+                        {
+                            source.Description = $"[{productFilter}] " + source.Description;
+                        }
+                    }
+                    
+                    sources.AddRange(verifiedSources);
+                    
+                    if (sources.Count >= maxResults) break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "High-confidence search failed for query: {Query}", query);
+                }
+                
+                // Rate limiting delay
+                await Task.Delay(100);
+            }
+
+            _logger.LogInformation("High-confidence MVP content discovery for {Author} found {Count} sources", authorName, sources.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "High-confidence MVP content discovery failed for {Author}", authorName);
+        }
+
+        return sources.Take(maxResults).ToList();
+    }
+
+    /// <summary>
+    /// Harvests content from profile links with smart deduplication
+    /// Only used when high-confidence search doesn't yield enough results
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestProfileLinksAsync(List<ExternalLink> links, string authorName, string? productFilter, int maxResults)
+    {
+        var sources = new List<ContentSource>();
+        var harvestTasks = new List<Task<List<ContentSource>>>();
+
+        foreach (var link in links.Take(5)) // Limit to top 5 profile links
+        {
+            var harvestTask = HarvestSingleProfileLinkAsync(link, authorName, productFilter, maxResults / Math.Max(links.Count, 1));
+            harvestTasks.Add(harvestTask);
+        }
+
+        try
+        {
+            var harvestResults = await Task.WhenAll(harvestTasks);
+            foreach (var harvestResult in harvestResults)
+            {
+                sources.AddRange(harvestResult);
+            }
+
+            // Mark as profile-harvested content
+            foreach (var source in sources)
+            {
+                source.Source = $"Profile Links ({source.Source})";
+                source.RelevanceScore = Math.Max(source.RelevanceScore - 5, 0); // Slightly lower priority than search results
+            }
+
+            _logger.LogInformation("Profile link harvesting for {Author} yielded {Count} sources", authorName, sources.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Profile link harvesting failed for {Author}", authorName);
+        }
+
+        return sources.Take(maxResults).ToList();
+    }
+
+    /// <summary>
+    /// Harvests content from a single profile link (YouTube, blog, GitHub, etc.)
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestSingleProfileLinkAsync(ExternalLink link, string authorName, string? productFilter, int maxResults)
+    {
+        var sources = new List<ContentSource>();
+        var loweredPlatform = link.Platform.ToLowerInvariant();
+
+        try
+        {
+            if (loweredPlatform.Contains("youtube"))
+            {
+                var ytItems = await HarvestYouTubeAsync(link.Url, Math.Min(maxResults, 6));
+                sources.AddRange(ytItems);
+                
+                // If we have product filter, try enhanced YouTube search
+                if (!string.IsNullOrWhiteSpace(productFilter) && sources.Count < maxResults)
+                {
+                    var extraYtItems = await DiscoverAdditionalYouTubeContentAsync(authorName, productFilter, maxResults - sources.Count);
+                    sources.AddRange(extraYtItems);
+                }
+            }
+            else if (loweredPlatform.Contains("linkedin"))
+            {
+                var linkedInItems = await HarvestLinkedInContentAsync(link.Url, authorName, productFilter, Math.Min(maxResults, 5));
+                sources.AddRange(linkedInItems);
+            }
+            else if (loweredPlatform.Contains("blog") || loweredPlatform.Contains("website") || IsLikelyBlog(link.Url))
+            {
+                var blogItems = await HarvestRssAsync(link.Url, Math.Min(maxResults, 8));
+                sources.AddRange(blogItems);
+            }
+            else if (loweredPlatform.Contains("github"))
+            {
+                var gitHubItems = await HarvestGitHubContentAsync(link.Url, authorName, productFilter, Math.Min(maxResults, 5));
+                sources.AddRange(gitHubItems);
+            }
+            else
+            {
+                // Fallback: single source preview
+                var preview = await GetSingleSourcePreviewAsync(link);
+                if (preview != null) sources.Add(preview);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed to harvest from {Platform}: {Url}", link.Platform, link.Url);
+            
+            // Fallback: try to get at least a preview
+            try
+            {
+                var preview = await GetSingleSourcePreviewAsync(link);
+                if (preview != null) sources.Add(preview);
+            }
+            catch
+            {
+                // Last resort: just add the link
+                sources.Add(new ContentSource
+                {
+                    Type = "community",
+                    Title = link.Url,
+                    Url = link.Url,
+                    Description = $"Profile link from {link.Platform}",
+                    Source = link.Platform,
+                    RelevanceScore = 50,
+                    AccessibilityFeatures = new List<string> { "Link Available" }
+                });
+            }
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// Gets a single source preview using Brave search
+    /// </summary>
+    private async Task<ContentSource?> GetSingleSourcePreviewAsync(ExternalLink link)
+    {
+        try
+        {
+            var preview = await _bravePlugin.FetchUrlAsync(link.Url);
+            using var d = JsonDocument.Parse(preview);
+            var r = d.RootElement;
+            var title = r.TryGetProperty("Title", out var ti) ? ti.GetString() ?? link.Url : link.Url;
+            var desc = r.TryGetProperty("Description", out var de) ? de.GetString() ?? string.Empty : string.Empty;
+            
+            return new ContentSource
+            {
+                Type = GetContentTypeFromLink(link),
+                Title = title,
+                Url = link.Url,
+                Description = desc,
+                Source = link.Platform,
+                RelevanceScore = 70,
+                AccessibilityFeatures = GetAccessibilityFeatures(GetContentTypeFromLink(link))
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Determines content type from external link
+    /// </summary>
+    private static string GetContentTypeFromLink(ExternalLink link)
+    {
+        return link.Type switch
+        {
+            "code" => "code",
+            "video" => "video", 
+            "blog" => "community",
+            _ => link.Platform.ToLowerInvariant() switch
+            {
+                var p when p.Contains("youtube") => "video",
+                var p when p.Contains("github") => "code",
+                var p when p.Contains("blog") => "community",
+                _ => "community"
+            }
+        };
+    }
+
+    /// <summary>
+    /// Enhanced MVP authorship verification with stricter criteria
+    /// Aims for 95% confidence that content is authored by the MVP
+    /// </summary>
+    private static bool IsHighConfidenceMvpContent(ContentSource source, string authorName)
+    {
+        if (string.IsNullOrWhiteSpace(authorName)) return false;
+
+        var nameParts = authorName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var titleLower = source.Title.ToLowerInvariant();
+        var descriptionLower = source.Description.ToLowerInvariant();
+        var urlLower = source.Url.ToLowerInvariant();
+        var authorNameLower = authorName.ToLowerInvariant();
+
+        // High confidence indicators (strong authorship signals)
+        var highConfidencePatterns = new[]
+        {
+            $"by {authorNameLower}",
+            $"author: {authorNameLower}",
+            $"written by {authorNameLower}",
+            $"posted by {authorNameLower}",
+            $"{authorNameLower} writes",
+            $"{authorNameLower} explains",
+            $"{authorNameLower} shares"
+        };
+
+        // Check for strong authorship patterns in title or description
+        foreach (var pattern in highConfidencePatterns)
+        {
+            if (titleLower.Contains(pattern) || descriptionLower.Contains(pattern))
+            {
+                return true;
+            }
+        }
+
+        // Check for author name in trusted platforms with personal URLs
+        var trustedPlatformPatterns = new[]
+        {
+            "medium.com/@", "dev.to/", "hashnode.com/@", "github.com/", 
+            "linkedin.com/in/", "youtube.com/channel/", "youtube.com/user/"
+        };
+
+        foreach (var platform in trustedPlatformPatterns)
+        {
+            if (urlLower.Contains(platform))
+            {
+                // For trusted platforms, check if the author name appears in the URL path
+                var urlPath = urlLower.Split('?')[0]; // Remove query parameters
+                if (nameParts.Any(part => part.Length > 2 && urlPath.Contains(part.ToLowerInvariant())))
+                {
+                    return true;
+                }
+            }
+        }
+
+        // Personal domain check (author's own website)
+        if (nameParts.Length >= 2)
+        {
+            var firstName = nameParts[0].ToLowerInvariant();
+            var lastName = nameParts[^1].ToLowerInvariant();
+            var personalDomainPatterns = new[]
+            {
+                $"{firstName}{lastName}.",
+                $"{firstName}-{lastName}.",
+                $"{firstName}.{lastName}.",
+                $"{lastName}.{firstName}."
+            };
+
+            foreach (var domainPattern in personalDomainPatterns)
+            {
+                if (urlLower.Contains(domainPattern))
+                {
+                    return true;
+                }
+            }
+        }
+
+        // Blog post title authorship check for specific platforms
+        if ((urlLower.Contains("medium.com") || urlLower.Contains("dev.to") || urlLower.Contains("hashnode")) 
+            && titleLower.Contains(authorNameLower))
+        {
+            return true;
+        }
+
+        // Lower confidence: just name appears somewhere (exclude this for high confidence)
+        return false;
+    }
+
+    /// <summary>
+    /// Harvests GitHub content for an MVP author
+    /// </summary>
+    private async Task<List<ContentSource>> HarvestGitHubContentAsync(string githubUrl, string authorName, string? productFilter, int maxResults)
+    {
+        var sources = new List<ContentSource>();
+        try
+        {
+            // Extract username from GitHub URL
+            var match = Regex.Match(githubUrl, @"github\.com/([^/]+)", RegexOptions.IgnoreCase);
+            if (!match.Success) return sources;
+            
+            var username = match.Groups[1].Value;
+            var searchQuery = string.IsNullOrWhiteSpace(productFilter) 
+                ? $"site:github.com {username} Microsoft"
+                : $"site:github.com {username} {productFilter} Microsoft";
+
+            var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, maxResults, "us", "moderate");
+            var githubSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} GitHub");
+
+            // Filter for repositories and gists likely owned by the author
+            var filteredSources = githubSources.Where(source => 
+                source.Url.Contains($"github.com/{username}/", StringComparison.OrdinalIgnoreCase) ||
+                source.Url.Contains($"gist.github.com/{username}/", StringComparison.OrdinalIgnoreCase)
+            ).ToList();
+
+            foreach (var source in filteredSources)
+            {
+                source.Type = "code";
+                source.Source = "GitHub";
+                source.RelevanceScore = Math.Min(source.RelevanceScore + 10, 100);
+                source.AccessibilityFeatures = new List<string> { "Code Repository", "Text-Based", "Screen Reader Compatible" };
+                
+                if (!string.IsNullOrWhiteSpace(productFilter))
+                {
+                    source.Description = $"[{productFilter}] " + source.Description;
+                }
+            }
+
+            sources.AddRange(filteredSources);
+            _logger.LogInformation("GitHub content discovery for {Author} found {Count} repositories", authorName, filteredSources.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GitHub content discovery failed for {Author} at {Url}", authorName, githubUrl);
+        }
+
+        return sources;
     }
 
     private static List<string> GetAccessibilityFeatures(string contentType)
@@ -1937,34 +2230,91 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Enhances content discovery with product-specific search using Brave Search
+    /// Aims to find 10 high-quality, MVP-authored results for the specified product
     /// </summary>
     private async Task EnhanceWithProductSpecificContentAsync(List<ContentSource> sources, string authorName, string productFilter, string language)
     {
         try
         {
-            // More specific search query to focus on authored content
-            var searchQuery = $"\"{authorName}\" {productFilter} Microsoft author blog tutorial guide -site:microsoft.com";
-            var locale = ToLocale(language);
             var country = ToCountry(language);
-
-            var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 8, country, "moderate");
-            var enhancedSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {productFilter}");
-
-            // Filter sources to ensure they're more likely to be authored by the MVP
-            var filteredSources = enhancedSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
-
-            // Boost relevance scores for MVP-authored content with specific product focus
-            foreach (var source in filteredSources)
+            var productSpecificSources = new List<ContentSource>();
+            
+            // Multiple targeted search strategies for better coverage
+            var searchStrategies = new[]
             {
-                source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
-                source.Description = $"[{productFilter}] " + source.Description;
+                $"\"{authorName}\" {productFilter} Microsoft tutorial blog guide",
+                $"\"{authorName}\" {productFilter} Microsoft article post",
+                $"site:medium.com \"{authorName}\" {productFilter}",
+                $"site:dev.to \"{authorName}\" {productFilter}",
+                $"\"{authorName}\" {productFilter} MVP community blog",
+                $"\"{authorName}\" {productFilter} Microsoft tips tricks"
+            };
+
+            // Execute multiple searches to get diverse results
+            foreach (var searchQuery in searchStrategies.Take(4)) // Limit to avoid rate limits
+            {
+                try
+                {
+                    var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, country, "moderate");
+                    var searchSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {productFilter}");
+
+                    // Apply high-confidence MVP authorship filtering
+                    var verifiedSources = searchSources.Where(source => IsHighConfidenceMvpContent(source, authorName)).ToList();
+
+                    // Boost relevance scores for MVP-authored content with specific product focus
+                    foreach (var source in verifiedSources)
+                    {
+                        source.RelevanceScore = Math.Min(source.RelevanceScore + 25, 100);
+                        source.Description = $"[{productFilter}] " + source.Description;
+                        source.Source = "MVP Product Content";
+                    }
+
+                    productSpecificSources.AddRange(verifiedSources);
+                    
+                    // Stop early if we have enough high-quality results
+                    if (productSpecificSources.Count >= 10) break;
+                    
+                    // Rate limiting delay
+                    await Task.Delay(150);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Product-specific search failed for query: {Query}", searchQuery);
+                }
+            }
+
+            // If we still need more results, try fallback searches with looser criteria
+            if (productSpecificSources.Count < 8)
+            {
+                var fallbackQuery = $"\"{authorName}\" {productFilter} Microsoft -site:microsoft.com";
+                try
+                {
+                    var braveResults = await _bravePlugin.WebSearchAsync(fallbackQuery, 6, country, "moderate");
+                    var fallbackSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {productFilter}");
+                    
+                    // Use looser authorship criteria for fallback
+                    var likelySources = fallbackSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
+                    
+                    foreach (var source in likelySources)
+                    {
+                        source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 95); // Slightly lower boost
+                        source.Description = $"[{productFilter}] " + source.Description;
+                        source.Source = "MVP Content (Likely)";
+                    }
+                    
+                    productSpecificSources.AddRange(likelySources);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Fallback search failed for {Author} and {Product}", authorName, productFilter);
+                }
             }
 
             // Merge unique sources
-            MergeUniqueSources(sources, filteredSources);
+            MergeUniqueSources(sources, productSpecificSources);
 
-            _logger.LogInformation("Enhanced content discovery for {Author} with {Product} filter, found {Count} additional sources (filtered from {Total})",
-                authorName, productFilter, filteredSources.Count, enhancedSources.Count);
+            _logger.LogInformation("Enhanced content discovery for {Author} with {Product} filter: found {Count} additional sources (target: 10)",
+                authorName, productFilter, productSpecificSources.Count);
         }
         catch (Exception ex)
         {
@@ -1974,32 +2324,63 @@ public sealed class ContentDiscoveryKernelService
 
     /// <summary>
     /// Enhances content discovery by searching across all major Microsoft product areas
+    /// Aims to find 10 quality results spread across multiple products
     /// </summary>
     private async Task EnhanceWithAllProductsContentAsync(List<ContentSource> sources, string authorName, string language)
     {
-        var products = new[] { "Azure", "Microsoft 365", "Power Platform", "Visual Studio", "Teams", "SharePoint", "Dynamics 365" };
+        var products = new[] { "Azure", "Microsoft 365", "Power Platform", "Teams", "SharePoint", "Visual Studio", "Dynamics 365", "Windows" };
         var country = ToCountry(language);
+        var allProductSources = new List<ContentSource>();
 
-        var tasks = products.Select(async product =>
+        // Strategy: Get fewer results per product but cover more products
+        var resultsPerProduct = Math.Max(1, 10 / products.Length); // Aim for balanced distribution
+
+        var tasks = products.Take(6).Select(async product => // Focus on top 6 products for better results
         {
             try
             {
-                // More targeted search to focus on authored content
-                var searchQuery = $"\"{authorName}\" {product} Microsoft author blog tutorial -site:microsoft.com";
-                var braveResults = await _bravePlugin.WebSearchAsync(searchQuery, 3, country, "moderate");
-                var productSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {product}");
-
-                // Filter sources to ensure they're more likely to be authored by the MVP
-                var filteredSources = productSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
-
-                // Tag sources with product area and boost relevance
-                foreach (var source in filteredSources)
+                // Multiple search approaches per product
+                var productQueries = new[]
                 {
-                    source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 100);
-                    source.Description = $"[{product}] " + source.Description;
+                    $"\"{authorName}\" {product} Microsoft author blog",
+                    $"\"{authorName}\" {product} MVP tutorial"
+                };
+
+                var productSources = new List<ContentSource>();
+                
+                foreach (var query in productQueries.Take(2)) // 2 queries per product
+                {
+                    try
+                    {
+                        var braveResults = await _bravePlugin.WebSearchAsync(query, resultsPerProduct + 1, country, "moderate");
+                        var searchSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} {product}");
+
+                        // Apply MVP authorship filtering
+                        var verifiedSources = searchSources.Where(source => 
+                            IsHighConfidenceMvpContent(source, authorName) || IsLikelyAuthoredByPerson(source, authorName)
+                        ).ToList();
+
+                        // Tag sources with product area and boost relevance
+                        foreach (var source in verifiedSources)
+                        {
+                            source.RelevanceScore = Math.Min(source.RelevanceScore + 15, 100);
+                            source.Description = $"[{product}] " + source.Description;
+                            source.Source = $"MVP {product} Content";
+                        }
+
+                        productSources.AddRange(verifiedSources);
+                        
+                        if (productSources.Count >= resultsPerProduct + 1) break; // Got enough for this product
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogDebug(ex, "Failed to search for {Author} content in {Product} with query {Query}", authorName, product, query);
+                    }
+                    
+                    await Task.Delay(100); // Rate limiting
                 }
 
-                return filteredSources;
+                return productSources.Take(resultsPerProduct + 1).ToList(); // Slight buffer
             }
             catch (Exception ex)
             {
@@ -2008,14 +2389,46 @@ public sealed class ContentDiscoveryKernelService
             }
         });
 
-        var allProductSources = await Task.WhenAll(tasks);
-        var flattenedSources = allProductSources.SelectMany(s => s).ToList();
+        try
+        {
+            var productResults = await Task.WhenAll(tasks);
+            allProductSources = productResults.SelectMany(s => s).ToList();
 
-        // Merge unique sources
-        MergeUniqueSources(sources, flattenedSources);
+            // If we don't have enough results, do a broader search
+            if (allProductSources.Count < 8)
+            {
+                var broadQuery = $"\"{authorName}\" Microsoft technology MVP blog tutorial -site:microsoft.com";
+                try
+                {
+                    var braveResults = await _bravePlugin.WebSearchAsync(broadQuery, 6, country, "moderate");
+                    var broadSources = ExtractSourcesFromBraveSearch(braveResults, "", $"{authorName} Microsoft");
+                    
+                    var verifiedBroadSources = broadSources.Where(source => IsLikelyAuthoredByPerson(source, authorName)).ToList();
+                    
+                    foreach (var source in verifiedBroadSources)
+                    {
+                        source.RelevanceScore = Math.Min(source.RelevanceScore + 10, 95);
+                        source.Source = "MVP Microsoft Content";
+                    }
+                    
+                    allProductSources.AddRange(verifiedBroadSources);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Broad search failed for {Author}", authorName);
+                }
+            }
 
-        _logger.LogInformation("Enhanced content discovery for {Author} across all products, found {Count} additional sources (after filtering)",
-            authorName, flattenedSources.Count);
+            // Merge unique sources
+            MergeUniqueSources(sources, allProductSources);
+
+            _logger.LogInformation("Enhanced content discovery for {Author} across all products: found {Count} additional sources (target: 10)",
+                authorName, allProductSources.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "All-products enhancement failed for {Author}", authorName);
+        }
     }
 
     /// <summary>
