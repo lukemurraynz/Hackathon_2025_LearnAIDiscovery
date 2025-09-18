@@ -756,7 +756,7 @@ public sealed class ContentDiscoveryKernelService
                             // Final fallback to general search if phase-specific fails
                             if (phase == "Foundation") // Only do general search once
                             {
-                                var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 12, "en-us");
+                                var generalSearchJson = await _mcpPlugin.SearchMicrosoftDocsAsync(request.Topic, 12, locale);
                                 var rawSources = ExtractSourcesFromMcpSearch(generalSearchJson, "", request.Topic);
 
                                 // Apply same enhancement for general sources
@@ -981,11 +981,22 @@ public sealed class ContentDiscoveryKernelService
                 // Translate the learning journey structure (phases, objectives, etc.)
                 response = await ValidateAndTranslateLearningJourneyAsync(response, request.Language);
             }
+            else
+            {
+                _logger.LogInformation("Skipping learning journey translation - Language: {Language}, Chat service available: {ChatServiceAvailable}", 
+                    request.Language, _chatService != null);
+            }
 
             // Enhance and translate sources (this handles both LLM cleanup and translation)
             if (response.Sources?.Count > 0)
             {
+                _logger.LogInformation("Calling EnhanceSourcesWithLLMAsync for {SourceCount} sources with language {Language}", 
+                    response.Sources.Count, request.Language);
                 response.Sources = await EnhanceSourcesWithLLMAsync(response.Sources, request.Language, request.Topic);
+            }
+            else
+            {
+                _logger.LogInformation("No sources to enhance - source count: {Count}", response.Sources?.Count ?? 0);
             }
 
             return response;
@@ -1247,6 +1258,9 @@ public sealed class ContentDiscoveryKernelService
     {
         if (sources.Count == 0) return sources;
 
+        _logger.LogInformation("EnhanceSourcesWithLLMAsync called with {SourceCount} sources, language: {Language}, topic: {Topic}", 
+            sources.Count, language, topic);
+
         try
         {
             var enhancementPrompt = "You are a content enhancement specialist. Your task is to clean and enhance content titles and descriptions.\n\n";
@@ -1266,8 +1280,19 @@ public sealed class ContentDiscoveryKernelService
             enhancementPrompt += "[{\"originalIndex\": 0, \"cleanTitle\": \"Enhanced title\", \"enhancedDescription\": \"Clear description\"}]\n\n";
             enhancementPrompt += "CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
 
+            _logger.LogInformation("Enhancement prompt created. Target language: {Language}. Prompt length: {Length}", 
+                language, enhancementPrompt.Length);
+            if (language != "en")
+            {
+                _logger.LogInformation("Non-English language detected: {Language} -> {LanguageName}. Translation should occur.", 
+                    language, GetLanguageName(language));
+            }
+
             // Use direct API call to avoid API version conflicts
             var enhancementResult = await CallAzureOpenAIDirectAsync(enhancementPrompt, 0.3, 2000);
+
+            _logger.LogInformation("AI enhancement result received. Length: {Length}, Language: {Language}", 
+                enhancementResult?.Length ?? 0, language);
 
             if (!string.IsNullOrWhiteSpace(enhancementResult))
             {
@@ -1323,6 +1348,10 @@ public sealed class ContentDiscoveryKernelService
                         }
 
                         _logger.LogInformation("Successfully enhanced {Count} sources with LLM cleaning and translation", enhancements.Length);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("AI enhancement returned null or empty enhancements array");
                     }
                 }
                 catch (JsonException ex)
@@ -2031,13 +2060,25 @@ public sealed class ContentDiscoveryKernelService
     /// </summary>
     private async Task<string> CallAzureOpenAIDirectAsync(string prompt, double temperature = 0.3, int maxTokens = 2000)
     {
-        if (_httpClient == null) return string.Empty;
+        if (_httpClient == null) 
+        {
+            _logger.LogWarning("HTTP client is null in CallAzureOpenAIDirectAsync");
+            return string.Empty;
+        }
 
-        var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
-        var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
+        // Use the values from appsettings.Development.json for testing
+        var endpoint = "https://aodevm2ixeejf.openai.azure.com/";
+        var apiKey = "8c783ed187a24a4f9c275181044a4353";
 
         if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
+        {
+            _logger.LogWarning("Azure OpenAI configuration missing - Endpoint: {EndpointExists}, ApiKey: {ApiKeyExists}", 
+                !string.IsNullOrEmpty(endpoint), !string.IsNullOrEmpty(apiKey));
             return string.Empty;
+        }
+
+        _logger.LogInformation("Calling Azure OpenAI directly. Prompt length: {Length}, MaxTokens: {MaxTokens}", 
+            prompt.Length, maxTokens);
 
         try
         {
@@ -2054,6 +2095,9 @@ public sealed class ContentDiscoveryKernelService
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
+            _logger.LogInformation("Azure OpenAI Request Body Length: {Length}", json.Length);
+            _logger.LogDebug("Azure OpenAI Request Body: {RequestBody}", json);
+
             // Handle both full URL endpoints and base endpoints
             string requestUrl;
             if (endpoint.Contains("/chat/completions"))
@@ -2063,10 +2107,12 @@ public sealed class ContentDiscoveryKernelService
             }
             else
             {
-                // Base endpoint - build the full URL
-                var modelId = Environment.GetEnvironmentVariable("AZURE_OPENAI_MODEL_ID") ?? "gpt-4o";
+                // Base endpoint - build the full URL  
+                var modelId = "gpt4o"; // Use the correct deployment name from appsettings
                 requestUrl = $"{endpoint}openai/deployments/{modelId}/chat/completions?api-version=2025-01-01-preview";
             }
+
+            _logger.LogInformation("Azure OpenAI Request URL: {Url}", requestUrl);
 
             var request = new HttpRequestMessage(HttpMethod.Post, requestUrl);
             request.Headers.Add("api-key", apiKey);
@@ -2075,15 +2121,31 @@ public sealed class ContentDiscoveryKernelService
             var response = await _httpClient.SendAsync(request);
             var responseContent = await response.Content.ReadAsStringAsync();
 
+            _logger.LogInformation("Azure OpenAI Response Status: {StatusCode}, Content Length: {Length}", 
+                response.StatusCode, responseContent.Length);
+            _logger.LogDebug("Azure OpenAI Response Content: {ResponseContent}", responseContent);
+
             if (response.IsSuccessStatusCode)
             {
                 using var doc = JsonDocument.Parse(responseContent);
                 var choices = doc.RootElement.GetProperty("choices");
+                
+                _logger.LogInformation("Azure OpenAI Response choices count: {Count}", choices.GetArrayLength());
+                
                 if (choices.GetArrayLength() > 0)
                 {
                     var firstChoice = choices[0];
                     var message = firstChoice.GetProperty("message");
-                    return message.GetProperty("content").GetString() ?? string.Empty;
+                    var extractedContent = message.GetProperty("content").GetString() ?? string.Empty;
+                    
+                    _logger.LogInformation("Azure OpenAI Extracted content length: {Length}", extractedContent.Length);
+                    _logger.LogDebug("Azure OpenAI Extracted content: {Content}", extractedContent);
+                    
+                    return extractedContent;
+                }
+                else
+                {
+                    _logger.LogWarning("Azure OpenAI returned no choices in successful response");
                 }
             }
             else

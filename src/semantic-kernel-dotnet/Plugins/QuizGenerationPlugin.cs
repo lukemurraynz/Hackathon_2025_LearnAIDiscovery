@@ -384,7 +384,7 @@ Generate questions that test understanding of key concepts, practical implementa
             _logger.LogError(ex, "Error generating LLM questions for {Topic} in {Language}, falling back to templates", topic, language);
             
             // Fallback to the original template-based method
-            questions = GenerateQuestionsByPhase(topic, phase, difficultyRange, questionCount, sources, accessibilityNeeds);
+            questions = GenerateQuestionsByPhase(topic, phase, difficultyRange, questionCount, sources, accessibilityNeeds, language);
         }
 
         return questions.Take(questionCount).ToList();
@@ -394,7 +394,7 @@ Generate questions that test understanding of key concepts, practical implementa
     /// Generates questions based on learning phase and difficulty (FALLBACK METHOD)
     /// </summary>
     private static List<object> GenerateQuestionsByPhase(string topic, string phase, string difficultyRange,
-        int questionCount, List<McpSource> sources, string accessibilityNeeds)
+        int questionCount, List<McpSource> sources, string accessibilityNeeds, string language)
     {
         var questions = new List<object>();
         var baseId = Guid.NewGuid().ToString("N")[..8];
@@ -402,16 +402,16 @@ Generate questions that test understanding of key concepts, practical implementa
         switch (phase.ToLowerInvariant())
         {
             case "foundation":
-                questions.AddRange(GenerateFoundationQuestions(topic, questionCount, baseId, sources, accessibilityNeeds));
+                questions.AddRange(GenerateFoundationQuestions(topic, questionCount, baseId, sources, accessibilityNeeds, language));
                 break;
             case "skill building":
-                questions.AddRange(GenerateSkillBuildingQuestions(topic, questionCount, baseId, sources, accessibilityNeeds));
+                questions.AddRange(GenerateSkillBuildingQuestions(topic, questionCount, baseId, sources, accessibilityNeeds, language));
                 break;
             case "mastery":
-                questions.AddRange(GenerateMasteryQuestions(topic, questionCount, baseId, sources, accessibilityNeeds));
+                questions.AddRange(GenerateMasteryQuestions(topic, questionCount, baseId, sources, accessibilityNeeds, language));
                 break;
             default:
-                questions.AddRange(GenerateFoundationQuestions(topic, questionCount, baseId, sources, accessibilityNeeds));
+                questions.AddRange(GenerateFoundationQuestions(topic, questionCount, baseId, sources, accessibilityNeeds, language));
                 break;
         }
 
@@ -422,43 +422,43 @@ Generate questions that test understanding of key concepts, practical implementa
     /// Generates foundation-level questions (100-150 difficulty)
     /// </summary>
     private static List<object> GenerateFoundationQuestions(string topic, int count, string baseId,
-        List<McpSource> sources, string accessibilityNeeds)
+        List<McpSource> sources, string accessibilityNeeds, string language)
     {
         var questions = new List<object>();
         var questionTemplates = new[]
         {
             new {
-                question = $"What is the primary purpose of {topic}?",
+                question = Localize($"What is the primary purpose of {topic}?", language),
                 options = new[] {
-                    $"To provide cloud-based solutions for {topic}",
-                    $"To replace traditional {topic} methods",
-                    "To complicate existing processes",
-                    "To eliminate the need for {topic}"
+                    Localize($"To provide cloud-based solutions for {topic}", language),
+                    Localize($"To replace traditional {topic} methods", language),
+                    Localize("To complicate existing processes", language),
+                    Localize("To eliminate the need for {topic}", language)
                 },
-                correctAnswer = $"To provide cloud-based solutions for {topic}",
-                explanation = $"{topic} is designed to provide scalable, cloud-based solutions that enhance traditional approaches."
+                correctAnswer = Localize($"To provide cloud-based solutions for {topic}", language),
+                explanation = Localize($"{topic} is designed to provide scalable, cloud-based solutions that enhance traditional approaches.", language)
             },
             new {
-                question = $"Which of the following is a key benefit of using {topic}?",
+                question = Localize($"Which of the following is a key benefit of using {topic}?", language),
                 options = new[] {
-                    "Increased complexity",
-                    "Higher costs",
-                    "Improved scalability and efficiency",
-                    "Reduced functionality"
+                    Localize("Increased complexity", language),
+                    Localize("Higher costs", language),
+                    Localize("Improved scalability and efficiency", language),
+                    Localize("Reduced functionality", language)
                 },
-                correctAnswer = "Improved scalability and efficiency",
-                explanation = $"One of the main advantages of {topic} is its ability to scale resources efficiently based on demand."
+                correctAnswer = Localize("Improved scalability and efficiency", language),
+                explanation = Localize($"One of the main advantages of {topic} is its ability to scale resources efficiently based on demand.", language)
             },
             new {
-                question = $"In the context of {topic}, what does 'cloud-native' typically mean?",
+                question = Localize($"In the context of {topic}, what does 'cloud-native' typically mean?", language),
                 options = new[] {
-                    "Applications that run only on physical servers",
-                    "Applications designed specifically for cloud environments",
-                    "Applications that avoid using cloud services",
-                    "Applications that are incompatible with cloud platforms"
+                    Localize("Applications that run only on physical servers", language),
+                    Localize("Applications designed specifically for cloud environments", language),
+                    Localize("Applications that avoid using cloud services", language),
+                    Localize("Applications that are incompatible with cloud platforms", language)
                 },
-                correctAnswer = "Applications designed specifically for cloud environments",
-                explanation = "Cloud-native applications are built from the ground up to take advantage of cloud computing frameworks."
+                correctAnswer = Localize("Applications designed specifically for cloud environments", language),
+                explanation = Localize("Cloud-native applications are built from the ground up to take advantage of cloud computing frameworks.", language)
             }
         };
 
@@ -487,43 +487,43 @@ Generate questions that test understanding of key concepts, practical implementa
     /// Generates skill-building questions (150-250 difficulty)
     /// </summary>
     private static List<object> GenerateSkillBuildingQuestions(string topic, int count, string baseId,
-        List<McpSource> sources, string accessibilityNeeds)
+        List<McpSource> sources, string accessibilityNeeds, string language)
     {
         var questions = new List<object>();
         var questionTemplates = new[]
         {
             new {
-                question = $"When implementing {topic} in a production environment, which consideration is most critical?",
+                question = Localize($"When implementing {topic} in a production environment, which consideration is most critical?", language),
                 options = new[] {
-                    "Choosing the cheapest option",
-                    "Security, scalability, and monitoring",
-                    "Using as many features as possible",
-                    "Avoiding any configuration changes"
+                    Localize("Choosing the cheapest option", language),
+                    Localize("Security, scalability, and monitoring", language),
+                    Localize("Using as many features as possible", language),
+                    Localize("Avoiding any configuration changes", language)
                 },
-                correctAnswer = "Security, scalability, and monitoring",
-                explanation = $"Production {topic} implementations require careful attention to security, scalability planning, and comprehensive monitoring."
+                correctAnswer = Localize("Security, scalability, and monitoring", language),
+                explanation = Localize($"Production {topic} implementations require careful attention to security, scalability planning, and comprehensive monitoring.", language)
             },
             new {
-                question = $"What is the recommended approach for troubleshooting {topic} performance issues?",
+                question = Localize($"What is the recommended approach for troubleshooting {topic} performance issues?", language),
                 options = new[] {
-                    "Restart all services immediately",
-                    "Ignore minor performance degradation",
-                    "Monitor metrics, analyze logs, and identify bottlenecks systematically",
-                    "Increase resource allocation without analysis"
+                    Localize("Restart all services immediately", language),
+                    Localize("Ignore minor performance degradation", language),
+                    Localize("Monitor metrics, analyze logs, and identify bottlenecks systematically", language),
+                    Localize("Increase resource allocation without analysis", language)
                 },
-                correctAnswer = "Monitor metrics, analyze logs, and identify bottlenecks systematically",
-                explanation = $"Effective {topic} troubleshooting requires a systematic approach using monitoring data and log analysis."
+                correctAnswer = Localize("Monitor metrics, analyze logs, and identify bottlenecks systematically", language),
+                explanation = Localize($"Effective {topic} troubleshooting requires a systematic approach using monitoring data and log analysis.", language)
             },
             new {
-                question = $"Which best practice should be followed when configuring {topic} for team collaboration?",
+                question = Localize($"Which best practice should be followed when configuring {topic} for team collaboration?", language),
                 options = new[] {
-                    "Give all team members admin access",
-                    "Use shared accounts for simplicity",
-                    "Implement role-based access control and clear documentation",
-                    "Avoid any access restrictions"
+                    Localize("Give all team members admin access", language),
+                    Localize("Use shared accounts for simplicity", language),
+                    Localize("Implement role-based access control and clear documentation", language),
+                    Localize("Avoid any access restrictions", language)
                 },
-                correctAnswer = "Implement role-based access control and clear documentation",
-                explanation = $"Team collaboration in {topic} requires proper RBAC implementation and comprehensive documentation."
+                correctAnswer = Localize("Implement role-based access control and clear documentation", language),
+                explanation = Localize($"Team collaboration in {topic} requires proper RBAC implementation and comprehensive documentation.", language)
             }
         };
 
@@ -552,43 +552,43 @@ Generate questions that test understanding of key concepts, practical implementa
     /// Generates mastery-level questions (250-300 difficulty)
     /// </summary>
     private static List<object> GenerateMasteryQuestions(string topic, int count, string baseId,
-        List<McpSource> sources, string accessibilityNeeds)
+        List<McpSource> sources, string accessibilityNeeds, string language)
     {
         var questions = new List<object>();
         var questionTemplates = new[]
         {
             new {
-                question = $"In an enterprise {topic} architecture, how would you optimize for both cost and performance?",
+                question = Localize($"In an enterprise {topic} architecture, how would you optimize for both cost and performance?", language),
                 options = new[] {
-                    "Always choose the most expensive options for guaranteed performance",
-                    "Use only the basic tier to minimize costs",
-                    "Implement auto-scaling, monitor usage patterns, and optimize resource allocation based on data",
-                    "Set static resource allocation and never change it"
+                    Localize("Always choose the most expensive options for guaranteed performance", language),
+                    Localize("Use only the basic tier to minimize costs", language),
+                    Localize("Implement auto-scaling, monitor usage patterns, and optimize resource allocation based on data", language),
+                    Localize("Set static resource allocation and never change it", language)
                 },
-                correctAnswer = "Implement auto-scaling, monitor usage patterns, and optimize resource allocation based on data",
-                explanation = $"Enterprise {topic} optimization requires data-driven decisions, auto-scaling, and continuous monitoring to balance cost and performance."
+                correctAnswer = Localize("Implement auto-scaling, monitor usage patterns, and optimize resource allocation based on data", language),
+                explanation = Localize($"Enterprise {topic} optimization requires data-driven decisions, auto-scaling, and continuous monitoring to balance cost and performance.", language)
             },
             new {
-                question = $"When designing a {topic} solution for global deployment, which architectural pattern provides the best disaster recovery?",
+                question = Localize($"When designing a {topic} solution for global deployment, which architectural pattern provides the best disaster recovery?", language),
                 options = new[] {
-                    "Single region deployment with regular backups",
-                    "Multi-region deployment with automated failover and data replication",
-                    "Manual failover processes with weekly backups",
-                    "Cloud-only deployment without any backup strategy"
+                    Localize("Single region deployment with regular backups", language),
+                    Localize("Multi-region deployment with automated failover and data replication", language),
+                    Localize("Manual failover processes with weekly backups", language),
+                    Localize("Cloud-only deployment without any backup strategy", language)
                 },
-                correctAnswer = "Multi-region deployment with automated failover and data replication",
-                explanation = $"Global {topic} deployments require multi-region architecture with automated failover and real-time data replication for optimal disaster recovery."
+                correctAnswer = Localize("Multi-region deployment with automated failover and data replication", language),
+                explanation = Localize($"Global {topic} deployments require multi-region architecture with automated failover and real-time data replication for optimal disaster recovery.", language)
             },
             new {
-                question = $"For {topic} security at scale, which combination of practices provides the strongest defense?",
+                question = Localize($"For {topic} security at scale, which combination of practices provides the strongest defense?", language),
                 options = new[] {
-                    "Password-based authentication only",
-                    "Zero Trust architecture, multi-factor authentication, and continuous security monitoring",
-                    "Network firewalls as the only security measure",
-                    "Security through obscurity practices"
+                    Localize("Password-based authentication only", language),
+                    Localize("Zero Trust architecture, multi-factor authentication, and continuous security monitoring", language),
+                    Localize("Network firewalls as the only security measure", language),
+                    Localize("Security through obscurity practices", language)
                 },
-                correctAnswer = "Zero Trust architecture, multi-factor authentication, and continuous security monitoring",
-                explanation = $"Enterprise {topic} security requires Zero Trust principles, MFA, and continuous monitoring to protect against advanced threats."
+                correctAnswer = Localize("Zero Trust architecture, multi-factor authentication, and continuous security monitoring", language),
+                explanation = Localize($"Enterprise {topic} security requires Zero Trust principles, MFA, and continuous monitoring to protect against advanced threats.", language)
             }
         };
 
@@ -612,6 +612,90 @@ Generate questions that test understanding of key concepts, practical implementa
 
         return questions;
     }
+
+    // Simple localization utility for fallback questions
+    private static string Localize(string text, string language)
+    {
+        if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(language) || language.ToLower() == "en")
+            return text;
+
+        // Add more languages as needed
+        return language.ToLower() switch
+        {
+            "es" => text switch
+            {
+                var t when t.Contains("primary purpose") => $"¿Cuál es el propósito principal de {ExtractTopic(t)}?",
+                var t when t.Contains("cloud-based solutions") => $"Proporcionar soluciones en la nube para {ExtractTopic(t)}",
+                var t when t.Contains("replace traditional") => $"Reemplazar los métodos tradicionales de {ExtractTopic(t)}",
+                "To complicate existing processes" => "Complicar los procesos existentes",
+                "To eliminate the need for {topic}" => "Eliminar la necesidad de {topic}",
+                "Which of the following is a key benefit of using {topic}?" => $"¿Cuál de los siguientes es un beneficio clave de usar {ExtractTopic(text)}?",
+                "Increased complexity" => "Mayor complejidad",
+                "Higher costs" => "Costos más altos",
+                "Improved scalability and efficiency" => "Mejor escalabilidad y eficiencia",
+                "Reduced functionality" => "Funcionalidad reducida",
+                var t when t.Contains("cloud-native") => $"En el contexto de {ExtractTopic(t)}, ¿qué significa 'nativo de la nube'?",
+                "Applications that run only on physical servers" => "Aplicaciones que solo se ejecutan en servidores físicos",
+                "Applications designed specifically for cloud environments" => "Aplicaciones diseñadas específicamente para entornos en la nube",
+                "Applications that avoid using cloud services" => "Aplicaciones que evitan usar servicios en la nube",
+                "Applications that are incompatible with cloud platforms" => "Aplicaciones incompatibles con plataformas en la nube",
+                // Add more translations as needed
+                _ => text
+            },
+            "fr" => text switch
+            {
+                var t when t.Contains("primary purpose") => $"Quel est le but principal de {ExtractTopic(t)} ?",
+                var t when t.Contains("cloud-based solutions") => $"Fournir des solutions cloud pour {ExtractTopic(t)}",
+                var t when t.Contains("replace traditional") => $"Remplacer les méthodes traditionnelles de {ExtractTopic(t)}",
+                "To complicate existing processes" => "Compliquer les processus existants",
+                "To eliminate the need for {topic}" => "Éliminer le besoin de {topic}",
+                "Which of the following is a key benefit of using {topic}?" => $"Lequel des éléments suivants est un avantage clé de l'utilisation de {ExtractTopic(text)} ?",
+                "Increased complexity" => "Complexité accrue",
+                "Higher costs" => "Coûts plus élevés",
+                "Improved scalability and efficiency" => "Meilleure évolutivité et efficacité",
+                "Reduced functionality" => "Fonctionnalité réduite",
+                var t when t.Contains("cloud-native") => $"Dans le contexte de {ExtractTopic(t)}, que signifie 'cloud-native' ?",
+                "Applications that run only on physical servers" => "Applications qui s'exécutent uniquement sur des serveurs physiques",
+                "Applications designed specifically for cloud environments" => "Applications conçues spécifiquement pour les environnements cloud",
+                "Applications that avoid using cloud services" => "Applications qui évitent d'utiliser les services cloud",
+                "Applications that are incompatible with cloud platforms" => "Applications incompatibles avec les plateformes cloud",
+                // Add more translations as needed
+                _ => text
+            },
+            "ja" => text switch
+            {
+                var t when t.Contains("primary purpose") => $"{ExtractTopic(t)} の主な目的は何ですか？",
+                var t when t.Contains("cloud-based solutions") => $"{ExtractTopic(t)} のためのクラウドベースのソリューションを提供する",
+                var t when t.Contains("replace traditional") => $"従来の {ExtractTopic(t)} の方法を置き換える",
+                "To complicate existing processes" => "既存のプロセスを複雑にする",
+                "To eliminate the need for {topic}" => "{topic} の必要性をなくす",
+                "Which of the following is a key benefit of using {topic}?" => $"{ExtractTopic(text)} を使用する主な利点はどれですか？",
+                "Increased complexity" => "複雑さの増加",
+                "Higher costs" => "コストの増加",
+                "Improved scalability and efficiency" => "拡張性と効率の向上",
+                "Reduced functionality" => "機能の低下",
+                var t when t.Contains("cloud-native") => $"{ExtractTopic(t)} の文脈で「クラウドネイティブ」とは何を意味しますか？",
+                "Applications that run only on physical servers" => "物理サーバーでのみ動作するアプリケーション",
+                "Applications designed specifically for cloud environments" => "クラウド環境向けに設計されたアプリケーション",
+                "Applications that avoid using cloud services" => "クラウドサービスの利用を避けるアプリケーション",
+                "Applications that are incompatible with cloud platforms" => "クラウドプラットフォームと互換性のないアプリケーション",
+                // Add more translations as needed
+                _ => text
+            },
+            _ => text
+        };
+    }
+
+    // Helper to extract topic from template string
+    private static string ExtractTopic(string text)
+    {
+        var start = text.IndexOf("{");
+        var end = text.IndexOf("}");
+        if (start >= 0 && end > start)
+            return text.Substring(start + 1, end - start - 1);
+        return "";
+    }
+
 
     /// <summary>
     /// Generates accessibility features for questions based on user needs
