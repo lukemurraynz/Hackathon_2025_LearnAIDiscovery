@@ -749,6 +749,9 @@ public sealed class ContentDiscoveryKernelService
                 // Apply language-based filtering and ranking
                 allSources = FilterAndRankByLanguage(allSources, request.Language);
 
+                // Remove duplicates based on URL and limit total sources for better performance
+                allSources = DeduplicateAndLimitSources(allSources, 30);
+
                 // Accessibility tailoring - enhanced logic
                 var acc = request.AccessibilityNeeds?.Select(a => a.ToLowerInvariant()).ToHashSet() ?? new HashSet<string>();
                 bool needsScreenReader = acc.Contains("visual") || acc.Contains("screenreader");
@@ -1929,6 +1932,29 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
     }
 
     /// <summary>
+    /// Removes duplicate sources based on URL and limits the total count for better performance
+    /// </summary>
+    private static List<ContentSource> DeduplicateAndLimitSources(List<ContentSource> sources, int maxSources = 30)
+    {
+        var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var deduplicated = new List<ContentSource>();
+
+        foreach (var source in sources.OrderByDescending(s => s.RelevanceScore))
+        {
+            if (!string.IsNullOrWhiteSpace(source.Url) && !seenUrls.Contains(source.Url))
+            {
+                deduplicated.Add(source);
+                seenUrls.Add(source.Url);
+                
+                if (deduplicated.Count >= maxSources)
+                    break;
+            }
+        }
+
+        return deduplicated;
+    }
+
+    /// <summary>
     /// Merges sources while avoiding duplicates based on URL
     /// </summary>
     private static void MergeUniqueSources(List<ContentSource> target, List<ContentSource> newSources)
@@ -1998,19 +2024,20 @@ CRITICAL: Return ONLY the JSON array. No markdown formatting. No explanations.";
                 var englishWordCount = contentWords.Count(word => commonEnglishWords.Contains(word));
                 var englishRatio = (double)englishWordCount / Math.Max(contentWords.Length, 1);
 
-                // If more than 20% are common English words, likely needs translation (lowered threshold)
-                if (englishRatio > 0.20)
+                // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
+                if (englishRatio > 0.10)
                 {
                     _logger.LogInformation("Learning journey appears to be in English (ratio: {Ratio}), translating to {Language}", englishRatio, targetLanguage);
 
-                    var translationPrompt = $@"CRITICAL TRANSLATION TASK: The following learning journey content MUST be completely translated to {GetLanguageName(targetLanguage)}.
+                    var translationPrompt = $@"MANDATORY TRANSLATION: You must translate this complete learning journey to {GetLanguageName(targetLanguage)}. This is critical for multilingual accessibility.
 
-STRICT REQUIREMENTS:
-1. EVERY word must be in {GetLanguageName(targetLanguage)} - NO English words except proper nouns and URLs
-2. Technical terms must be translated to their {GetLanguageName(targetLanguage)} equivalents
-3. Use culturally appropriate learning approaches for {GetLanguageName(targetLanguage)} speakers
-4. Maintain the exact same JSON structure
-5. Do NOT mix languages - use ONLY {GetLanguageName(targetLanguage)}
+STRICT TRANSLATION REQUIREMENTS:
+1. Translate EVERY word to {GetLanguageName(targetLanguage)} - absolutely NO English words except proper nouns like ""Microsoft"", ""Azure"", ""Visual Studio"" and URLs
+2. Use natural, fluent {GetLanguageName(targetLanguage)} educational terminology
+3. Technical terms must use standard {GetLanguageName(targetLanguage)} equivalents
+4. Maintain the exact same JSON structure and formatting
+5. Use culturally appropriate learning approaches for {GetLanguageName(targetLanguage)} speakers
+6. Return ONLY the complete translated JSON structure with no additional text
 
 Topic: {response.LearningJourney.Topic}
 
@@ -2023,7 +2050,7 @@ Learning Phases:
 Next Steps:
 {string.Join("\n", response.LearningJourney.NextSteps.Select((n, i) => $"{i + 1}. {n}"))}
 
-OUTPUT: Provide ONLY the complete JSON structure with ALL text translated to {GetLanguageName(targetLanguage)}:";
+COMPLETE JSON STRUCTURE TRANSLATED TO {GetLanguageName(targetLanguage).ToUpper()}:";
 
                     var history = new ChatHistory();
                     history.AddUserMessage(translationPrompt);
@@ -2097,24 +2124,25 @@ OUTPUT: Provide ONLY the complete JSON structure with ALL text translated to {Ge
             var englishWordCount = responseWords.Count(word => commonEnglishWords.Contains(word));
             var englishRatio = (double)englishWordCount / Math.Max(responseWords.Length, 1);
 
-            // If more than 20% are common English words, likely needs translation (lowered threshold)
-            if (englishRatio > 0.20)
+            // If more than 10% are common English words, likely needs translation (aggressive threshold for better multilingual support)
+            if (englishRatio > 0.10)
             {
                 try
                 {
-                    var translationPrompt = $@"CRITICAL TRANSLATION TASK: Translate the following response COMPLETELY to {GetLanguageName(targetLanguage)}.
+                    var translationPrompt = $@"MANDATORY TRANSLATION: You must translate EVERY SINGLE WORD of the following content to {GetLanguageName(targetLanguage)}. This is critical for accessibility and user experience.
 
-STRICT REQUIREMENTS:
-1. EVERY word must be in {GetLanguageName(targetLanguage)} - NO English words except proper nouns and URLs
-2. Maintain all technical accuracy
-3. Use culturally appropriate examples for {GetLanguageName(targetLanguage)} speakers
-4. Keep the same informative tone and structure
-5. Do NOT add any commentary - provide ONLY the translated content
+STRICT TRANSLATION REQUIREMENTS:
+1. Translate EVERY word to {GetLanguageName(targetLanguage)} - absolutely NO English words allowed except proper nouns like ""Microsoft"", ""Azure"", ""GitHub"" and URLs
+2. Use natural, fluent {GetLanguageName(targetLanguage)} expressions, not literal word-for-word translation
+3. Adapt technical concepts to {GetLanguageName(targetLanguage)} technical terminology  
+4. Maintain the same informative tone and structure
+5. Keep all URLs and proper product names unchanged
+6. Return ONLY the translated content with no additional commentary or explanations
 
 CONTENT TO TRANSLATE:
 {response.Response}
 
-TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
+COMPLETE TRANSLATION IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
                     var history = new ChatHistory();
                     history.AddUserMessage(translationPrompt);
@@ -2178,8 +2206,8 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
 
         var cleaned = input;
 
-        // Handle JSON structures - multiple approaches for robustness
-        if (cleaned.Contains("\"title\":"))
+        // Handle JSON structures - enhanced approach for malformed JSON/HTML content
+        if (cleaned.Contains("\"title\":") || cleaned.Contains("\\\"title\\\""))
         {
             try
             {
@@ -2201,14 +2229,17 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 // JSON parsing failed, continue with regex approach
             }
             
-            // Second try: Extract title from JSON using more comprehensive regex patterns
+            // Enhanced regex patterns to handle more malformed content types
             var patterns = new[]
             {
                 @"\{""title"":""([^""]+)""[^}]*\}",                    // {"title":"Title","content":"..."}
                 @"""title"":""([^""]+)""",                            // "title":"Title"
-                @"\{""title"":""([^""]*?)"".*?\}",                   // More flexible JSON structure
+                @"\{""title"":""([^""]*?)"".*?\}",                   // More flexible JSON structure  
                 @"\{\\""title\\"":\\""([^\\""]*?)\\"".*?\}",         // Escaped quotes
                 @"\{\\?""title\\?"":?\\?""([^\\""]*?)\\?""",        // Various escape patterns
+                @"title[""']:\s*[""']([^""']+)[""']",                // Flexible title extraction
+                @"\{[^}]*""title""[^}]*:\s*""([^""]+)""[^}]*\}",     // JSON with other properties
+                @"\\?\{\\?""title\\?""\\?:\\?""([^\\""]+)\\?""",     // Heavily escaped JSON
             };
             
             foreach (var pattern in patterns)
@@ -2217,8 +2248,12 @@ TRANSLATED RESPONSE IN {GetLanguageName(targetLanguage).ToUpper()}:";
                 if (match.Success && !string.IsNullOrWhiteSpace(match.Groups[1].Value))
                 {
                     var extractedTitle = match.Groups[1].Value;
-                    // Decode any remaining escape sequences
-                    extractedTitle = extractedTitle.Replace("\\\"", "\"").Replace("\\n", " ").Replace("\\r", " ");
+                    // Decode escape sequences and clean up
+                    extractedTitle = extractedTitle.Replace("\\\"", "\"")
+                                                   .Replace("\\n", " ")
+                                                   .Replace("\\r", " ")
+                                                   .Replace("\\t", " ")
+                                                   .Replace("\\\\", "\\");
                     return CleanTitle(extractedTitle);
                 }
             }
