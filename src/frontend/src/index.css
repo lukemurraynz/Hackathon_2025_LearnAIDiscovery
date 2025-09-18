@@ -80,6 +80,111 @@ main {
   }
 }
 
+/* Enhanced Visual Accessibility Styles for Learn Mascot */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .learn-mascot-character {
+    filter: contrast(1.5) brightness(1.1);
+  }
+
+  .learn-mascot-speech-bubble {
+    background: ButtonText !important;
+    color: ButtonFace !important;
+    border: 3px solid ButtonText !important;
+  }
+
+  /* Enhanced glasses visibility in high contrast */
+  .learn-mascot-character div[style*="border: 3px solid #20b2aa"] {
+    border-color: Highlight !important;
+    box-shadow: 0 0 0 2px ButtonText !important;
+  }
+
+  /* Enhanced shoe visibility in high contrast */
+  .learn-mascot-character div[style*="background: linear-gradient(135deg, #20b2aa, #17a2b8)"] {
+    background: Highlight !important;
+  }
+
+  /* Enhanced briefcase visibility in high contrast */
+  .learn-mascot-character div[style*="background: linear-gradient(135deg, #8b4513, #a0522d)"] {
+    background: ButtonText !important;
+    border-color: Highlight !important;
+  }
+}
+
+/* Reduced motion support for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .learn-mascot-container * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .learn-mascot-character div[style*="transform"] {
+    transform: none !important;
+  }
+}
+
+/* Focus indicators for keyboard navigation */
+.learn-mascot-character:focus {
+  outline: 3px solid #0078d4;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.learn-mascot-speech-bubble button:focus {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+/* Enhanced visibility for low vision users */
+@media (min-resolution: 120dpi) {
+  .learn-mascot-character {
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .learn-mascot-character div[style*="background: linear-gradient(145deg, #ffffff, #f8f8f8)"] {
+    background: linear-gradient(145deg, #2d2d2d, #3a3a3a) !important;
+    border-color: #555 !important;
+  }
+
+  .learn-mascot-speech-bubble {
+    background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%) !important;
+  }
+}
+
+/* Large text/zoom support */
+@media (min-width: 1200px) {
+  .learn-mascot-container[style*="font-size"] {
+    font-size: calc(1rem + 0.5vw) !important;
+  }
+}
+
+/* Screen reader improvements */
+.learn-mascot-character::before {
+  content: "";
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 /* Clippy animations */
 @keyframes eyeMove {
   0% { transform: translate(30%, 30%); }

@@ -172,16 +172,45 @@ public static class PromptTemplateService
     prompt.AppendLine("- MvpDirectory.mvp_lookup_author(name)");
     prompt.AppendLine();
 
-    prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
-    prompt.AppendLine($$"""
-            {
-              "response": "MANDATORY LANGUAGE ENFORCEMENT: This entire response MUST be written 100% in {{language}} language. If the target language is NOT 'en' (English), then you MUST NOT include ANY English words whatsoever. Every single word, sentence, technical explanation, and description MUST be in {{language}}. Use proper {{language}} technical terminology as used in official Microsoft documentation in that language. Provide culturally appropriate examples for {{SanitizeInput(cultural)}} context. ABSOLUTELY ZERO English words permitted when target language is not English. This is critical for accessibility and user experience.",
-              "sources": [
-                { "title": "...", "url": "https://...", "description": "...", "source": "Community|Brave|MVP|Microsoft Learn", "type": "community|documentation", "relevanceScore": 0 }
-              ],
-              "mvp": { "isMvp": true|false|null, "profileUrl": "https://mvp.microsoft.com/..." }
-            }
-            """);
+  prompt.AppendLine("STRICT TABLE REQUIREMENT FOR VALIDATED MVPs:");
+  prompt.AppendLine("If the author is a validated MVP, you MUST list all discovered contents or videos created by this MVP related to Microsoft Products in a table format. The table MUST include the following columns for each content item:");
+  prompt.AppendLine("- Content Type (Video, Technical Contents)");
+  prompt.AppendLine("- Product Type (e.g., Azure, VS) (MUST match the Product Focus)");
+  prompt.AppendLine("- Learn Taxonomy");
+  prompt.AppendLine("- Exact URL of the contents");
+  prompt.AppendLine("- Name who created the content");
+  prompt.AppendLine("- When it was published (Date, Year/Month/Date)");
+  prompt.AppendLine("- Content Popularity (e.g., Page view, Number of followers or Likes on the contents)");
+  prompt.AppendLine("- Content Level");
+  prompt.AppendLine("- Points (Content Level Beginner=100, Beginner to Intermediate=150, Intermediate=200, Intermediate to Advanced=250, Advanced=300)");
+  prompt.AppendLine("- Summary of the contents");
+  prompt.AppendLine();
+  prompt.AppendLine("- Product Type MUST be matched to the Product Focus provided in the query or user preferences.");
+  prompt.AppendLine("- STRICT LIMIT: You MUST return a maximum of 15 content items/pages. If more are available, select the 15 most relevant or popular.");
+  prompt.AppendLine("- If any field is missing, leave it blank but do NOT invent data.");
+  prompt.AppendLine("- Do NOT include blogs as Learn content or misclassify MVP status as a learning level.");
+  prompt.AppendLine("- Do NOT include hallucinated, irrelevant, or duplicate content. Only include real, verifiable items.");
+  prompt.AppendLine();
+
+  prompt.AppendLine("OUTPUT FORMAT (strict JSON):");
+  prompt.AppendLine($"{{");
+  prompt.AppendLine($"  \"response\": \"MANDATORY LANGUAGE ENFORCEMENT: This entire response MUST be written 100% in {language} language. If the target language is NOT 'en' (English), then you MUST NOT include ANY English words whatsoever. Every single word, sentence, technical explanation, and description MUST be in {language}. Use proper {language} technical terminology as used in official Microsoft documentation in that language. Provide culturally appropriate examples for {SanitizeInput(cultural)} context. ABSOLUTELY ZERO English words permitted when target language is not English. This is critical for accessibility and user experience. STRICT 15-ITEM LIMIT: You MUST return no more than 15 content items/pages in the mvpContentTable.\",");
+  prompt.AppendLine($"  \"mvpContentTable\": [");
+  prompt.AppendLine($"    {{");
+  prompt.AppendLine($"      \"contentType\": \"...\",");
+  prompt.AppendLine($"      \"productType\": \"...\",");
+  prompt.AppendLine($"      \"learnTaxonomy\": \"...\",");
+  prompt.AppendLine($"      \"url\": \"https://...\",");
+  prompt.AppendLine($"      \"author\": \"...\",");
+  prompt.AppendLine($"      \"publishedDate\": \"YYYY-MM-DD\",");
+  prompt.AppendLine($"      \"popularity\": \"...\",");
+  prompt.AppendLine($"      \"contentLevel\": \"...\",");
+  prompt.AppendLine($"      \"points\": 100,");
+  prompt.AppendLine($"      \"summary\": \"...\"");
+  prompt.AppendLine($"    }}");
+  prompt.AppendLine($"  ],");
+  prompt.AppendLine($"  \"mvp\": {{ \"isMvp\": true, \"profileUrl\": \"https://mvp.microsoft.com/...\" }}");
+  prompt.AppendLine($"}}");
 
     prompt.AppendLine(AntiHallucinationFooter);
     return prompt.ToString();
