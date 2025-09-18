@@ -331,7 +331,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
       if (authorJson?.mvp?.isMvp) {
         setSummary(`MVP profile validated for ${authorJson?.mvp?.name}.`);
       } else if (authorJson?.mvp?.isMvp === false) {
-        setSummary(`No MVP profile match returned for ${filters.mvpName}. Showing community links when available.`);
+        setSummary(`No MVP profile match returned for ${filters.mvpName}.`);
       } else {
         setSummary(`Performed MVP directory lookup for ${filters.mvpName}.`);
       }
