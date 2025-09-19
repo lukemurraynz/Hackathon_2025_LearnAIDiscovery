@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 
 interface LearnMascotProps {
   message?: string;
@@ -35,7 +35,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   }, [helpContext, message]);
 
   // Animation for Learn Mascot's appearance
-  const mascotVariants = {
+  const mascotVariants: Variants = {
     hidden: {
       scale: 0,
       rotate: -180,
@@ -47,10 +47,9 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
       rotate: 0,
       opacity: 1,
       y: 0,
+      // Use easing-based transition to avoid incompatible type errors with newer motion typings
       transition: {
-        type: "spring",
-        stiffness: 260,
-        damping: 20,
+        ease: 'easeOut',
         duration: 0.6
       }
     },
@@ -66,7 +65,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   };
 
   // Bounce animation for attention
-  const bounceVariants = {
+  const bounceVariants: Variants = {
     initial: { y: 0 },
     animate: {
       y: [-5, 0, -5, 0],
@@ -79,7 +78,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
   };
 
   // Wave animation for arms when hovered
-  const waveVariants = {
+  const waveVariants: Variants = {
     initial: { rotate: 0 },
     animate: {
       rotate: [-25, -10, -25, -10],
@@ -91,7 +90,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
     }
   };
 
-  const waveVariantsRight = {
+  const waveVariantsRight: Variants = {
     initial: { rotate: 0 },
     animate: {
       rotate: [25, 10, 25, 10],
@@ -221,7 +220,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
             alignItems: 'center',
             justifyContent: 'center'
           }}
-          variants={isAnimating ? bounceVariants : {}}
+          variants={isAnimating ? bounceVariants : undefined}
           animate={isAnimating ? "animate" : "initial"}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
@@ -274,7 +273,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
                 zIndex: 4,
                 transformOrigin: 'right center'
               }}
-              variants={isHovered ? waveVariants : {}}
+              variants={isHovered ? waveVariants : undefined}
               animate={isHovered ? "animate" : "initial"}
               initial={{ rotate: isAnimating ? -10 : 0 }}
             />
@@ -292,7 +291,7 @@ const LearnMascot: React.FC<LearnMascotProps> = ({
                 zIndex: 4,
                 transformOrigin: 'left center'
               }}
-              variants={isHovered ? waveVariantsRight : {}}
+              variants={isHovered ? waveVariantsRight : undefined}
               animate={isHovered ? "animate" : "initial"}
               initial={{ rotate: isAnimating ? 10 : 0 }}
             />
