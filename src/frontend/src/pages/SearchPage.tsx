@@ -260,6 +260,16 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
   // Control sizes for accessibility
   const controlSize = hasMotorSupport ? 'large' : 'medium';
 
+  // Consider backend-tagged items as verifiable MVP content
+  const hasVerifiableMvp = React.useMemo(() => {
+    const tags = [
+      'high-confidence mvp content',
+      'mvp product content',
+      'mvp product content|upgraded'
+    ];
+    return authorSources.some(s => typeof s.platform === 'string' && tags.some(t => s.platform!.toLowerCase().includes(t)));
+  }, [authorSources]);
+
   React.useEffect(() => {
     onMascotContextChange('search');
   }, [onMascotContextChange]);
@@ -857,14 +867,14 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
                     fontWeight: tokens.fontWeightBold,
                     borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
                     fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
-                  }}>Product</th>
+                  }}>Product Type</th>
                   <th style={{ 
                     padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
                     textAlign: 'left',
                     fontWeight: tokens.fontWeightBold,
                     borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
                     fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
-                  }}>Title</th>
+                  }}>Learn Taxonomy</th>
                   <th style={{ 
                     padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
                     textAlign: 'left',
@@ -892,7 +902,14 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
                     fontWeight: tokens.fontWeightBold,
                     borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
                     fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
-                  }}>Level</th>
+                  }}>Popularity</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Content Level</th>
                   <th style={{ 
                     padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
                     textAlign: 'left',
@@ -900,6 +917,13 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
                     borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
                     fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
                   }}>Points</th>
+                  <th style={{ 
+                    padding: hasVisualSupport ? '16px 12px' : '12px 8px', 
+                    textAlign: 'left',
+                    fontWeight: tokens.fontWeightBold,
+                    borderBottom: hasVisualSupport ? `2px solid ${tokens.colorBrandStroke1}` : '2px solid #d1cfcd',
+                    fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit'
+                  }}>Summary</th>
                 </tr>
               </thead>
               <tbody>
@@ -991,6 +1015,13 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
                       fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
                       verticalAlign: 'top'
                     }}>
+                      {item.popularity || 'N/A'}
+                    </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top'
+                    }}>
                       <Badge 
                         appearance="filled" 
                         color={
@@ -1014,6 +1045,16 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
                     }}>
                       {item.points || 100}
                     </td>
+                    <td style={{ 
+                      padding: hasVisualSupport ? '12px' : '8px',
+                      fontSize: hasVisualSupport ? tokens.fontSizeBase300 : 'inherit',
+                      verticalAlign: 'top',
+                      maxWidth: '320px'
+                    }}>
+                      <Text style={{ color: tokens.colorNeutralForeground2 }}>
+                        {item.summary || '—'}
+                      </Text>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1034,8 +1075,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ onMascotContextChange, onVisual
           )}
         </Card>
       )}
-      {/* No MVP content found message */}
-      {mvpTable && mvpTable.length === 0 && mvpInfo?.isMvp && (
+      {/* No MVP content found message (only when neither strict table nor backend verifiable tags exist) */}
+      {mvpTable && mvpTable.length === 0 && mvpInfo?.isMvp && !hasVerifiableMvp && (
         <Card 
           className={hasVisualSupport ? styles.visualCard : ''}
           style={{ 

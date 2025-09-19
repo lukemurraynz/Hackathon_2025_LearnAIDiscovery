@@ -31,7 +31,10 @@ const ContentSourcesCard: React.FC<Props> = ({ title = 'Content from MVP Social 
                 {it.title || it.url}
               </a>
               {it.type && <Badge appearance="outline">{it.type}</Badge>}
-              {it.platform && <Badge appearance="outline">{it.platform}</Badge>}
+              {it.platform && <Badge appearance="outline">{it.platform.replace('|Upgraded', '')}</Badge>}
+              {typeof it.platform === 'string' && it.platform.includes('|Upgraded') && (
+                <Badge appearance="tint" color="brand">Likely (Upgraded)</Badge>
+              )}
             </div>
             {it.description && (
               <Text size={300} style={{ color: '#605e5c' }}>{it.description}</Text>
