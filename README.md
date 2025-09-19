@@ -147,7 +147,7 @@ This system addresses the challenge of Microsoft Learn content being spread acro
 
 ### Option 3: Local Development
 
-Requires: .NET 8.0 SDK, Node.js 20+, Git
+Requires: .NET 9.0 SDK, Node.js 20+, Git
 
 ```bash
 # Clone the repository

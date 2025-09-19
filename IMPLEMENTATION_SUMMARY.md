@@ -48,7 +48,7 @@ This implementation successfully adds comprehensive Azure Developer CLI support 
 
 ### 3. Containerization Support
 
-- **`src/semantic-kernel-dotnet/Dockerfile`** - Multi-stage .NET 8.0 container build
+- **`src/semantic-kernel-dotnet/Dockerfile`** - Multi-stage .NET 9.0 container build
 - **`.dockerignore`** - Docker build optimization
 - **Container registry integration** - Azure Container Registry for private images
 

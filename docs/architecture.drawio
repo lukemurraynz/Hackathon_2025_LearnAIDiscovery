@@ -1,0 +1,162 @@
+<mxfile host="65bd71144e">
+    <diagram id="logical-arch" name="Logical Architecture">
+        <mxGraphModel dx="1211" dy="490" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="titleLogical" value="Microsoft Learn Content Discovery AI System – Logical Architecture" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;strokeColor=none;fillColor=none;whiteSpace=wrap;" parent="1" vertex="1">
+                    <mxGeometry x="480" y="20" width="960" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="user" value="User (Browser)" style="shape=umlActor;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="200" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="frontend" value="Frontend – Azure Static Web Apps" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Application/Static%20Web%20App.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="380" y="175" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="backend" value="Backend API – Container App (.NET 9 + SK)" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Application/Container%20App.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="700" y="175" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="pluginsGroup" value="Semantic Kernel Plugins" style="swimlane;rounded=1;html=1;whiteSpace=wrap;collapsible=0;startSize=28;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="960" y="130" width="380" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin1" value="ContentDiscoveryPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="20" y="40" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin2" value="LearningJourneyPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="200" y="40" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin3" value="MvpDirectoryPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="20" y="100" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin4" value="MicrosoftLearnMCPPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="200" y="100" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin5" value="BraveSearchPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="20" y="150" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="plugin6" value="QuizGenerationPlugin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="pluginsGroup" vertex="1">
+                    <mxGeometry x="200" y="150" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="extGroup" value="External &amp; Managed Services" style="swimlane;rounded=1;html=1;whiteSpace=wrap;collapsible=0;startSize=28;fillColor=#fff8e1;strokeColor=#f2a200;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1380" y="110" width="420" height="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="ext1" value="Azure OpenAI Service" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/AI/Azure%20OpenAI.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=11;" parent="extGroup" vertex="1">
+                    <mxGeometry x="35" y="40" width="70" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="ext2" value="Microsoft Learn\n(MCP Search/Fetch)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#f2a200;fontSize=11;" parent="extGroup" vertex="1">
+                    <mxGeometry x="220" y="50" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="ext3" value="Brave Search API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#f2a200;fontSize=11;" parent="extGroup" vertex="1">
+                    <mxGeometry x="20" y="130" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="ext4" value="Microsoft MVP Directory" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#f2a200;fontSize=11;" parent="extGroup" vertex="1">
+                    <mxGeometry x="220" y="130" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="ext5" value="Observability\nLog Analytics + App Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#f2a200;fontSize=11;" parent="extGroup" vertex="1">
+                    <mxGeometry x="20" y="210" width="380" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="secGroup" value="Security &amp; Secrets" style="swimlane;rounded=1;html=1;whiteSpace=wrap;collapsible=0;startSize=28;fillColor=#fce4ec;strokeColor=#d81b60;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1120" y="360" width="360" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec1" value="Azure Key Vault" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Security/Key%20Vault.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=11;" parent="secGroup" vertex="1">
+                    <mxGeometry x="45" y="40" width="70" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec2" value="Managed Identity\n(Backend -&gt; Azure OpenAI/Key Vault)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d81b60;fontSize=11;" parent="secGroup" vertex="1">
+                    <mxGeometry x="190" y="50" width="150" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" style="endArrow=block;strokeColor=#6c8ebf;strokeWidth=2;" parent="1" source="user" target="frontend" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" style="endArrow=block;strokeColor=#34a853;strokeWidth=2;" parent="1" source="frontend" target="backend" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" style="endArrow=block;strokeColor=#999999;dashed=1;" parent="1" source="backend" target="pluginsGroup" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" style="endArrow=block;strokeColor=#f2a200;" parent="1" source="pluginsGroup" target="extGroup" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" style="endArrow=block;strokeColor=#d81b60;dashed=1;" parent="1" source="backend" target="secGroup" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="physical-arch" name="Physical Architecture (Azure)">
+        <mxGraphModel dx="1696" dy="686" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="titlePhysical" value="Microsoft Learn Content Discovery – Physical Architecture on Azure" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;strokeColor=none;fillColor=none;whiteSpace=wrap;" parent="1" vertex="1">
+                    <mxGeometry x="480" y="20" width="960" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="rg" value="Resource Group: cdai-&lt;env&gt;" style="swimlane;rounded=1;html=1;whiteSpace=wrap;collapsible=0;startSize=28;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="100" width="1460" height="820" as="geometry"/>
+                </mxCell>
+                <mxCell id="swa" value="Azure Static Web Apps" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Application/Static%20Web%20App.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;fontStyle=1;" parent="rg" vertex="1">
+                    <mxGeometry x="80" y="60" width="100" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="acaEnv" value="Azure Container Apps – Environment" style="swimlane;rounded=1;html=1;whiteSpace=wrap;collapsible=0;startSize=28;fillColor=#e8f5e9;strokeColor=#34a853;fontStyle=1;" parent="rg" vertex="1">
+                    <mxGeometry x="360" y="60" width="520" height="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="acaEnvIcon" value="" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Application/Container%20App%20Environment.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;" vertex="1" parent="acaEnv">
+                    <mxGeometry x="430" y="10" width="24" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="acaApp" value="Container App – Backend API" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Application/Container%20App.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="acaEnv" vertex="1">
+                    <mxGeometry x="60" y="80" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="acaDapr" value="Dapr/Sidecar (optional)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#34a853;fontSize=11;dashed=1;" parent="acaEnv" vertex="1">
+                    <mxGeometry x="320" y="60" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="kv" value="Azure Key Vault" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Security/Key%20Vault.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="920" y="60" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="logAnalytics" value="Log Analytics Workspace" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Management/Log%20Analytics%20Workspace.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="1160" y="60" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="appInsights" value="Application Insights" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Management/Application%20Insights.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="1270" y="60" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="acr" value="Azure Container Registry" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/Compute/Container%20Registry.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="400" y="380" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="aoai" value="Azure OpenAI Service" style="shape=image;image=https://raw.githubusercontent.com/David-Summers/Azure-Design/master/SVG_Azure_Grouped/AI/Azure%20OpenAI.svg;imageBackground=none;imageBorder=none;aspect=fixed;html=1;whiteSpace=wrap;align=center;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="720" y="380" width="90" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="extApis" value="External APIs\n• Microsoft Learn (MCP)\n• Brave Search API\n• MVP Directory" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f2a200;fontSize=12;" parent="rg" vertex="1">
+                    <mxGeometry x="1060" y="380" width="420" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe1" style="endArrow=block;strokeColor=#1a73e8;strokeWidth=2;" parent="rg" source="swa" target="acaEnv" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe2" style="endArrow=block;strokeColor=#34a853;strokeWidth=2;" parent="rg" source="acaApp" target="kv" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe3" style="endArrow=block;strokeColor=#f2a200;strokeWidth=2;" parent="rg" source="acaApp" target="logAnalytics" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe4" style="endArrow=block;strokeColor=#f2a200;strokeWidth=2;" parent="rg" source="acaApp" target="appInsights" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe5" style="endArrow=block;strokeColor=#1a73e8;strokeWidth=2;dashed=1;" parent="rg" source="acaApp" target="aoai" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe6" style="endArrow=block;strokeColor=#f2a200;strokeWidth=2;dashed=1;" parent="rg" source="acaApp" target="extApis" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="notes" value="Notes:\n• SWA proxies API calls to Container App backend.\n• Backend uses Managed Identity to call Azure services (Key Vault, Azure OpenAI).\n• Logs/metrics flow to Log Analytics/App Insights.\n• Images built and pushed to ACR via CI/CD (OIDC to Azure)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" parent="rg" vertex="1">
+                    <mxGeometry x="40" y="190" width="300" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="cicd" value="CI/CD\nGitHub Actions + Azure Developer CLI (azd)\nOIDC to Azure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eaf6;strokeColor=#3f51b5;fontSize=12;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="940" width="1460" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe7" style="endArrow=block;strokeColor=#3f51b5;strokeWidth=2;" parent="1" source="cicd" target="acr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pe8" style="endArrow=block;strokeColor=#3f51b5;strokeWidth=2;" parent="1" source="cicd" target="acaEnv" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -185,7 +185,7 @@ BRAVE_SEARCH_API_KEY=your-brave-api-key
 
 ### Prerequisites
 
-- .NET 8.0 or later
+- .NET 9.0 or later
 - OpenAI API key
 - Visual Studio 2022 or VS Code
 

@@ -27,7 +27,7 @@ docker exec -it microsoft-learn-ai-discovery-dev bash
 ## 🛠️ What's Included
 
 ### Development Tools
-- **.NET 8.0 SDK** - Official Microsoft Semantic Kernel support
+- **.NET 9.0 SDK** - Official Microsoft Semantic Kernel support
 - **Node.js 20** - With npm, yarn, and pnpm package managers
 - **TypeScript** - Full type safety for frontend development
 - **PowerShell Core** - Cross-platform scripting support

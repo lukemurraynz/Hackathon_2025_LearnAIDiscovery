@@ -2,7 +2,7 @@
 
 **ALWAYS follow these instructions first and only use search or bash commands to gather additional context if the information here is incomplete or found to be in error.**
 
-This is an enterprise-grade, AI-powered knowledge discovery platform built with .NET 8 Semantic Kernel backend, React frontend, and Azure deployment infrastructure.
+This is an enterprise-grade, AI-powered knowledge discovery platform built with .NET 9 Semantic Kernel backend, React frontend, and Azure deployment infrastructure.
 
 ## 🚀 Working Effectively
 
@@ -80,14 +80,14 @@ curl -f http://localhost:3000 | grep "Microsoft Learn AI Discovery"
 
 **Primary Components (All Working and Validated):**
 
-- **`/src/semantic-kernel-dotnet/`** - .NET 8 ASP.NET Core API with Microsoft Semantic Kernel (PRIMARY)
+- **`/src/semantic-kernel-dotnet/`** - .NET 9 ASP.NET Core API with Microsoft Semantic Kernel (PRIMARY)
 - **`/src/frontend/`** - React 18 web application with Vite build system (WORKING)  
 - **`/src/browser-extension/`** - Chrome/Edge browser extension (INCOMPLETE - missing src directory)
 - **`/infra/`** - Azure Bicep infrastructure as code for deployment
 - **`/docs/`** - Documentation including accessibility and deployment guides
 
 **Key Technologies:**
-- **.NET 8** with Semantic Kernel SDK for AI functionality
+- **.NET 9** with Semantic Kernel SDK for AI functionality
 - **React 18** with TypeScript and Fluent UI components  
 - **Azure Container Apps** for backend hosting
 - **Azure Static Web Apps** for frontend hosting
@@ -1012,7 +1012,7 @@ public class CulturalContextProvider
 **🚀 Quick Start Options**:
 1. **GitHub Codespaces**: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/lukemurraynz/temp?quickstart=1)
 2. **VS Code Dev Containers**: F1 → "Dev Containers: Reopen in Container"
-3. **Local Development**: Requires .NET 8.0 SDK, Node.js 20+, Azure CLI
+3. **Local Development**: Requires .NET 9.0 SDK, Node.js 20+, Azure CLI
 
 ### Testing Strategy (Enterprise Quality Assurance)
 
@@ -1816,7 +1816,7 @@ public async Task<List<ContentSource>> SearchWithFallbackAsync(string query)
 
 ### Before Development
 - [ ] DevContainer or local environment set up correctly
-- [ ] All required tools installed (.NET 8.0, Node.js 20+, Azure CLI)
+- [ ] All required tools installed (.NET 9.0, Node.js 20+, Azure CLI)
 - [ ] Environment variables configured
 - [ ] Repository cloned and workspace dependencies installed
 
