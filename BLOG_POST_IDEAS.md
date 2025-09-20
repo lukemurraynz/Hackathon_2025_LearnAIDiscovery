@@ -435,6 +435,148 @@ This document contains comprehensive blog post ideas derived from the Microsoft 
 
 ---
 
+## 🚨 Issues-Based Blog Posts (Lessons Learned from Development)
+
+Based on the actual development issues encountered during this project, these blog posts would provide valuable real-world insights:
+
+### 26. "Battle-Tested: Common Pitfalls in Enterprise AI Development and How to Avoid Them"
+**Target Audience:** AI developers, DevOps engineers, technical leads
+**Estimated Length:** 3,000-3,500 words
+
+**Key Points from Real Issues:**
+- **.NET version targeting problems**: Project used .NET 9 but environments had .NET 8 SDK
+- **Frontend testing failures**: ESM configuration issues with Vitest and missing ESLint configs
+- **Browser extension build failures**: Missing src directory and webpack entry points
+- **Azure deployment authentication**: Managed Identity configuration complexities
+- **Rate limiting and API quotas**: External API exhaustion prevention strategies
+- **Semantic Kernel plugin registration**: Must register with both DI container AND Kernel
+
+**Real Code Examples:**
+```csharp
+// ❌ Common mistake: Plugin not registered with both DI and Kernel
+builder.Services.AddSingleton<ContentDiscoveryPlugin>(); // DI registration only
+
+// ✅ Correct pattern: Register with both DI and Kernel
+builder.Services.AddSingleton<ContentDiscoveryPlugin>(); // DI registration
+var contentPlugin = scope.ServiceProvider.GetRequiredService<ContentDiscoveryPlugin>();
+kernel.Plugins.AddFromObject(contentPlugin, "ContentDiscovery"); // Kernel registration
+```
+
+**Takeaway:** Real-world troubleshooting guide that could save developers weeks of debugging time.
+
+---
+
+### 27. "When Testing Breaks: Building Resilient CI/CD for AI Applications"
+**Target Audience:** DevOps engineers, QA engineers, platform engineers
+**Estimated Length:** 2,500-3,000 words
+
+**Key Points from Actual Failures:**
+- **Frontend test infrastructure**: ESM module resolution failures in test environments
+- **Linting pipeline failures**: Missing ESLint configurations vs. TypeScript type checking
+- **Container build issues**: .NET version mismatches and multi-stage build optimization
+- **Azure deployment validation**: Bicep template compilation vs. runtime deployment failures
+- **Health check implementation**: Critical validation endpoints that prevent silent failures
+
+**Real Issue Resolution:**
+```bash
+# ❌ These commands fail in CI/CD
+npm run test  # ESM configuration issues
+npm run lint  # No ESLint config files
+
+# ✅ Alternative validation strategies
+npm run type-check  # TypeScript validation
+dotnet build --configuration Release  # C# analysis
+curl -f http://localhost:5240/health  # Runtime validation
+```
+
+**Takeaway:** Practical strategies for building CI/CD pipelines that handle real-world complexity and tool limitations.
+
+---
+
+### 28. "Production-Ready AI: From MVP to Enterprise Scale"
+**Target Audience:** Engineering managers, solution architects, CTO-level executives
+**Estimated Length:** 2,500-3,000 words
+
+**Key Points from Scaling Issues:**
+- **Rate limiting failures**: External API quota exhaustion and circuit breaker implementation
+- **Performance under load**: Container Apps scaling challenges and cost optimization
+- **Security in production**: Managed Identity vs. API key authentication lessons learned
+- **Monitoring and alerting**: What metrics actually matter for AI applications in production
+- **Accessibility compliance**: WCAG 2.1 AA implementation challenges and solutions
+
+**Real Architecture Evolution:**
+```
+MVP Stage: API Keys → Key Vault → External APIs
+Production: Container App (Managed Identity) → Azure OpenAI (RBAC)
+```
+
+**Takeaway:** Bridge the gap between proof-of-concept AI applications and production-ready enterprise systems.
+
+---
+
+### 29. "Developer Experience Disasters: How Tool Conflicts Nearly Derailed Our AI Project"
+**Target Audience:** Developer experience engineers, tooling teams, platform engineers
+**Estimated Length:** 2,000-2,500 words
+
+**Key Points from Tool Issues:**
+- **Version compatibility nightmares**: .NET 9 targeting with .NET 8 SDK availability
+- **Frontend tooling conflicts**: Vite vs. Vitest ESM module resolution
+- **Package manager inconsistencies**: npm workspace dependencies and build optimization
+- **Browser extension development**: Missing webpack configuration and source structure
+- **Azure tooling integration**: azd CLI vs. Azure CLI authentication conflicts
+
+**Real Developer Friction:**
+```bash
+# The daily developer struggle
+dotnet --version  # 8.0.119
+# But project targets: <TargetFramework>net9.0</TargetFramework>
+# Result: Build failure and developer confusion
+```
+
+**Takeaway:** How to design developer experiences that prevent tool conflicts and reduce onboarding friction.
+
+---
+
+### 30. "Anti-Patterns in AI Application Architecture (And How We Fixed Them)"
+**Target Audience:** Software architects, AI engineers, senior developers
+**Estimated Length:** 2,500-3,000 words
+
+**Key Points from Architecture Mistakes:**
+- **Plugin registration anti-patterns**: Single-point registration failures in Semantic Kernel
+- **Security anti-patterns**: API key management vs. Managed Identity authentication
+- **Performance anti-patterns**: Synchronous AI calls without rate limiting or caching
+- **Accessibility anti-patterns**: Missing ARIA attributes and keyboard navigation
+- **Testing anti-patterns**: Attempting to test AI outputs without proper mocking strategies
+
+**Real Refactoring Examples:**
+```csharp
+// ❌ Anti-pattern: No rate limiting
+public async Task<string> CallAIServiceAsync(string prompt)
+{
+    return await _aiService.CompleteAsync(prompt); // Can exhaust quotas
+}
+
+// ✅ Pattern: Rate limiting with circuit breaker
+public async Task<string> CallAIServiceWithResilienceAsync(string prompt)
+{
+    await _semaphore.WaitAsync();
+    try
+    {
+        return await _retryPolicy.ExecuteAsync(() => 
+            _circuitBreakerPolicy.ExecuteAsync(() => 
+                _aiService.CompleteAsync(prompt)));
+    }
+    finally
+    {
+        _semaphore.Release();
+    }
+}
+```
+
+**Takeaway:** Learn from real architectural mistakes to build more robust AI applications from the start.
+
+---
+
 ## 🎯 Blog Post Selection Criteria
 
 When choosing which posts to write, consider:
