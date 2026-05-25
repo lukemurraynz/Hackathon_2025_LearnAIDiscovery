@@ -20,7 +20,7 @@
     "i18next": "^25.5.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-i18next": "^16.0.0",
+    "react-i18next": "^17.0.8",
     "react-query": "^3.39.0",
     "react-router-dom": "^7.9.1",
     "scheduler": "^0.27.0"
