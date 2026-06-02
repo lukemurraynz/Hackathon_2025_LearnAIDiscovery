@@ -17,7 +17,7 @@
     "@microsoft/mgt-react": "^4.6.0",
     "axios": "^1.0.0",
     "framer-motion": "^12.23.12",
-    "i18next": "^25.5.2",
+    "i18next": "^26.3.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-i18next": "^16.0.0",
