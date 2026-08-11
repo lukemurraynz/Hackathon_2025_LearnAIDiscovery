@@ -16,7 +16,7 @@
     "@fluentui/react-icons": "^2.0.310",
     "@microsoft/mgt-react": "^4.6.0",
     "axios": "^1.0.0",
-    "framer-motion": "^12.23.12",
+    "framer-motion": "^13.0.0",
     "i18next": "^25.5.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
